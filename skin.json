@@ -260,7 +260,8 @@
         },
         {
             "MatchRegexString": "^https://(store\\.steampowered|steamcommunity)\\.com/.*",
-            "TargetCss": "webkit.css"
+            "TargetCss": "webkit.css",
+            "TargetJs": "store/recolor.js"
         },
         {
             "MatchRegexString": "^https://store.steampowered.com/.*",

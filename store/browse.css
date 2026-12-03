@@ -219,3 +219,24 @@ a.btnv6_white_transparent:hover { background: rgba(255, 255, 255, 0.1) !importan
 
 /* The "NEW" badge next to the calendar title */
 .personal_calendar_ctn span:only-child:not(:has(*)) { border-radius: var(--lumen-radius-sm); }
+
+/* Browse by Category: Steam's white label becomes a dark glass chip. */
+.content_hub_capsule_ctn .label_ctn .label {
+    background: rgba(16, 16, 16, 0.72) !important;
+    backdrop-filter: blur(12px);
+    border-radius: 6px !important;
+    color: var(--lumen-text) !important;
+    font-family: var(--lumen-font) !important;
+}
+
+.content_hub_capsule_ctn { border-radius: var(--lumen-radius) !important; overflow: hidden; }
+
+/* Wishlist / DLC / discount blocks on the front page: Lumen cards instead
+   of Steam's blue gradient panels. */
+.home_discount_games_ctn,
+.home_discounts_block .home_discount_games_ctn {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: 12px !important;
+}
