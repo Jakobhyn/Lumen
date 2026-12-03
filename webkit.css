@@ -12,25 +12,23 @@ body.v6 .game_page_background,
 body.v6 .game_page_background.game { background-image: none !important; }
 
 /* Store navigation bar (React "store-menu-v7"; inner classes are hashed,
-   so go by structure). Steam's full-width strip becomes a floating card:
-   menus as soft buttons, the search as an inset field like Lumen's header
-   search, and Wishlist as a button with its count as an accent chip. */
+   so go by structure). A calm bar docked on the page: Lumen's dark frame
+   surface with a hairline below, menus as soft buttons, the search as an
+   inset field like Lumen's header search, and Wishlist with its count as an
+   accent chip. */
 [data-featuretarget="store-menu-v7"] .Panel:has(> .Panel) {
-    background: transparent !important;
+    background: var(--lumen-bg-deep) !important;
     border: 0 !important;
-    padding: 12px 0 4px;
+    border-bottom: 1px solid var(--lumen-stroke) !important;
+    box-shadow: none !important;
 }
 
 [data-featuretarget="store-menu-v7"] .Panel > .Panel {
     box-sizing: border-box;
-    height: 48px;
-    padding: 0 6px;
+    height: 52px;
+    padding: 0;
     align-items: center;
-    background: var(--lumen-glass) !important;
-    backdrop-filter: blur(24px);
-    border: 1px solid var(--lumen-stroke);
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    background: transparent !important;
     font-family: var(--lumen-font);
 }
 

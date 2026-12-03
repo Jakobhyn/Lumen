@@ -1,6 +1,7 @@
 // Lumen: cinematic store page.
-// Plays the game's trailer muted across the whole window and lays the logo,
-// short description, price and buttons over it. Steam ships trailers only as
+// The game's trailer plays muted across the whole window; a Lumen glass
+// panel floats over it on the right with the logo, rating, short
+// description, price and buttons. Steam ships trailers only as
 // DASH/HLS streams; shared/dash.js (window.LumenDash) plays them.
 (() => {
     if (window.__lumenHero) return;
@@ -39,7 +40,9 @@
         Object.assign(video, { muted: true, loop: true, playsInline: true, autoplay: true });
         backdrop.append(video, el("div", "lumen-hero__shade"));
 
-        const body = el("div", "lumen-hero__body");
+        const stage = el("div", "lumen-hero__stage");
+        stage.append(backdrop);
+        const body = el("aside", "lumen-hero__panel");
 
         // The game's own purchase block (bundles come first on many pages); fall back to any.
         const buy = document.querySelector("[id^='game_area_purchase_section_add_to_cart_']:not(.demo_above_purchase)")
@@ -78,14 +81,17 @@
             b.onclick = () => cart.click();
             actions.append(b);
         }
-        const mediaBtn = el("button", "lumen-btn", "<span>▶ Media</span>");
-        mediaBtn.onclick = () => document.querySelector(".lumen-media")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        actions.append(mediaBtn);
+        const more = el("div", "lumen-hero__more");
         const heart = buildWishlist();
-        if (heart) actions.append(heart);
+        if (heart) more.append(heart);
+        const mediaBtn = el("button", "lumen-btn", `${icon(PLAY)}<span>${mediaLabel}</span>`);
+        mediaBtn.type = "button";
+        mediaBtn.onclick = () => document.querySelector(".lumen-media")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        more.append(mediaBtn);
+        actions.append(more);
 
-        body.append(badges, title, desc, price, actions);
-        hero.append(backdrop, body);
+        body.append(title, badges, desc, price, actions);
+        hero.append(stage, body);
 
         const top = document.querySelector(".page_top_area");
         top.before(hero, buildFacts(), buildMedia(media, video));
@@ -161,7 +167,7 @@
         const add = document.getElementById("add_to_wishlist_area");
         const on = document.getElementById("add_to_wishlist_area_success");
         if (!add && !on) return null;
-        const heart = el("button", "lumen-btn lumen-btn--icon lumen-wish", '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.6S1.8 9.9 1.8 5.6A3.2 3.2 0 0 1 8 4.3a3.2 3.2 0 0 1 6.2 1.3c0 4.3-6.2 8-6.2 8z"/></svg>');
+        const heart = el("button", "lumen-btn lumen-wish", '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.6S1.8 9.9 1.8 5.6A3.2 3.2 0 0 1 8 4.3a3.2 3.2 0 0 1 6.2 1.3c0 4.3-6.2 8-6.2 8z"/></svg><span class="lumen-wish__label"></span>');
         heart.type = "button";
         const shown = e => !!e && e.style.display !== "none" && getComputedStyle(e).display !== "none";
         const sync = () => {
@@ -169,6 +175,7 @@
             heart.classList.toggle("is-on", isOn);
             heart.setAttribute("aria-pressed", String(isOn));
             heart.title = ((isOn ? on : add)?.querySelector("a")?.textContent || "").trim();
+            heart.querySelector(".lumen-wish__label").textContent = wishLabel;
         };
         heart.onclick = () => {
             const link = heart.classList.contains("is-on")
@@ -230,9 +237,10 @@
     // ---- media: a strip of trailers and screenshots, opened in a viewer ----
 
     const language = new URLSearchParams(location.search).get("l") || document.documentElement.lang;
+    const wishLabel = { german: "Wunschliste", de: "Wunschliste", french: "Liste de souhaits", fr: "Liste de souhaits", spanish: "Deseados", es: "Deseados" }[language] || "Wishlist";
     const mediaLabel = { german: "Medien", de: "Medien", french: "Médias", fr: "Médias", spanish: "Multimedia", es: "Multimedia" }[language] || "Media";
     const icon = d => `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
-    const PREV = "M10 3.5L5.5 8l4.5 4.5", NEXT = "M6 3.5L10.5 8 6 12.5", CLOSE = "M4 4l8 8M12 4l-8 8";
+    const PREV = "M10 3.5L5.5 8l4.5 4.5", NEXT = "M6 3.5L10.5 8 6 12.5", CLOSE = "M4 4l8 8M12 4l-8 8", PLAY = "M5 3.5v9l7-4.5z";
 
     function buildMedia(media, heroVideo) {
         const items = [
