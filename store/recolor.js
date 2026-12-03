@@ -42,6 +42,8 @@
         if (!x) return null;
         if (x.s >= 0.55 && x.l >= 0.45 && x.l < 0.8) return "var(--lumen-accent)";
         if (x.l >= 0.75) return "var(--lumen-text)";
+        // Steam's grey-blue meta text ("Posted: ...", counts)
+        if (x.s < 0.3) return "var(--lumen-text-3)";
         if (x.l >= 0.55) return "var(--lumen-text-2)";
         return "var(--lumen-text-3)";
     }
