@@ -701,3 +701,79 @@ a { color: inherit; }
 }
 
 .apphub_HubDividerShadow { display: none !important; }
+/* ---- Store app page below the hero ---- */
+
+html { background: var(--lumen-bg) !important; }
+
+/* Section headings: a hairline instead of Steam's blue gradient rule */
+body.v6 .game_area_description h2,
+body.v6 .page_content h2:not([class]),
+body.v6 .block h2:not([class]) {
+    background-image: none !important;
+    border-bottom: 1px solid var(--lumen-stroke);
+    color: var(--lumen-text) !important;
+    font-family: var(--lumen-font-display) !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+/* "Read more" under long sections: a soft pill instead of a blue bar */
+.game_page_autocollapse_fade { background-image: linear-gradient(to bottom, rgba(32, 32, 32, 0), var(--lumen-bg)) !important; }
+
+.game_page_autocollapse_readmore {
+    width: max-content !important;
+    margin: 8px auto 0 !important;
+    padding: 6px 16px !important;
+    background: var(--lumen-card) !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius) !important;
+    color: var(--lumen-text-2) !important;
+    font: 600 12px var(--lumen-font) !important;
+    letter-spacing: 0.02em;
+    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+}
+
+.game_page_autocollapse_readmore:hover { background: var(--lumen-card-hover) !important; color: var(--lumen-text) !important; }
+
+/* Third-party DRM / EULA notes: a quiet warning card */
+.DRM_notice {
+    background: rgba(226, 180, 80, 0.08) !important;
+    background-image: none !important;
+    border: 1px solid rgba(226, 180, 80, 0.25);
+    border-radius: var(--lumen-radius);
+    color: #e7c98a !important;
+}
+
+/* Feature list and link rows in the right column */
+.game_area_details_specs_ctn,
+.details_block .linkbar {
+    border-radius: 6px !important;
+}
+
+/* "More like this": no grey band, the carousel on a Lumen card */
+.related_items_ctn { background-image: none !important; background-color: transparent !important; }
+
+.related_items_ctn .block,
+.related_items_ctn > div > .block {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: 12px !important;
+}
+
+/* Sale discount boxes: the accent instead of Steam green */
+.StoreSaleDiscountBox,
+.discount_block .discount_pct {
+    background: var(--lumen-accent) !important;
+    color: var(--lumen-on-accent) !important;
+    border-radius: 6px 0 0 6px;
+}
+
+/* Review ratings keep their meaning: positive green, mixed amber, negative red */
+.game_review_summary.positive { color: var(--lumen-positive) !important; }
+.game_review_summary.mixed { color: #e2b450 !important; }
+.game_review_summary.negative { color: var(--lumen-negative) !important; }
+
+/* Price bar under store capsules */
+.CapsuleBottomBar,
+.StoreSalePriceWidgetContainer { background: var(--lumen-layer) !important; }
