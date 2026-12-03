@@ -124,21 +124,10 @@ body {
     color: var(--lumen-text) !important;
 }
 
-/* Address bar over store and community pages */
-.URLBar {
-    background: var(--lumen-bg-deep) !important;
-    border: 0 !important;
-}
-
-.URLBarText {
-    background: var(--lumen-card);
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius);
-    padding: 0 12px;
-    margin: 0 8px;
-}
-
-.URLBar .URL { color: var(--lumen-text-3) !important; font-family: var(--lumen-font) !important; }
+/* Steam's address bar over store and community pages: Lumen's header
+   already has back/forward, and the page's own address is not needed, so
+   the row goes away and the page starts right under the header. */
+.URLBar { display: none !important; }
 
 .BottomBar {
     background: var(--lumen-bg-deep) !important;
