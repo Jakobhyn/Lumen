@@ -23,7 +23,9 @@ html:not(.lumen-hero-on, .lumen-hero-off) .game_page_background.game {
     width: 100vw;
     left: 50%;
     margin-left: -50vw;
-    height: min(88vh, 860px);
+    /* The trailer fills the window below the store menu; the rest of the
+       page starts after a scroll. */
+    height: calc(100vh - 53px);
     min-height: 540px;
     margin-bottom: 24px;
     overflow: hidden;
@@ -72,8 +74,8 @@ html.lumen-hero-on { --lumen-col: min(1200px, calc(100vw - 64px)); }
    below it a dark glass box with rating, text, price and buttons. */
 .lumen-hero__panel {
     position: absolute;
-    right: calc((100vw - var(--lumen-col)) / 2);
-    bottom: 64px;
+    right: 48px;
+    bottom: 56px;
     width: 400px;
     display: flex;
     flex-direction: column;
@@ -100,15 +102,18 @@ html.lumen-hero-on { --lumen-col: min(1200px, calc(100vw - 64px)); }
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 10px;
+    height: 26px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    border: 0;
     border-radius: 6px;
-    border: 1px solid var(--lumen-stroke);
-    background: var(--lumen-glass);
-    backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.06);
     color: var(--lumen-text-2);
-    font-size: 12px;
-    line-height: 16px;
+    font: 500 12px/16px var(--lumen-font);
 }
+
+.lumen-hero__badges .lumen-chip--deal { background: var(--lumen-accent-soft); color: var(--lumen-accent); }
+.lumen-hero__badges .lumen-chip--deal b { background: none; color: var(--lumen-accent); padding: 0; }
 
 .lumen-chip--deal b,
 .lumen-hero__price .lumen-chip--deal {
@@ -121,7 +126,7 @@ html.lumen-hero-on { --lumen-col: min(1200px, calc(100vw - 64px)); }
 
 .lumen-hero__price .lumen-chip--deal { padding: 2px 8px; border: 0; }
 button.lumen-chip { cursor: pointer; font-family: var(--lumen-font); }
-button.lumen-chip:hover { background: rgba(60, 60, 60, 0.9); }
+button.lumen-chip:hover { background: rgba(255, 255, 255, 0.1); }
 /* Review summary on hover */
 .lumen-chip--review { position: relative; }
 
@@ -161,11 +166,16 @@ button.lumen-chip:hover { background: rgba(60, 60, 60, 0.9); }
 .lumen-chip--review.is-negative .lumen-tip__head span { color: var(--lumen-negative); }
 .lumen-tip__detail { color: var(--lumen-text-3); }
 
-.lumen-chip--review::before { content: "●"; font-size: 8px; color: var(--lumen-text-3); }
-.lumen-chip--review.is-positive { color: var(--lumen-positive); }
-.lumen-chip--review.is-positive::before { color: var(--lumen-positive); }
-.lumen-chip--review.is-negative { color: var(--lumen-negative); }
-.lumen-chip--review.is-negative::before { color: var(--lumen-negative); }
+.lumen-chip--review { color: var(--lumen-text); }
+.lumen-chip--review::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--lumen-text-3);
+}
+.lumen-chip--review.is-positive::before { background: var(--lumen-positive); box-shadow: 0 0 6px var(--lumen-positive); }
+.lumen-chip--review.is-negative::before { background: var(--lumen-negative); box-shadow: 0 0 6px var(--lumen-negative); }
 
 .lumen-hero__logo {
     width: 100%;
