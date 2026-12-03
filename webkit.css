@@ -21,8 +21,14 @@ body.v6 .game_page_background.game { background-image: none !important; }
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
+    /* Steam blurs the whole strip behind an open menu; only the cards are glass. */
+    backdrop-filter: none !important;
     padding-top: 12px;
 }
+
+/* Steam's dim layer under an open menu starts below the menu strip and
+   leaves a hard edge; the menu card's shadow is enough. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel ~ div { background: transparent !important; backdrop-filter: none !important; }
 
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel {
     box-sizing: border-box;
