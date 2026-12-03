@@ -39,6 +39,9 @@
 
 .TopBar.TopBar .SuperNavMenu { display: none !important; }
 
+/* The profile is in the rail, so the avatar leaves the header's right side. */
+.TopBar.TopBar .AccountMenu { display: none !important; }
+
 .lumen-rail {
     position: absolute;
     left: 0;
