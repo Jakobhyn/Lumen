@@ -1827,6 +1827,44 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 /* ---- Collections page ---- */
 
 .ScrollContainer > .Header .Label {
+/* ---- Notifications menu ---- */
+
+.NotificationsMenu .AllNotificationsButton {
+    background: var(--lumen-card-hover) !important;
+    border-radius: var(--lumen-radius) !important;
+    color: var(--lumen-text) !important;
+    font-family: var(--lumen-font) !important;
+    transition: background var(--lumen-dur) ease;
+}
+
+.NotificationsMenu .AllNotificationsButton:hover { background: rgba(255, 255, 255, 0.12) !important; }
+
+.NotificationsMenu .NotificationMenuItem { padding: 2px 6px; }
+
+.NotificationsMenu .StandardTemplateDesktop {
+    background: var(--lumen-card) !important;
+    border-radius: var(--lumen-radius) !important;
+    transition: background var(--lumen-dur) ease;
+}
+
+.NotificationsMenu .StandardTemplateDesktop:hover { background: var(--lumen-card-hover) !important; }
+
+/* Unread: a little brighter, with an accent dot on the left edge */
+.NotificationsMenu .StandardTemplateDesktop.Unread {
+    background: var(--lumen-card-hover) !important;
+    box-shadow: inset 3px 0 0 var(--lumen-accent);
+}
+/* ---- Settings and other paged dialogs (Steam Settings, game properties) ---- */
+
+.ModalDialogPopup .DialogContent,
+.ModalDialogPopup .PagedSettingsDialog .DialogContent { background: var(--lumen-bg) !important; }
+
+.PagedSettingsDialog_PageListColumn {
+    background: var(--lumen-bg-deep) !important;
+    border-right: 1px solid var(--lumen-stroke);
+}
+
+.PagedSettingsDialog_Title {
     color: var(--lumen-text) !important;
     font: 600 18px var(--lumen-font-display) !important;
     letter-spacing: 0 !important;
@@ -1862,3 +1900,91 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .ViewFiltersBar .CheckboxWithImage.Active svg,
 .ViewFiltersBar .CheckboxWithImage.Active svg * { fill: var(--lumen-accent) !important; }
 .ViewFiltersBar .CheckboxWithImage.Active svg [stroke]:not([stroke="none"]) { stroke: var(--lumen-accent) !important; }
+.PagedSettingsDialog_PageListItem {
+    margin: 1px 8px !important;
+    border-radius: var(--lumen-radius);
+    color: var(--lumen-text-2) !important;
+    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+}
+
+.PagedSettingsDialog_PageListItem:hover { background: var(--lumen-card-hover) !important; color: var(--lumen-text) !important; }
+
+.PagedSettingsDialog_PageListItem.Active {
+    background: var(--lumen-accent-soft) !important;
+    color: var(--lumen-accent) !important;
+}
+
+.PagedSettingsDialog_PageListItem.Active .PageListItem_Icon { color: var(--lumen-accent) !important; }
+
+.PagedSettingsDialog .PageListSeparator { background: var(--lumen-stroke) !important; margin-left: 12px; margin-right: 12px; }
+
+.PagedSettingsDialog .DialogHeader {
+    color: var(--lumen-text) !important;
+    font-family: var(--lumen-font-display) !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+.PagedSettingsDialog .FieldLabel { color: var(--lumen-text) !important; }
+.PagedSettingsDialog .FieldDescription { color: var(--lumen-text-3) !important; }
+
+/* Rows that Steam draws as blue-grey panels */
+.ModalDialogPopup .Field.Background {
+    background: var(--lumen-card) !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius) !important;
+}
+
+.PagedSettingsDialog .SettingsDialogFatButton { border-radius: var(--lumen-radius) !important; }
+
+.PagedSettingsDialog .SettingsDialogFatButton {
+    background: var(--lumen-card) !important;
+    border: 1px solid var(--lumen-stroke) !important;
+}
+
+.PagedSettingsDialog .SettingsDialogFatButton:hover { background: var(--lumen-card-hover) !important; }
+
+/* Toggles, dropdowns, sliders and inputs */
+.ModalDialogPopup .Toggle .ToggleRail,
+.ModalDialogPopup .DialogToggle .ToggleRail { background: rgba(255, 255, 255, 0.14) !important; }
+
+.ModalDialogPopup .Toggle.On .ToggleRail,
+.ModalDialogPopup .DialogToggle.On .ToggleRail { background: var(--lumen-accent) !important; }
+
+.ModalDialogPopup .ToggleRail::before { background: var(--lumen-accent) !important; }
+.ModalDialogPopup .ToggleSwitch { background: #fff !important; }
+
+/* Grouped settings (e.g. game update timing) on a Lumen card */
+.ModalDialogPopup .FakeContainer {
+    background: var(--lumen-card) !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius) !important;
+}
+
+.ModalDialogPopup .DialogDropDown_Arrow { color: var(--lumen-text-2) !important; }
+
+.ModalDialogPopup .DialogDropDown {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border: 1px solid var(--lumen-stroke) !important;
+    border-radius: var(--lumen-radius) !important;
+}
+
+.ModalDialogPopup .DialogDropDown:hover { background: var(--lumen-card-hover) !important; }
+
+.ModalDialogPopup .DialogInput,
+.ModalDialogPopup input.DialogInput,
+.ModalDialogPopup .DialogTextInputBase {
+    background: rgba(0, 0, 0, 0.22) !important;
+    border: 1px solid var(--lumen-stroke) !important;
+    border-radius: var(--lumen-radius) !important;
+    color: var(--lumen-text) !important;
+}
+
+.ModalDialogPopup .DialogInput:focus,
+.ModalDialogPopup .DialogTextInputBase:focus { border-color: var(--lumen-accent) !important; }
+
+.ModalDialogPopup .SliderTrack { background: rgba(255, 255, 255, 0.14) !important; }
+.ModalDialogPopup .SliderHasNotches .SliderTrack,
+.ModalDialogPopup .SliderControl .SliderTrack { border-radius: 4px; }
+.ModalDialogPopup .SliderHandle { background: var(--lumen-accent) !important; }
