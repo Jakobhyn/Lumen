@@ -1,0 +1,108 @@
+// Lumen: a navigation rail on the left edge of the main window
+// (Navigation: Left rail). Library, Store, Community and your profile are
+// round icon buttons on top; Downloads, Friends & Chat and Settings sit at
+// the bottom. The buttons drive Steam's own tabs and buttons, so Steam's
+// menus and navigation keep working; Steam's tabs in the header are hidden
+// by options/side-rail.css.
+(() => {
+    if (window.__lumenRail) return;
+    window.__lumenRail = true;
+
+    const enabled = () => getComputedStyle(document.documentElement).getPropertyValue("--lumen-rail").trim() === "on";
+    const de = (new URLSearchParams(location.search).get("LANGUAGE") || "english") === "german";
+    const L = de
+        ? { downloads: "Downloads", friends: "Freunde & Chat", settings: "Einstellungen" }
+        : { downloads: "Downloads", friends: "Friends & Chat", settings: "Settings" };
+
+    const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const ICONS = {
+        library: svg('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
+        store: svg('<path d="M5.5 8h13l-1 11.5a1.5 1.5 0 0 1-1.5 1.5H8a1.5 1.5 0 0 1-1.5-1.5Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>'),
+        community: svg('<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="8" r="2.6"/><path d="M16 13.2a4.6 4.6 0 0 1 4.5 4.8"/>'),
+        profile: svg('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>'),
+        downloads: svg('<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>'),
+        friends: svg('<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V15h0a2 2 0 0 1-2-2Z"/>'),
+        settings: svg('<path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/>'),
+    };
+    const TABS = ["store", "library", "community", "profile"]; // Steam's tab order
+    const TOP = ["library", "store", "community", "profile"];
+
+    const tabs = () => [...document.querySelectorAll(".TopBar .SuperNavMenu")];
+    const host = () => document.querySelector(".OuterFrame");
+
+    function steam() { return window.opener || window; }
+
+    function act(key) {
+        const i = TABS.indexOf(key);
+        if (i >= 0) return tabs()[i]?.querySelector(".MenuButton")?.click();
+        if (key === "downloads") return steam().SteamUIStore?.Navigate("/library/downloads");
+        if (key === "friends") return document.querySelector(".FriendsButton")?.click();
+        if (key === "settings") return steam().SteamClient?.URL?.ExecuteSteamURL("steam://open/settings");
+    }
+
+    function button(key) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "lumen-rail__btn";
+        b.dataset.key = key;
+        b.innerHTML = ICONS[key];
+        b.addEventListener("click", () => act(key));
+        return b;
+    }
+
+    function build() {
+        const rail = document.createElement("nav");
+        rail.className = "lumen-rail";
+        const top = document.createElement("div");
+        top.className = "lumen-rail__group";
+        TOP.forEach(k => top.append(button(k)));
+        const bottom = document.createElement("div");
+        bottom.className = "lumen-rail__group";
+        ["downloads", "friends", "settings"].forEach(k => bottom.append(button(k)));
+        rail.append(top, bottom);
+        return rail;
+    }
+
+    // Labels, the profile avatar and the active button follow Steam's state.
+    function sync(rail) {
+        const t = tabs();
+        rail.querySelectorAll(".lumen-rail__btn").forEach(b => {
+            const key = b.dataset.key;
+            const i = TABS.indexOf(key);
+            const label = i >= 0 ? t[i]?.textContent.trim() : L[key];
+            if (label && b.title !== label) { b.title = label; b.setAttribute("aria-label", label); }
+            let on = i >= 0 ? !!t[i]?.matches(".Selected") : false;
+            if (key === "downloads") on = !!document.querySelector(".DownloadsPage");
+            if (on && key !== "downloads" && document.querySelector(".DownloadsPage")) on = false;
+            b.classList.toggle("is-active", on);
+        });
+        const src = document.querySelector(".TopBar .AccountMenu img.avatar, .TopBar .AccountMenu .avatar img")?.src;
+        const prof = rail.querySelector('[data-key="profile"]');
+        if (src && prof && prof.querySelector("img")?.src !== src) {
+            prof.innerHTML = "";
+            const img = document.createElement("img");
+            img.src = src;
+            img.alt = "";
+            prof.append(img);
+        }
+    }
+
+    let queued = false;
+    function update() {
+        queued = false;
+        const frame = host();
+        let rail = document.querySelector(".lumen-rail");
+        if (!enabled() || !frame) { rail?.remove(); return; }
+        if (!rail || rail.parentElement !== frame) {
+            rail?.remove();
+            rail = build();
+            frame.prepend(rail);
+        }
+        sync(rail);
+    }
+
+    new MutationObserver(() => {
+        if (!queued) { queued = true; requestAnimationFrame(update); }
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    update();
+})();
