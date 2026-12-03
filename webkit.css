@@ -15,15 +15,16 @@ body.v6 .game_page_background.game { background-image: none !important; }
    so go by structure). Steam's full-width strip becomes a glass card that
    floats over the top of the page (and the trailer): menus as soft
    buttons, the search as an inset field like Lumen's header search, and
-   Wishlist with its count as an accent chip. */
-[data-featuretarget="store-menu-v7"] .Panel:has(> .Panel) {
+   Wishlist with its count as an accent chip. The outer panel also holds
+   the open menu, so every rule below is scoped to the bar itself. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel {
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
-    padding: 12px 0 4px;
+    padding-top: 12px;
 }
 
-[data-featuretarget="store-menu-v7"] .Panel > .Panel {
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel {
     box-sizing: border-box;
     height: 50px;
     padding: 0 6px;
@@ -36,37 +37,37 @@ body.v6 .game_page_background.game { background-image: none !important; }
     font-family: var(--lumen-font);
 }
 
-[data-featuretarget="store-menu-v7"] .Panel > .Panel > div,
-[data-featuretarget="store-menu-v7"] .Panel > .Panel > div > div,
-[data-featuretarget="store-menu-v7"] .Panel > .Panel > div > div > div { align-items: center; height: 100%; }
-
-[data-featuretarget="store-menu-v7"] .Panel button,
-[data-featuretarget="store-menu-v7"] .Panel > .Panel > div:last-child > a {
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button,
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:last-child > a {
     height: 34px !important;
     margin: 0 1px;
     padding: 0 10px !important;
-    display: flex !important;
-    align-items: center;
-    gap: 6px;
     background: transparent !important;
+    border: 0 !important;
     border-radius: var(--lumen-radius) !important;
     color: var(--lumen-text-2) !important;
     font: 600 13px var(--lumen-font) !important;
+    outline: none !important;
     transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
 }
 
-[data-featuretarget="store-menu-v7"] .Panel button > div { position: static !important; color: inherit !important; font: inherit !important; }
-[data-featuretarget="store-menu-v7"] .Panel button svg { width: 11px !important; height: 11px !important; opacity: 0.6; position: static !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button svg { opacity: 0.6; }
 
-[data-featuretarget="store-menu-v7"] .Panel button:hover,
-[data-featuretarget="store-menu-v7"] .Panel button[aria-expanded="true"],
-[data-featuretarget="store-menu-v7"] .Panel > .Panel > div:last-child > a:hover {
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button:hover,
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button:focus-visible,
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button[aria-expanded="true"],
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:last-child > a:hover {
     background: var(--lumen-card-hover) !important;
     color: var(--lumen-text) !important;
 }
 
-[data-featuretarget="store-menu-v7"] .Panel > .Panel > div:last-child > a span {
-    position: static !important;
+/* Steam's blue line under the open menu's button: a short accent bar. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button div:has(> div:empty) > div:empty {
+    background: var(--lumen-accent) !important;
+    border-radius: 2px;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:last-child > a span {
     padding: 1px 6px;
     border-radius: 6px;
     background: var(--lumen-accent-soft);
@@ -85,12 +86,11 @@ body.v6 .game_page_background.game { background-image: none !important; }
 }
 
 [data-featuretarget="store-menu-v7"] form button[type="submit"] {
-    height: 100% !important;
     background: transparent !important;
     color: var(--lumen-text-2) !important;
 }
 
-[data-featuretarget="store-menu-v7"] form button[type="submit"]:hover { background: transparent !important; color: var(--lumen-accent) !important; }
+[data-featuretarget="store-menu-v7"] form button[type="submit"]:hover { color: var(--lumen-accent) !important; }
 
 [data-featuretarget="store-menu-v7"] form:focus-within {
     border-color: var(--lumen-accent);
@@ -104,6 +104,23 @@ body.v6 .game_page_background.game { background-image: none !important; }
 }
 
 [data-featuretarget="store-menu-v7"] form input { font: 14px var(--lumen-font) !important; color: var(--lumen-text) !important; }
+
+/* The open menu below the bar: one Lumen panel; Steam's inner panels and
+   columns stay flat inside it. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) > div > .Panel {
+    margin-top: 8px;
+    background: var(--lumen-layer-2) !important;
+    background-image: none !important;
+    border: 1px solid var(--lumen-stroke-strong);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    font-family: var(--lumen-font);
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) > div > .Panel .Panel { background: transparent !important; background-image: none !important; }
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a { border-radius: var(--lumen-radius); transition: background var(--lumen-dur) ease; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:hover { background: var(--lumen-card-hover) !important; }
 
 /* Search suggestions under the field (hashed classes, so by structure:
    the popup is the form's sibling, its panel two levels in). */
