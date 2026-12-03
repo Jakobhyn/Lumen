@@ -30,7 +30,7 @@
     height: 32px !important;
     padding: 8px !important;
     margin: 0 !important;
-    border-radius: 50%;
+    border-radius: var(--lumen-radius);
     transition: background var(--lumen-dur) ease;
 }
 
@@ -52,7 +52,7 @@
 .TopBar .WindowControls { order: 6; align-self: stretch; display: flex; align-items: center; width: auto !important; margin-left: 8px; }
 .TopBar .WindowControls > .title-area { position: static !important; }
 
-/* Right side: a round bell button, a round avatar with a status dot,
+/* Right side: a bell button, a round avatar with a status dot,
    then the window buttons. News and the Big Picture button are hidden. */
 .TopBar .TitleBarControls { gap: 4px; }
 .TopBar .TitleBarControls > div:has(.AnnouncementsButton),
@@ -65,7 +65,7 @@
     justify-content: center;
     align-items: center;
     background: transparent !important;
-    border-radius: 50% !important;
+    border-radius: var(--lumen-radius) !important;
     color: var(--lumen-text-2) !important;
 }
 
@@ -152,9 +152,9 @@
     gap: 8px;
     padding: 0 6px 0 12px;
     box-sizing: border-box;
-    background: var(--lumen-card);
+    background: rgba(0, 0, 0, 0.22);
     border: 1px solid var(--lumen-stroke);
-    border-radius: 999px;
+    border-radius: var(--lumen-radius);
     color: var(--lumen-text-3);
     z-index: 3;
     -webkit-app-region: no-drag;
@@ -191,7 +191,7 @@
     place-items: center;
     background: none;
     border: 0;
-    border-radius: 999px;
+    border-radius: 6px;
     color: var(--lumen-text-2);
     cursor: pointer;
 }
@@ -220,7 +220,7 @@
 .TopBar .RootMenuButton {
     height: 32px;
     padding: 0 10px !important;
-    border-radius: 999px;
+    border-radius: var(--lumen-radius);
     display: flex !important;
     align-items: center;
     color: var(--lumen-text-2) !important;
