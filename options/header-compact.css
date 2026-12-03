@@ -118,21 +118,33 @@
 }
 
 .TopBar .WindowControls .title-area,
-.TopBar .WindowControls .title-bar-actions,
-.TopBar .windowControlButton {
+.TopBar .WindowControls .title-bar-actions {
     height: 48px !important;
     max-height: none !important;
+    display: flex !important;
+    align-items: center;
+    gap: 4px;
+    padding-right: 8px;
 }
 
+/* Window buttons: rounded 32px buttons like the rest of the header; close
+   turns red on hover. */
 .TopBar .windowControlButton {
-    width: 46px !important;
+    width: 36px !important;
+    height: 32px !important;
+    max-height: none !important;
     display: flex !important;
     align-items: center;
     justify-content: center;
+    border-radius: var(--lumen-radius) !important;
+    color: var(--lumen-text-2) !important;
+    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
 }
 
-.TopBar .windowControlButton:hover { background: var(--lumen-card-hover) !important; }
-.TopBar .windowControlButton.closeButton:hover { background: #c42b1c !important; }
+.TopBar .windowControlButton svg { width: 10px !important; height: 10px !important; }
+
+.TopBar .windowControlButton:hover { background: var(--lumen-card-hover) !important; color: var(--lumen-text) !important; }
+.TopBar .windowControlButton.closeButton:hover { background: #c42b1c !important; color: #fff !important; }
 
 /* Read by js/header-search.js */
 :root { --lumen-header: compact; }

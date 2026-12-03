@@ -69,6 +69,19 @@ test("builds the hero from the game's own purchase block, not a bundle", async (
     assert.strictEqual(d.querySelector(".lumen-hero__desc").textContent, "A top-down arena shooter roguelite.");
 });
 
+test("the trailer sits in its own card, the rest in the panel beside it", async () => {
+    const w = page(store);
+    load(w, "store/hero.js");
+    await tick();
+    const d = w.document;
+    assert.ok(d.querySelector(".lumen-hero > .lumen-hero__stage .lumen-hero__video"));
+    const panel = d.querySelector(".lumen-hero > .lumen-hero__panel");
+    assert.ok(panel.querySelector(".lumen-hero__price"));
+    assert.ok(panel.querySelector(".lumen-hero__actions > .lumen-btn--accent"));
+    const more = [...panel.querySelectorAll(".lumen-hero__more > .lumen-btn")].map(b => b.textContent.trim());
+    assert.deepStrictEqual(more, ["Wishlist", "Media"]);
+});
+
 test("the hero's buy button clicks Steam's add-to-cart link", async () => {
     const w = page(store);
     load(w, "store/hero.js");
