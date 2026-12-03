@@ -1,0 +1,41 @@
+// store/recolor.js: Steam's blue on store and community pages mapped to Lumen.
+const { test } = require("node:test");
+const assert = require("node:assert");
+const { page, load, tick } = require("./helpers");
+
+const html = `
+<a id="link" style="color: rgb(103, 193, 245)">Search HLTB</a>
+<div id="pale" style="color: rgb(193, 219, 244)">Tuti</div>
+<div id="muted" style="color: rgb(128, 145, 162)">Posted: today</div>
+<div id="panel" style="background-color: rgb(23, 71, 102)">review</div>
+<div id="tint" style="background-color: rgba(103, 193, 245, 0.1)">Single-player</div>
+<a id="button" style="background-color: rgb(26, 159, 255); color: rgb(255, 255, 255)">Learn more</a>
+<span id="green" style="color: rgb(89, 191, 64)">Your Xbox Controller</span>
+<div id="picture" style="background-image: linear-gradient(rgb(30, 60, 90), rgb(30, 60, 90)), url(a.jpg)"></div>
+<div class="lumen-chip" id="own" style="color: rgb(103, 193, 245)">ours</div>`;
+
+test("maps Steam's blues to Lumen tokens and leaves other colors alone", async () => {
+    const w = page(html, { url: "https://store.steampowered.com/app/1/" });
+    load(w, "store/recolor.js");
+    await tick(30);
+    const $ = id => w.document.getElementById(id).style;
+    assert.strictEqual($("link").getPropertyValue("color"), "var(--lumen-accent)");
+    assert.strictEqual($("pale").getPropertyValue("color"), "var(--lumen-text)");
+    assert.strictEqual($("muted").getPropertyValue("color"), "var(--lumen-text-3)");
+    assert.strictEqual($("panel").getPropertyValue("background-color"), "var(--lumen-layer)");
+    assert.strictEqual($("tint").getPropertyValue("background-color"), "var(--lumen-card)");
+    assert.strictEqual($("button").getPropertyValue("background-color"), "var(--lumen-accent)");
+    assert.strictEqual($("button").getPropertyValue("color"), "var(--lumen-on-accent)");
+    assert.strictEqual($("green").getPropertyValue("color"), "rgb(89, 191, 64)");
+    assert.match($("picture").getPropertyValue("background-image"), /url/);
+    assert.strictEqual($("own").getPropertyValue("color"), "rgb(103, 193, 245)");
+});
+
+test("recolors parts Steam adds later", async () => {
+    const w = page(`<div id="list"></div>`, { url: "https://store.steampowered.com/app/1/" });
+    load(w, "store/recolor.js");
+    await tick(30);
+    w.document.getElementById("list").innerHTML = `<a id="late" style="color: rgb(102, 192, 244)">Read more</a>`;
+    await tick(60);
+    assert.strictEqual(w.document.getElementById("late").style.getPropertyValue("color"), "var(--lumen-accent)");
+});
