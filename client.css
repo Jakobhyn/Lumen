@@ -82,22 +82,21 @@ body {
 
 .TitleBar { color: var(--lumen-text-2); }
 
-/* Store / Library / Community / profile tabs, Fluent navigation style:
-   sentence case, rounded hover, and the active tab tinted in the accent
-   with a short accent bar on its left edge. */
-.SuperNav { gap: 2px; }
+/* Store / Library / Community / profile tabs: sentence-case pills. The
+   active tab is a filled accent pill with a soft accent ring. */
+.SuperNav { gap: 4px; }
 .SuperNavMenu { padding: 0 1px !important; }
 
 .SuperNavMenu .MenuButton {
     position: relative;
-    padding: 5px 14px 5px 16px !important;
+    padding: 5px 15px !important;
     margin: 0 !important;
-    border-radius: 6px;
+    border-radius: 999px;
     text-transform: none !important;
     font: 600 14px/20px var(--lumen-font) !important;
     letter-spacing: 0 !important;
     color: var(--lumen-text-2) !important;
-    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease, box-shadow var(--lumen-dur) ease;
 }
 
 .SuperNavMenu .MenuButton:hover {
@@ -105,31 +104,19 @@ body {
     color: var(--lumen-text) !important;
 }
 
-.SuperNavMenu .MenuButton::before {
-    content: "";
-    position: absolute;
-    left: 5px;
-    top: 50%;
-    width: 3px;
-    height: 0;
-    border-radius: 2px;
-    background: var(--lumen-accent);
-    transform: translateY(-50%);
-    transition: height 200ms var(--lumen-ease);
-}
+.SuperNavMenu .MenuButton::before { content: none !important; }
 
 .SuperNavMenu.Selected .MenuButton,
 .SuperNavMenu .MenuButton.Selected {
     background: var(--lumen-accent-soft);
     color: var(--lumen-accent) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lumen-accent) 35%, transparent) !important;
 }
-
-.SuperNavMenu.Selected .MenuButton::before,
-.SuperNavMenu .MenuButton.Selected::before { height: 16px; }
 
 /* Steam's own underline under the active tab */
 .SuperNavMenu .MenuButton::after { display: none !important; }
-.SuperNavMenu .MenuButton { border-bottom: 0 !important; box-shadow: none !important; }
+.SuperNavMenu .MenuButton { border-bottom: 0 !important; }
+.SuperNavMenu:not(.Selected) .MenuButton:not(.Selected) { box-shadow: none !important; }
 
 .AccountMenu {
     background: var(--lumen-card) !important;
