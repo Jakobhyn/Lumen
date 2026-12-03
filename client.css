@@ -1823,3 +1823,25 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     .lumen-startup__ring,
     .lumen-startup__bar span { animation-duration: 3s; }
 }
+
+/* ---- Chat window ---- */
+
+/* Title bar: Lumen's dark frame instead of Steam's teal-to-blue gradient */
+.multiChatDialog .chatTitleBar > div:first-child:empty {
+    background: var(--lumen-bg-deep) !important;
+    background-image: none !important;
+}
+
+/* Conversation area: Lumen's surface instead of Steam's blue-grey glow */
+.multiChatDialog .chatDialogs {
+    background: var(--lumen-bg) !important;
+    background-image: none !important;
+}
+
+/* "New messages" pill above the entry box */
+.ChatRoomGroupDialog_history .Hidden > span {
+    background: var(--lumen-layer-2) !important;
+    background-image: none !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius) !important;
+}
