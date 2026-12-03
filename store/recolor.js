@@ -71,9 +71,11 @@
             el.style.setProperty("background-color", surface, "important");
         }
 
-        if (s.backgroundImage.includes("gradient")) {
+        // Only pure gradients: a gradient layered over a picture keeps both.
+        if (s.backgroundImage.includes("gradient") && !s.backgroundImage.includes("url(")) {
             const stops = (s.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(parse);
-            if (stops.some(steamBlue)) {
+            // See-through gradients are tints over pictures; leave those alone.
+            if (stops.some(steamBlue) && stops.every(c => c && c.a >= 0.9)) {
                 const first = stops.find(c => c && c.a > 0.2) || stops[0];
                 el.style.setProperty("background-image", "none", "important");
                 const fill = mapSurface(first);
