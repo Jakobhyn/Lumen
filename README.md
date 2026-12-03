@@ -11,7 +11,7 @@ Lumen is a calm, dark theme for the Steam client with its own design: quiet surf
 - **Floating bottom buttons**: Steam's bottom bar becomes three round buttons side by side in the bottom right corner: Add a Game, Downloads (a progress pill while downloading) and Friends & Chat.
 - **Store browsing**: the front page carousel in Lumen colors, and a wider game hover box with the game's header art and all its tags.
 - **One-row header**: back/forward, the Steam menu as a logo, the Store/Library/Community/profile tabs, a game search in the middle, and a plain bell and avatar on the right.
-- **Neutral greys** instead of Steam's blue tones, Segoe UI Variable, rounded corners and Lumen's own buttons and menus.
+- **Neutral greys** instead of Steam's blue tones, the Windows system font, rounded corners and Lumen's own buttons and menus.
 - **Accent color** that follows Windows, one of the presets, or any color you pick.
 
 ## Install

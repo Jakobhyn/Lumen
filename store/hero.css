@@ -85,7 +85,7 @@ html.lumen-hero-on { --lumen-col: min(1200px, calc(100vw - 64px)); }
     padding: 4px 10px;
     border-radius: 6px;
     border: 1px solid var(--lumen-stroke);
-    background: var(--lumen-acrylic);
+    background: var(--lumen-glass);
     backdrop-filter: blur(20px);
     color: var(--lumen-text-2);
     font-size: 12px;
@@ -189,7 +189,7 @@ button.lumen-chip:hover { background: rgba(60, 60, 60, 0.9); }
     padding: 0 20px;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius);
-    background: var(--lumen-acrylic);
+    background: var(--lumen-glass);
     backdrop-filter: blur(20px);
     color: var(--lumen-text);
     font: 600 14px var(--lumen-font);
@@ -360,7 +360,7 @@ button.lumen-chip:hover { background: rgba(60, 60, 60, 0.9); }
     height: 48px;
     margin: -24px 0 0 -24px;
     border-radius: 50%;
-    background: var(--lumen-acrylic);
+    background: var(--lumen-glass);
     backdrop-filter: blur(16px);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
@@ -384,7 +384,7 @@ button.lumen-chip:hover { background: rgba(60, 60, 60, 0.9); }
     padding: 0;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: 50%;
-    background: var(--lumen-acrylic);
+    background: var(--lumen-glass);
     backdrop-filter: blur(20px);
     color: var(--lumen-text);
     cursor: pointer;
