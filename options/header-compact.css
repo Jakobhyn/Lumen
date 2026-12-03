@@ -35,7 +35,8 @@
 }
 
 .TopBar .SuperNav .Arrow.Enabled:hover { background: var(--lumen-card-hover); }
-.TopBar .RootMenuBar { order: 2; height: 48px; align-items: center; margin: 0 6px 0 4px; }
+/* The Lumen logo (the Steam menu) sits first, in the top left corner. */
+.TopBar .RootMenuBar { order: 0; height: 48px; align-items: center; margin: 0 6px 0 0; }
 .TopBar .SuperNavMenu { order: 3; align-self: center; height: auto !important; }
 
 .TopBar .SuperNavMenu .MenuButton {
@@ -261,4 +262,17 @@
     color: var(--lumen-text) !important;
 }
 
-.TopBar .SteamButton .Logo { width: 18px !important; height: 18px !important; margin: 0 !important; }
+.TopBar .SteamButton .Logo { display: none !important; }
+
+/* Lumen's mark: an open ring of light with an L inside and a spark where
+   the ring opens, in the accent color. */
+.TopBar .SteamButton::before {
+    content: "";
+    width: 22px;
+    height: 22px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--lumen-accent) 55%, white), var(--lumen-accent));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.93 8.75A9.5 9.5 0 1 1 15.25 3.07'/%3E%3Cpath d='M9.5 7.5v8.5h5.5'/%3E%3Ccircle cx='18.72' cy='5.28' r='1.7' fill='black' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: transform 200ms var(--lumen-ease);
+}
+
+.TopBar .SteamButton:hover::before { transform: rotate(-12deg) scale(1.06); }
