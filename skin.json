@@ -88,6 +88,28 @@
                 "Classic": {}
             }
         },
+        "Navigation": {
+            "description": "Top: Store, Library, Community and your profile as tabs in the header. Left rail: they move into a slim column on the left edge, with Downloads, Friends & Chat and Settings at its bottom (needs the Compact header).",
+            "tab": "Window",
+            "default": "Top",
+            "values": {
+                "Top": {},
+                "Left rail": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/side-rail.css"
+                    },
+                    "TargetJs": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "js/side-rail.js"
+                    }
+                }
+            }
+        },
         "Bottom bar": {
             "description": "Floating: the bar at the bottom of the window goes away; Add a Game, Downloads and Friends & Chat float as round buttons (downloads widen into a progress pill). Classic: Steam's bar.",
             "tab": "Window",

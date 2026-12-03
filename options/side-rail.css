@@ -1,0 +1,82 @@
+/* Navigation: Left rail. A slim column on the left edge of the main window
+   (built by js/side-rail.js) holds Library, Store, Community and your
+   profile on top, Downloads, Friends & Chat and Settings at the bottom.
+   Steam's tabs leave the header; the header keeps the full width so the
+   logo sits in the corner above the rail, and the page moves right. */
+
+:root { --lumen-rail: on; --lumen-rail-w: 60px; }
+
+.OuterFrame.OuterFrame { position: relative; }
+
+.OuterFrame > .ContentFrame.ContentFrame,
+.OuterFrame > .BottomBarContainer.BottomBarContainer { margin-left: var(--lumen-rail-w) !important; }
+
+/* The logo box spans the rail's width, right above it. */
+.TopBar.TopBar { padding-left: 0 !important; }
+
+.TopBar.TopBar .RootMenuBar {
+    width: var(--lumen-rail-w);
+    justify-content: center;
+    margin: 0 4px 0 0;
+    padding: 0 !important;
+}
+
+.TopBar.TopBar .SuperNavMenu { display: none !important; }
+
+.lumen-rail {
+    position: absolute;
+    left: 0;
+    top: 48px;
+    bottom: 0;
+    width: var(--lumen-rail-w);
+    box-sizing: border-box;
+    padding: 12px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--lumen-bg-deep);
+    border-right: 1px solid var(--lumen-stroke);
+    z-index: 5;
+}
+
+.lumen-rail__group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.lumen-rail__btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--lumen-text-2);
+    cursor: pointer;
+    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease, box-shadow var(--lumen-dur) ease, transform 160ms var(--lumen-ease);
+}
+
+.lumen-rail__btn svg { width: 21px; height: 21px; }
+.lumen-rail__btn img { width: 26px; height: 26px; border-radius: 50%; }
+
+.lumen-rail__btn:hover {
+    background: var(--lumen-card-hover);
+    color: var(--lumen-text);
+}
+
+.lumen-rail__btn:active { transform: scale(0.94); }
+
+.lumen-rail__btn:focus-visible { outline: 2px solid var(--lumen-accent); outline-offset: 2px; }
+
+.lumen-rail__btn.is-active {
+    background: var(--lumen-accent-soft);
+    color: var(--lumen-accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lumen-accent) 35%, transparent);
+}
+
+.lumen-rail__btn.is-active img { outline: 2px solid var(--lumen-accent); outline-offset: 1px; }
