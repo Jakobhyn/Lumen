@@ -150,7 +150,7 @@ body {
 .BottomBar .Queue { color: var(--lumen-text-3) !important; }
 
 /* ---- Library: left game list ----
-   Fluent navigation pane: one icon row on top (Home, Collections, the list
+   Lumen's side list: one icon row on top (Home, Collections, the list
    view picker, then Steam's two filters), sentence-case section titles with
    a chevron on the right, and slightly larger entries. */
 
@@ -270,7 +270,7 @@ body {
 
 .LeftListSizableContainer .CollapseIconParent:hover { background: var(--lumen-card) !important; }
 
-/* Steam gives the title a 16px box that cuts off Segoe's descenders; centre
+/* Steam gives the title a 16px box that cuts off the descenders; centre
    title, count and chevron on the row instead. */
 .SectionHeaderContent {
     flex: 1;
@@ -546,7 +546,7 @@ body {
 .AppDetailsMain .AppDetailsSection .SectionHeader .LabelText { text-transform: none !important; color: var(--lumen-text) !important; }
 
 /* The play bar that floats at the top once you scroll down: a rounded
-   acrylic strip with the game's icon and name, like the cards below it. */
+   glass strip with the game's icon and name, like the cards below it. */
 .AppDetailsMain .StickyHeader .PlayBar.Glassy {
     width: auto !important;
     margin: 8px 16px 0 !important;
@@ -865,7 +865,7 @@ body {
 }
 
 /* "Scroll to top" on long pages: the counterpart of "More", a floating
-   acrylic pill with a gently bobbing up arrow instead of Steam's blue bar. */
+   glass pill with a gently bobbing up arrow instead of Steam's blue bar. */
 .ScrollToTopButton,
 div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
@@ -915,7 +915,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     .ScrollToTopButton > div::before { animation: none; transform: translateY(1px) rotate(45deg); }
 }
 
-/* ---- Library home: What's New as Fluent cards ---- */
+/* ---- Library home: What's New as cards ---- */
 
 .UpdatesContainer .HeaderPageControls .Name {
     color: var(--lumen-text);
@@ -984,7 +984,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     width: auto !important;
     padding: 2px 8px;
     border-radius: 6px;
-    background: var(--lumen-acrylic);
+    background: var(--lumen-glass);
     backdrop-filter: blur(12px);
     color: var(--lumen-text) !important;
     font: 600 11px/14px var(--lumen-font);
@@ -1066,7 +1066,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-continue__label {
     padding: 2px 10px;
     border-radius: 6px;
-    background: var(--lumen-acrylic);
+    background: var(--lumen-glass);
     backdrop-filter: blur(12px);
     color: var(--lumen-text-2);
     font: 600 11px/16px var(--lumen-font);
@@ -1104,7 +1104,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     padding: 0 22px;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius-sm);
-    background: var(--lumen-acrylic);
+    background: var(--lumen-glass);
     backdrop-filter: blur(16px);
     color: var(--lumen-text);
     font: 600 14px var(--lumen-font);
@@ -1228,7 +1228,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 /* Close, previous, next and the game button beside the article */
 .AppPartnerEventsPage .ControlSectionRightSide .CloseButton,
 .AppPartnerEventsPage .ControlSectionRightSide .ScrollButton {
-    background: var(--lumen-acrylic) !important;
+    background: var(--lumen-glass) !important;
     border: 1px solid var(--lumen-stroke-strong) !important;
     backdrop-filter: blur(16px);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
@@ -1803,7 +1803,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 .lumen-startup.is-done { opacity: 0; pointer-events: none; }
 
-/* A Fluent progress ring: an accent arc turning on a faint track */
+/* A progress ring: an accent arc turning on a faint track */
 .lumen-startup__ring {
     width: 44px;
     height: 44px;
