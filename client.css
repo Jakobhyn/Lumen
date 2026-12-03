@@ -1824,6 +1824,33 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     .lumen-startup__bar span { animation-duration: 3s; }
 }
 
+/* ---- Notifications menu ---- */
+
+.NotificationsMenu .AllNotificationsButton {
+    background: var(--lumen-card-hover) !important;
+    border-radius: var(--lumen-radius) !important;
+    color: var(--lumen-text) !important;
+    font-family: var(--lumen-font) !important;
+    transition: background var(--lumen-dur) ease;
+}
+
+.NotificationsMenu .AllNotificationsButton:hover { background: rgba(255, 255, 255, 0.12) !important; }
+
+.NotificationsMenu .NotificationMenuItem { padding: 2px 6px; }
+
+.NotificationsMenu .StandardTemplateDesktop {
+    background: var(--lumen-card) !important;
+    border-radius: var(--lumen-radius) !important;
+    transition: background var(--lumen-dur) ease;
+}
+
+.NotificationsMenu .StandardTemplateDesktop:hover { background: var(--lumen-card-hover) !important; }
+
+/* Unread: a little brighter, with an accent dot on the left edge */
+.NotificationsMenu .StandardTemplateDesktop.Unread {
+    background: var(--lumen-card-hover) !important;
+    box-shadow: inset 3px 0 0 var(--lumen-accent);
+}
 /* ---- Settings and other paged dialogs (Steam Settings, game properties) ---- */
 
 .ModalDialogPopup .DialogContent,
