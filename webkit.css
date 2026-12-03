@@ -109,6 +109,8 @@ body.v6 .game_page_background.game { background-image: none !important; }
    columns stay flat inside it. */
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) > div > .Panel {
     margin-top: 8px;
+    padding: 16px 18px !important;
+    box-sizing: border-box;
     background: var(--lumen-layer-2) !important;
     background-image: none !important;
     border: 1px solid var(--lumen-stroke-strong);
@@ -120,6 +122,97 @@ body.v6 .game_page_background.game { background-image: none !important; }
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) > div > .Panel .Panel { background: transparent !important; background-image: none !important; }
 
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a { border-radius: var(--lumen-radius); transition: background var(--lumen-dur) ease; }
+
+/* Inside the open menus: Steam's blue text links become Lumen grey,
+   accent on hover. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:not(:has(img, svg)),
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) button { color: var(--lumen-text-2) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:not(:has(img, svg)):hover { color: var(--lumen-text) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) [role="heading"] { color: var(--lumen-text-3) !important; font-family: var(--lumen-font) !important; }
+
+/* Tag links ("Physics", ...) as quiet chips */
+/* The row of tag chips (it holds /tags/ links; the genre list below does not). */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) div:has(> a[href*="/tags/"]) > a:not(:has(img, svg)) {
+    background: var(--lumen-card) !important;
+    border-radius: 6px !important;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) div:has(> a[href*="/tags/"]) > a:not(:has(img, svg)):hover { background: var(--lumen-card-hover) !important; }
+
+/* Top Sellers / Discounts & Events: the white label becomes a dark glass chip. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> div) > span:last-child {
+    background: rgba(16, 16, 16, 0.72) !important;
+    backdrop-filter: blur(12px);
+    border-radius: 6px !important;
+    color: var(--lumen-text) !important;
+    font-family: var(--lumen-font) !important;
+}
+
+/* "View all tags", "Expand": links with an arrow, in the accent */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(svg):not(:has(img, > span > svg)) { color: var(--lumen-accent) !important; }
+
+/* Game rows (Recommended for you) as Lumen cards */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> div > img) {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border-radius: var(--lumen-radius) !important;
+    overflow: hidden;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> div > img):hover { background: var(--lumen-card-hover) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> div > img) > div:first-child { background: transparent !important; }
+
+/* Genre and hardware tiles: Steam's white label becomes a dark glass chip. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> img) { border-radius: var(--lumen-radius) !important; overflow: hidden; }
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> img) > div:last-child > div {
+    background: rgba(16, 16, 16, 0.72) !important;
+    backdrop-filter: blur(12px);
+    border-radius: 6px !important;
+    color: var(--lumen-text) !important;
+    font-family: var(--lumen-font) !important;
+}
+
+/* Ways to Play / Special Sections: icon tiles as quiet cards with the icon
+   in the accent, instead of blue gradients. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> span > svg) {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius) !important;
+    color: var(--lumen-text) !important;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> span > svg):hover { background: var(--lumen-card-hover) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> span > svg) svg { color: var(--lumen-accent) !important; fill: currentColor; }
+
+/* Personal calendar card: Lumen surface, accent button and NEW chip. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] {
+    background: var(--lumen-card) !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius) !important;
+    overflow: hidden;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] > div:first-child { opacity: 0.25; filter: grayscale(1); }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] svg { color: var(--lumen-accent) !important; }
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] > div:nth-child(2) {
+    background: var(--lumen-accent) !important;
+    color: var(--lumen-on-accent) !important;
+    border-radius: 6px !important;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] div:has(> span) {
+    background: var(--lumen-accent) !important;
+    background-image: none !important;
+    border-radius: var(--lumen-radius) !important;
+    color: var(--lumen-on-accent) !important;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] div:has(> span) svg { color: var(--lumen-on-accent) !important; }
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) hr { background: var(--lumen-stroke) !important; background-image: none !important; }
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:hover { background: var(--lumen-card-hover) !important; }
 
 /* Search suggestions under the field (hashed classes, so by structure:
