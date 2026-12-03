@@ -630,3 +630,74 @@ a { color: inherit; }
     background: transparent !important;
     padding: 10px 16px !important;
 }
+
+/* ---- Community pages ---- */
+
+/* Right-column boxes (forum search, sub forums, rules, ...) as Lumen cards */
+.rightbox {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+.rightbox_list_selection_background {
+    background: var(--lumen-accent-soft) !important;
+    background-image: none !important;
+    border-radius: var(--lumen-radius);
+}
+
+.rightbox .rule,
+.rule { background: var(--lumen-stroke) !important; }
+
+/* Forum search field */
+.discussionSearchTextContainer {
+    background: rgba(0, 0, 0, 0.22) !important;
+    background-image: none !important;
+    border: 1px solid var(--lumen-stroke) !important;
+    border-radius: var(--lumen-radius) !important;
+}
+
+/* Topic rows */
+.forum_topic {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border-radius: var(--lumen-radius);
+    margin-bottom: 4px;
+    transition: background var(--lumen-dur) ease;
+}
+
+.forum_topic:hover { background: var(--lumen-card-hover) !important; }
+
+/* Steam's dark-blue buttons ("Subscribe to Forum", ...) */
+.btn_darkblue_white_innerfade,
+.btn_darkblue_white_innerfade > span {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border: 0 !important;
+    color: var(--lumen-text) !important;
+}
+
+.btn_darkblue_white_innerfade {
+    border: 1px solid var(--lumen-stroke) !important;
+    border-radius: var(--lumen-radius) !important;
+    overflow: hidden;
+}
+
+.btn_darkblue_white_innerfade:hover,
+.btn_darkblue_white_innerfade:hover > span { background: var(--lumen-card-hover) !important; }
+
+/* Game hub: header as a Lumen card, a hairline instead of the blue divider */
+.apphub_StoreInfoHeader {
+    background: var(--lumen-card) !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: 12px;
+}
+
+.apphub_HubDivider {
+    background: var(--lumen-stroke) !important;
+    height: 1px !important;
+}
+
+.apphub_HubDividerShadow { display: none !important; }
