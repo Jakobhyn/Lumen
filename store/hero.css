@@ -68,19 +68,24 @@ html:not(.lumen-hero-on, .lumen-hero-off) .game_page_background.game {
    all line up on it. */
 html.lumen-hero-on { --lumen-col: min(1200px, calc(100vw - 64px)); }
 
-/* The panel floating over the trailer on the right: logo, rating, text,
-   price and buttons on a dark glass card. */
+/* The right column over the trailer: the logo large on the video, and
+   below it a dark glass box with rating, text, price and buttons. */
 .lumen-hero__panel {
     position: absolute;
     right: calc((100vw - var(--lumen-col)) / 2);
     bottom: 64px;
-    width: 380px;
-    max-height: calc(100% - 120px);
+    width: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+}
+
+.lumen-hero__box {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 22px;
-    box-sizing: border-box;
+    padding: 20px;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: 12px;
     background: rgba(22, 22, 22, 0.72);
@@ -164,15 +169,18 @@ button.lumen-chip:hover { background: rgba(60, 60, 60, 0.9); }
 
 .lumen-hero__logo {
     width: 100%;
-    max-height: 120px;
+    max-height: 200px;
     object-fit: contain;
-    object-position: left center;
+    object-position: center bottom;
+    filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.6));
 }
 
 .lumen-hero__title {
     margin: 0;
-    font: 600 30px/1.15 var(--lumen-font-display);
+    font: 600 44px/1.1 var(--lumen-font-display);
     color: var(--lumen-text);
+    text-align: center;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
 }
 
 .lumen-hero__desc {

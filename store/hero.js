@@ -1,7 +1,7 @@
 // Lumen: cinematic store page.
-// The game's trailer plays muted across the whole window; a Lumen glass
-// panel floats over it on the right with the logo, rating, short
-// description, price and buttons. Steam ships trailers only as
+// The game's trailer plays muted across the whole window. On the right the
+// game's logo floats large over it, with a Lumen glass box below holding
+// the rating, short description, price and buttons. Steam ships trailers only as
 // DASH/HLS streams; shared/dash.js (window.LumenDash) plays them.
 (() => {
     if (window.__lumenHero) return;
@@ -90,7 +90,9 @@
         more.append(mediaBtn);
         actions.append(more);
 
-        body.append(title, badges, desc, price, actions);
+        const box = el("div", "lumen-hero__box");
+        box.append(badges, desc, price, actions);
+        body.append(title, box);
         hero.append(stage, body);
 
         const top = document.querySelector(".page_top_area");
