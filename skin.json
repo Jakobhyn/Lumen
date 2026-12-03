@@ -243,6 +243,10 @@
             "TargetJs": "js/downloads-sort.js"
         },
         {
+            "MatchRegexString": "^(Steam|Steam Games List)$",
+            "TargetJs": "js/lumen-settings.js"
+        },
+        {
             "MatchRegexString": "^(Steam|Steam Games List|Friends List|.* Menu|Menu|.*Supernav)$",
             "TargetCss": "client.css"
         },

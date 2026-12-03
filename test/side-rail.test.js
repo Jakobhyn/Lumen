@@ -36,7 +36,7 @@ test("builds the rail with Steam's tab labels and marks the active tab", async (
     await tick(30);
     const rail = w.document.querySelector(".OuterFrame > .lumen-rail");
     assert.ok(rail);
-    assert.strictEqual(rail.querySelectorAll(".lumen-rail__btn").length, 7);
+    assert.strictEqual(rail.querySelectorAll(".lumen-rail__btn").length, 8);
     assert.strictEqual(btn(w, "store").title, "Store");
     assert.ok(btn(w, "library").classList.contains("is-active"));
     assert.ok(!btn(w, "store").classList.contains("is-active"));

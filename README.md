@@ -23,6 +23,8 @@ Lumen is a calm, dark theme for the Steam client with its own design: quiet surf
 
 ## Settings
 
+Open **Lumen's own settings page** with the palette button in the header (or in the left rail). It lists every option below, previews the accent right away and saves through Millennium; a *Reload UI* button applies the rest. The same options are also in Millennium → Themes → Lumen.
+
 | Tab | Setting | Options |
 |---|---|---|
 | Colors | Accent | Windows (default), Sky, Violet, Mint, Amber, Rose, Custom |

@@ -1,0 +1,89 @@
+// js/lumen-settings.js: Lumen's own settings page.
+const { test } = require("node:test");
+const assert = require("node:assert");
+const { page, load, tick } = require("./helpers");
+
+const CONDITIONS = {
+    Accent: { tab: "Colors", default: "Windows", values: { Windows: {}, Sky: {}, Violet: {}, Custom: {} } },
+    Header: { tab: "Window", description: "Compact or Classic.", default: "Compact", values: { Compact: {}, Classic: {} } },
+    "Startup screen": { tab: "Window", default: "On", values: { On: {}, Off: {} } },
+    "Store trailer": { tab: "Store", default: "Cinematic", values: { Cinematic: {}, Still: {}, Classic: {} } },
+};
+
+function client(chosen = { Accent: "Violet", Header: "Classic" }) {
+    const w = page(`<div class="TopBar"><div class="TitleBarControls"><div class="bell"></div></div></div>`,
+        { url: "https://steamloopback.host/index.html?LANGUAGE=english" });
+    const calls = [];
+    Object.defineProperty(w, "opener", {
+        value: {
+            Millennium: {
+                callServerMethod: async (plugin, method, args) => {
+                    calls.push([method, args]);
+                    if (method === "Core_GetActiveTheme") return JSON.stringify({ data: { Conditions: CONDITIONS } });
+                    if (method === "Core_GetStartConfig") return JSON.stringify({ conditions: { Lumen: chosen } });
+                    return JSON.stringify({ success: true });
+                },
+            },
+            SteamClient: { User: { StartRestart: () => calls.push(["restart"]) } },
+            location: { reload: () => calls.push(["reload"]) },
+        },
+    });
+    return { w, calls };
+}
+
+const $ = (w, s) => w.document.querySelector(s);
+const $$ = (w, s) => [...w.document.querySelectorAll(s)];
+
+test("adds a header button that opens the page with every option", async () => {
+    const { w } = client();
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    const btn = $(w, ".TitleBarControls > .lumen-settings-btn");
+    assert.ok(btn);
+    btn.click();
+    await tick(30);
+    assert.ok($(w, ".lumen-settings .lumen-settings__panel"));
+    assert.deepStrictEqual($$(w, ".lumen-settings__card > .lumen-settings__title").map(e => e.textContent), ["Accent color", "Window", "Store"]);
+    assert.strictEqual($$(w, ".lumen-settings__swatch").length, 4);
+    assert.strictEqual($(w, '.lumen-settings__swatch[aria-checked="true"]').title, "Violet");
+    // Saved values win over defaults; two-state On/Off options are switches.
+    assert.strictEqual($(w, '.lumen-settings__seg[aria-checked="true"]').textContent, "Classic");
+    assert.strictEqual($(w, ".lumen-settings__toggle").getAttribute("aria-checked"), "true");
+});
+
+test("a choice is saved through Millennium and asks for a reload", async () => {
+    const { w, calls } = client();
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    w.LumenSettings.open();
+    await tick(30);
+    $$(w, ".lumen-settings__seg").find(b => b.textContent === "Still").click();
+    await tick(10);
+    assert.deepStrictEqual({ ...calls.find(c => c[0] === "Core_ChangeCondition")[1] }, { theme: "Lumen", newData: "Still", condition: "Store trailer" });
+    assert.strictEqual($$(w, ".lumen-settings__seg").find(b => b.textContent === "Still").getAttribute("aria-checked"), "true");
+    assert.ok($(w, ".lumen-settings").classList.contains("has-pending"));
+    $(w, ".lumen-settings__btn--accent").click();
+    assert.ok(calls.some(c => c[0] === "reload"));
+});
+
+test("the accent previews right away", async () => {
+    const { w, calls } = client();
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    w.LumenSettings.open();
+    await tick(30);
+    $$(w, ".lumen-settings__swatch").find(b => b.title === "Sky").click();
+    await tick(10);
+    assert.strictEqual(w.document.documentElement.style.getPropertyValue("--lumen-accent-preset"), "#60CDFF");
+    assert.ok(calls.some(c => c[0] === "Core_ChangeCondition" && c[1].condition === "Accent" && c[1].newData === "Sky"));
+});
+
+test("Escape closes the page", async () => {
+    const { w } = client();
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    w.LumenSettings.open();
+    await tick(30);
+    w.document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" }));
+    assert.strictEqual($(w, ".lumen-settings"), null);
+});

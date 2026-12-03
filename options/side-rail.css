@@ -42,6 +42,9 @@
 /* The profile is in the rail, so the avatar leaves the header's right side. */
 .TopBar.TopBar .AccountMenu { display: none !important; }
 
+/* The Lumen settings button is in the rail too. */
+.TopBar.TopBar .lumen-settings-btn { display: none !important; }
+
 .lumen-rail {
     position: absolute;
     left: 0;
