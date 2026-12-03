@@ -68,7 +68,18 @@ html:not(.lumen-hero-on, .lumen-hero-off) .game_page_background.game {
 
 /* The page's content column (Steam's is 1200px); the panel, facts and media
    all line up on it. */
-html.lumen-hero-on { --lumen-col: min(1200px, calc(100vw - 64px)); }
+html.lumen-hero-on { --lumen-col: min(1600px, calc(100vw - 96px)); }
+
+/* Steam's page below the hero is a fixed 1200px column; widen it to Lumen's
+   column. The left column (purchase, description, reviews) takes the extra
+   room; the right column keeps its width. */
+html.lumen-hero-on .page_content_ctn :is(.page_content, .block_content, .queue_ctn, .queue_actions_ctn, .app_reviews_area, .steam_curators_block) {
+    width: var(--lumen-col) !important;
+    max-width: none !important;
+}
+
+html.lumen-hero-on .page_content_ctn .page_content > .leftcol { width: calc(100% - 396px - 24px) !important; }
+html.lumen-hero-on #game_area_purchase { width: auto !important; }
 
 /* The right column over the trailer: the logo large on the video, and
    below it a dark glass box with rating, text, price and buttons. */
