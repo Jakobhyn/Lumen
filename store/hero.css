@@ -23,9 +23,9 @@ html:not(.lumen-hero-on, .lumen-hero-off) .game_page_background.game {
     width: 100vw;
     left: 50%;
     margin-left: -50vw;
-    /* The trailer fills the window below the store menu; the rest of the
-       page starts after a scroll. */
-    height: calc(100vh - 53px);
+    /* The trailer fills the window (the store menu floats over its top);
+       the rest of the page starts after a scroll. */
+    height: 100vh;
     min-height: 540px;
     margin-bottom: 24px;
     overflow: hidden;
@@ -33,6 +33,10 @@ html:not(.lumen-hero-on, .lumen-hero-off) .game_page_background.game {
     animation: lumen-reveal 400ms var(--lumen-ease) both;
     opacity: 0;
 }
+
+/* Steam keeps 46px above the page for its menu; the hero starts at the
+   very top instead, so the floating menu sits on the trailer. */
+html.lumen-hero-on .game_page_background.game { padding-top: 0 !important; }
 
 /* The trailer fills the whole hero. */
 .lumen-hero__stage { position: absolute; inset: 0; }
