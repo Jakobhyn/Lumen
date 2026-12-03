@@ -9,14 +9,25 @@
 
 .OuterFrame.OuterFrame { position: relative; }
 
-.OuterFrame > .ContentFrame.ContentFrame,
+.OuterFrame.OuterFrame { background: var(--lumen-chrome) !important; }
+
 .OuterFrame > .BottomBarContainer.BottomBarContainer { margin-left: var(--lumen-rail-w) !important; }
+
+/* The page sits in the dark frame as one panel with a rounded top left
+   corner and a hairline edge. */
+.OuterFrame > .ContentFrame.ContentFrame {
+    margin-left: var(--lumen-rail-w) !important;
+    border-top: 1px solid var(--lumen-stroke);
+    border-left: 1px solid var(--lumen-stroke);
+    border-top-left-radius: 12px;
+    overflow: hidden;
+    background: var(--lumen-bg);
+}
 
 /* The logo box spans the rail's width, right above it. */
 .TopBar.TopBar {
     padding-left: 0 !important;
     background: var(--lumen-chrome) !important;
-    border-bottom: 1px solid var(--lumen-stroke);
 }
 
 .TopBar.TopBar .RootMenuBar {
@@ -41,7 +52,6 @@
     justify-content: space-between;
     align-items: center;
     background: var(--lumen-chrome);
-    border-right: 1px solid var(--lumen-stroke);
     z-index: 5;
 }
 
@@ -60,7 +70,7 @@
     display: grid;
     place-items: center;
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--lumen-radius);
     background: transparent;
     color: var(--lumen-text-3);
     cursor: pointer;
