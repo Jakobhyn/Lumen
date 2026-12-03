@@ -77,7 +77,7 @@ body.v6 .game_page_background.game { background-image: none !important; }
 [data-featuretarget="store-menu-v7"] form ~ div > div > div a > div:last-child:has(> div:only-child) {
     background: var(--lumen-glass) !important;
     backdrop-filter: blur(12px);
-    border-radius: 999px !important;
+    border-radius: 6px !important;
     color: var(--lumen-text) !important;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -225,7 +225,7 @@ a { color: inherit; }
 .package_in_library_flag {
     background: var(--lumen-accent) !important;
     background-image: none !important;
-    border-radius: 999px;
+    border-radius: 6px;
     color: var(--lumen-on-accent) !important;
     font-weight: 600;
 }
@@ -251,7 +251,7 @@ a { color: inherit; }
     padding: 2px 10px !important;
     background: var(--lumen-accent) !important;
     background-image: none !important;
-    border-radius: 999px;
+    border-radius: 6px;
     color: var(--lumen-on-accent) !important;
     font: 600 11px/16px var(--lumen-font) !important;
     letter-spacing: 0.04em;

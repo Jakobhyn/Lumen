@@ -60,7 +60,7 @@
 .maincap .store_main_capsule .reason .additional > * {
     background: var(--lumen-card) !important;
     border: 1px solid var(--lumen-stroke);
-    border-radius: 999px !important;
+    border-radius: 6px !important;
     color: var(--lumen-text-2) !important;
 }
 
@@ -163,7 +163,7 @@
     padding: 2px 8px !important;
     background: var(--lumen-card) !important;
     border: 1px solid var(--lumen-stroke);
-    border-radius: 999px !important;
+    border-radius: 6px !important;
     color: var(--lumen-text-2) !important;
     font-size: 11px !important;
     line-height: 16px !important;
@@ -213,7 +213,7 @@ a.btnv6_white_transparent:hover { background: rgba(255, 255, 255, 0.1) !importan
 /* "+1 More" under a day */
 .personal_calendar_ctn .carousel__inner-slide > div > a:not(:has(img)) {
     background: rgba(255, 255, 255, 0.08) !important;
-    border-radius: 999px;
+    border-radius: 6px;
     color: var(--lumen-text-2) !important;
 }
 
