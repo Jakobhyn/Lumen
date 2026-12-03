@@ -1977,3 +1977,42 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .ModalDialogPopup .SliderHasNotches .SliderTrack,
 .ModalDialogPopup .SliderControl .SliderTrack { border-radius: 4px; }
 .ModalDialogPopup .SliderHandle { background: var(--lumen-accent) !important; }
+
+/* ---- Collections page ---- */
+
+.ScrollContainer > .Header .Label {
+    color: var(--lumen-text) !important;
+    font: 600 18px var(--lumen-font-display) !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+.Collection.Focusable {
+    border: 1px solid var(--lumen-stroke) !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    transition: transform 200ms var(--lumen-ease), border-color var(--lumen-dur) ease;
+}
+
+.Collection.Focusable:hover { transform: translateY(-2px); border-color: var(--lumen-stroke-strong) !important; }
+
+.Collection.NewCollection {
+    background: var(--lumen-card) !important;
+    border: 1px dashed var(--lumen-stroke-strong) !important;
+}
+
+.Collection.NewCollection:hover { background: var(--lumen-card-hover) !important; border-color: var(--lumen-accent) !important; }
+
+.Collection .CollectionLabel {
+    font-family: var(--lumen-font-display) !important;
+    letter-spacing: 0.02em !important;
+}
+
+/* Game list: download / update status in the accent instead of Steam blue */
+.Container.Updating .DownloadProgress,
+.Container.Updating { color: var(--lumen-accent) !important; }
+
+/* Game list filters (sort by recent, ready to play): accent instead of Steam blue */
+.ViewFiltersBar .CheckboxWithImage.Active svg,
+.ViewFiltersBar .CheckboxWithImage.Active svg * { fill: var(--lumen-accent) !important; }
+.ViewFiltersBar .CheckboxWithImage.Active svg [stroke]:not([stroke="none"]) { stroke: var(--lumen-accent) !important; }
