@@ -82,8 +82,7 @@ body {
 
 .TitleBar { color: var(--lumen-text-2); }
 
-/* Store / Library / Community / profile tabs: sentence case with soft
-   corners. The active tab is filled in the accent with a soft accent ring. */
+/* Store, library, community and profile use the same selection tint as the rail. */
 .SuperNav { gap: 4px; }
 .SuperNavMenu { padding: 0 1px !important; }
 
@@ -108,9 +107,9 @@ body {
 
 .SuperNavMenu.Selected .MenuButton,
 .SuperNavMenu .MenuButton.Selected {
-    background: var(--lumen-accent-soft);
-    color: var(--lumen-accent) !important;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lumen-accent) 35%, transparent) !important;
+    background: var(--lumen-selection);
+    color: var(--lumen-selection-ink) !important;
+    box-shadow: none !important;
 }
 
 /* Steam's own underline under the active tab */
@@ -1104,22 +1103,12 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-continue__play {
     min-width: 120px;
     border-color: transparent;
-    background: var(--lumen-accent);
-    color: var(--lumen-on-accent);
+    background: var(--lumen-primary);
+    color: var(--lumen-primary-ink);
 }
 
-/* A clear hover: brighter, slightly lifted and glowing in the accent. */
-.lumen-continue__play {
-    transition: background var(--lumen-dur) ease, filter var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease), box-shadow var(--lumen-dur) ease;
-}
-
-.lumen-continue__play:hover {
-    background: var(--lumen-accent);
-    filter: brightness(1.15);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px color-mix(in srgb, var(--lumen-accent) 45%, transparent);
-}
-.lumen-continue__page:hover { background: rgba(60, 60, 60, 0.9); }
+.lumen-continue__play:hover { background: var(--lumen-muted); }
+.lumen-continue__page:hover { background: var(--lumen-layer-2); }
 .lumen-continue__play:active,
 .lumen-continue__page:active { transform: scale(0.97); box-shadow: none; }
 
@@ -1770,13 +1759,6 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 /* ---- Startup loading screen (js/startup.js) ---- */
 
-@keyframes lumen-startup-spin { to { transform: rotate(360deg); } }
-
-@keyframes lumen-startup-bar {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(250%); }
-}
-
 .lumen-startup {
     position: fixed;
     inset: 0;
@@ -1785,44 +1767,34 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 28px;
+    gap: var(--lumen-gutter);
     background: var(--lumen-bg);
-    transition: opacity 400ms ease;
+    color: var(--lumen-text);
+    font: var(--lumen-fs-body) var(--lumen-font);
+    transition: opacity var(--lumen-dur) var(--lumen-ease);
 }
 
 .lumen-startup.is-done { opacity: 0; pointer-events: none; }
 
-/* A progress ring: an accent arc turning on a faint track */
-.lumen-startup__ring {
-    width: 44px;
-    height: 44px;
-    border: 3px solid var(--lumen-stroke-strong);
-    border-top-color: var(--lumen-accent);
-    border-radius: 50%;
-    animation: lumen-startup-spin 900ms linear infinite;
-}
-
-.lumen-startup__bar {
-    width: 160px;
-    height: 3px;
-    border-radius: 999px;
-    background: var(--lumen-stroke);
-    overflow: hidden;
-}
-
-.lumen-startup__bar span {
-    display: block;
-    width: 40%;
-    height: 100%;
-    border-radius: 999px;
+.lumen-startup__mark {
+    width: var(--lumen-hit);
+    height: var(--lumen-hit);
     background: var(--lumen-accent);
-    animation: lumen-startup-bar 1.4s var(--lumen-ease) infinite;
+    mask: url("./preview/lumen-shell-mark.svg") center / contain no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .lumen-startup__ring,
-    .lumen-startup__bar span { animation-duration: 3s; }
+    .lumen-startup { transition: none; }
 }
+
+:is(.SuperNavMenu .MenuButton, .AppDetailsMain .PlayButton, .lumen-continue__play, .lumen-continue__page,
+    .lumen-download-sort, .friendlist .friend, .lumen-more, .lumen-top):focus-visible {
+    outline: 2px solid var(--lumen-accent) !important;
+    outline-offset: 2px;
+}
+
+.DownloadsPage :is(.DownloadGraphStats, .ProgressPercentageAndBar, .SectionItem) { font-variant-numeric: tabular-nums; }
+.DownloadsPage .DetailsProgressContainer.ProgressBar { background-color: var(--lumen-accent-track) !important; }
 
 /* ---- Chat window ---- */
 

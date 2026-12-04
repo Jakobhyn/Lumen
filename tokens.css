@@ -1,8 +1,15 @@
 /* Lumen design tokens: a calm dark palette.
    Shared by the client windows and the store/community pages. */
+@font-face {
+    font-family: "Segoe UI Variable";
+    src: local("Segoe UI Variable Text"), local("Segoe UI Variable");
+    font-weight: 400 700;
+    font-display: swap;
+}
+
 :root {
-    --lumen-font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-    --lumen-font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    --lumen-font: "Segoe UI Variable", system-ui, sans-serif;
+    --lumen-font-display: var(--lumen-font);
 
     /* Surfaces, darkest to lightest */
     --lumen-bg-deep: #1a1a1a;
@@ -21,11 +28,19 @@
     --lumen-text: #ffffff;
     --lumen-text-2: rgba(255, 255, 255, 0.79);
     --lumen-text-3: rgba(255, 255, 255, 0.54);
+    --lumen-muted: #bdbdbd;
+    --lumen-control: #747474;
+    --lumen-border: #343434;
+    --lumen-primary: var(--lumen-text);
+    --lumen-primary-ink: var(--lumen-chrome);
 
     /* Accent: preset files set --lumen-accent-preset, custom colors win when chosen */
     --lumen-accent: var(--lumen-accent-preset, #60CDFF);
     --lumen-accent-hover: color-mix(in srgb, var(--lumen-accent) 88%, white);
     --lumen-accent-soft: color-mix(in srgb, var(--lumen-accent) 18%, transparent);
+    --lumen-selection: color-mix(in srgb, var(--lumen-accent) 15%, var(--lumen-bg));
+    --lumen-selection-ink: color-mix(in srgb, var(--lumen-accent) 30%, var(--lumen-text));
+    --lumen-accent-track: color-mix(in srgb, var(--lumen-accent) 23%, var(--lumen-bg));
     --lumen-on-accent: #0b0b0b;
 
     --lumen-positive: #6ccb5f;
@@ -33,6 +48,13 @@
 
     --lumen-radius: 8px;
     --lumen-radius-sm: 4px;
+    --lumen-radius-control: 6px;
+    --lumen-gutter: 24px;
+    --lumen-hit: 44px;
+    --lumen-fs-body: 14px;
+    --lumen-fs-small: 12px;
+    --lumen-fs-title: 32px;
+    --lumen-fs-section: 18px;
     --lumen-shadow: 0 8px 32px rgba(0, 0, 0, 0.42);
     --lumen-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
     --lumen-dur: 167ms;

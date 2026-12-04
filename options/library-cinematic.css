@@ -1,10 +1,5 @@
-/* Library game page: Cinematic. Like the store page: the game's hero art
-   fills most of the window and slowly drifts, the logo sits large at the
-   bottom left, and the play bar floats on the art instead of below it. */
-
-/* The scroll area is a size container so the art can fill exactly one
-   screen: art + play bar, then the links and the "More" button below it;
-   activity, achievements and the rest start just below the fold. */
+/* Library game page: cinematic art, a left-aligned logo, and the shared
+   action bar. The size container leaves room for the first detail rows. */
 .AppDetailsMain .Body.ScrollContainer {
     container-type: size;
     background: var(--lumen-bg) !important;
@@ -14,7 +9,7 @@
 .AppDetailsMain .HeaderLoaded,
 .AppDetailsMain .TopCapsule,
 .AppDetailsMain .TopCapsule > div {
-    height: max(calc(100cqh - var(--lumen-below-art)), 440px) !important;
+    height: clamp(440px, calc(80cqh - var(--lumen-below-art)), 620px) !important;
     max-height: none !important;
 }
 
@@ -42,11 +37,6 @@
     overflow: hidden;
 }
 
-@keyframes lumen-drift {
-    from { transform: scale(1.02) translate(0, 0); }
-    to { transform: scale(1.1) translate(-1.5%, -1%); }
-}
-
 .AppDetailsMain .ImgContainer img {
     position: absolute !important;
     inset: 0 !important;
@@ -59,7 +49,6 @@
     object-fit: cover;
     object-position: 60% 30%;
     transform-origin: 60% 40%;
-    animation: lumen-drift 40s ease-in-out infinite alternate;
 }
 
 /* The store trailer over the art (js/library-trailer.js); it fades in once it plays. */
@@ -70,7 +59,7 @@
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity 1.2s ease;
+    transition: opacity var(--lumen-dur) var(--lumen-ease);
     pointer-events: none;
 }
 
@@ -130,8 +119,7 @@
 .AppDetailsMain .LinksSection { padding: 0 32px !important; }
 .AppDetailsMain .LinkInner .Link.Link { font-size: 15px !important; padding: 10px 18px !important; }   /* doubled: beats client.css, which loads after */
 
-/* "More" under the links (js/library-more.js): a gently bobbing arrow that
-   glides down to the activity and achievements. */
+/* "More" under the links leads to activity and achievements. */
 .lumen-more {
     display: flex;
     flex-direction: column;
@@ -151,12 +139,7 @@
 .lumen-more:hover { background: var(--lumen-card-hover); color: var(--lumen-text); }
 .lumen-more.is-away { opacity: 0; pointer-events: none; }
 
-@keyframes lumen-bob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(5px); }
-}
-
-.lumen-more svg { width: 18px; height: 18px; animation: lumen-bob 1.8s ease-in-out infinite; }
+.lumen-more svg { width: 18px; height: 18px; }
 
 /* "Top" (js/library-more.js): the counterpart of "More", floating at the
    bottom centre of the game page once you have scrolled down. It replaces
@@ -181,9 +164,7 @@
     padding: 7px 18px 8px;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius);
-    background: rgba(32, 32, 32, 0.72);
-    backdrop-filter: blur(24px) saturate(1.4);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    background: var(--lumen-bg);
     color: var(--lumen-text-2);
     font: 600 13px var(--lumen-font);
     cursor: pointer;
@@ -196,47 +177,39 @@
 .lumen-top.is-shown { opacity: 1; pointer-events: auto; transform: none; }
 .lumen-top:hover { background: rgba(58, 58, 58, 0.85); color: var(--lumen-text); }
 
-@keyframes lumen-rise {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-4px); }
-}
-
-.lumen-top svg { width: 18px; height: 18px; animation: lumen-rise 1.8s ease-in-out infinite; }
+.lumen-top svg { width: 18px; height: 18px; }
 
 .ContentFrame:has(.lumen-top) .ScrollToTopButton { display: none !important; }
 
-@media (prefers-reduced-motion: reduce) {
-    .lumen-more svg,
-    .lumen-top svg { animation: none; }
-}
-
 .AppDetailsMain .InPage .PlayBar.Glassy {
-    background: transparent !important;
+    background: var(--lumen-bg) !important;
     background-image: none !important;
     backdrop-filter: none !important;
-    border: 0 !important;
+    border: 1px solid var(--lumen-border) !important;
+    border-radius: var(--lumen-radius);
     box-shadow: none !important;
 }
 
-.AppDetailsMain .PlayBar .InnerContainer { padding-left: 40px !important; padding-right: 40px !important; }
+.AppDetailsMain .PlayBar .InnerContainer { padding-inline: var(--lumen-gutter) !important; }
 
-/* The play button in the accent color, like "Add to Cart" in the store, in
-   every state: Play, Launching, Stop, Install, Update (Steam only marks Play
-   as .Green and gives the others its own blue gradient). */
+/* Use the store's inverted primary treatment for the current game action. */
 .AppDetailsMain .PlayBar .PlayButton.PlayButton,
 .PlayBar .PlayButton.PlayButton {
-    background: var(--lumen-accent) !important;
+    background: var(--lumen-primary) !important;
     background-image: none !important;
-    color: var(--lumen-on-accent) !important;
-    border-radius: var(--lumen-radius) !important;
-    box-shadow: 0 6px 24px color-mix(in srgb, var(--lumen-accent) 35%, transparent) !important;
+    color: var(--lumen-primary-ink) !important;
+    border-radius: var(--lumen-radius-control) !important;
+    box-shadow: none !important;
     transition: background var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease) !important;
 }
 
-.AppDetailsMain .PlayBar .PlayButton.PlayButton:hover { background: var(--lumen-accent-hover) !important; }
+.AppDetailsMain .PlayBar .PlayButton.PlayButton:hover { background: var(--lumen-muted) !important; }
 .AppDetailsMain .PlayBar .PlayButton.PlayButton:active { transform: scale(0.97); }
-.AppDetailsMain .PlayBar .PlayButton.PlayButton svg { color: var(--lumen-on-accent) !important; fill: currentColor; }
+.AppDetailsMain .PlayBar .PlayButton.PlayButton svg { color: var(--lumen-primary-ink) !important; fill: currentColor; }
 
 @media (prefers-reduced-motion: reduce) {
-    .AppDetailsMain .ImgContainer img { animation: none; }
+    .AppDetailsMain .lumen-trailer,
+    .AppDetailsMain .PlayBar .PlayButton.PlayButton,
+    .lumen-more,
+    .lumen-top { transition: none !important; }
 }

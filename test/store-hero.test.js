@@ -65,7 +65,7 @@ test("builds the hero from the game's own purchase block, not a bundle", async (
     assert.strictEqual(d.querySelector(".lumen-hero__price s").textContent, "4,99€");
     assert.strictEqual(d.querySelector(".lumen-btn--accent").textContent, "Add to Cart");
     assert.match(d.querySelector(".lumen-chip--deal").textContent, /-50%.*Offer ends 16 November/);
-    assert.ok(d.querySelector(".lumen-chip--review.is-positive"));
+    assert.strictEqual(d.querySelector(".lumen-review__action").textContent, "Very Positive");
     assert.strictEqual(d.querySelector(".lumen-hero__desc").textContent, "A top-down arena shooter roguelite.");
 });
 
@@ -188,28 +188,68 @@ test("the heart runs Steam's wishlist actions and follows the wishlist state", a
     assert.strictEqual(calls[1][2], "add_to_wishlist_area_success");
 });
 
-test("the review chip shows the all-time rating and sums up both rows on hover", async () => {
+test("the review action shows the all-time rating and keeps period details separate", async () => {
     const w = page(store);
     load(w, "store/hero.js");
     await tick();
-    const chip = w.document.querySelector(".lumen-chip--review");
-    assert.strictEqual(chip.firstChild.textContent, "Very Positive");
-    assert.ok(chip.classList.contains("is-positive"));
-    const rows = [...chip.querySelectorAll(".lumen-tip__row")].map(r => [r.querySelector("b").textContent, r.querySelector(".lumen-tip__head span").textContent, r.querySelector(".lumen-tip__detail").textContent]);
+    const action = w.document.querySelector(".lumen-review__action");
+    const panel = w.document.querySelector(".lumen-review__panel");
+    assert.strictEqual(action.textContent, "Very Positive");
+    assert.strictEqual(action.getAttribute("aria-describedby"), panel.id);
+    const rows = [...panel.querySelectorAll(".lumen-review__period")].map(row =>
+        ["label", "rating", "count", "explanation"].map(field => row.querySelector(`.lumen-review__${field}`).textContent));
     assert.deepStrictEqual(rows, [
-        ["All Reviews", "Very Positive · 98,765", "94% of the 98,765 user reviews for this game are positive."],
-        ["Recent Reviews", "Mixed · 1,204", "78% of the 1,204 user reviews in the last 30 days are positive."],
+        ["All Reviews", "Very Positive", "98,765", "94% of the 98,765 user reviews for this game are positive."],
+        ["Recent Reviews", "Mixed", "1,204", "78% of the 1,204 user reviews in the last 30 days are positive."],
     ]);
 });
 
-test("the review chip jumps to the reviews", async () => {
+test("the review action scrolls and moves focus to the reviews", async () => {
     const w = page(store);
     load(w, "store/hero.js");
     await tick();
     let jumped = false;
-    w.document.getElementById("app_reviews_hash").scrollIntoView = () => { jumped = true; };
-    w.document.querySelector(".lumen-chip--review").click();
+    const target = w.document.getElementById("app_reviews_hash");
+    target.scrollIntoView = () => { jumped = true; };
+    w.document.querySelector(".lumen-review__action").click();
     assert.ok(jumped);
+    assert.strictEqual(w.document.activeElement, target);
+});
+
+test("review details open explicitly and Escape keeps focus on the trigger", async () => {
+    const w = page(store);
+    load(w, "store/hero.js");
+    await tick();
+    const details = w.document.querySelector(".lumen-review__details");
+    details.focus();
+    details.click();
+    assert.strictEqual(details.getAttribute("aria-expanded"), "true");
+    assert.strictEqual(w.document.getElementById(details.getAttribute("aria-controls")).getAttribute("aria-hidden"), "false");
+    details.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    assert.strictEqual(details.getAttribute("aria-expanded"), "false");
+    assert.strictEqual(w.document.activeElement, details);
+});
+
+test("late review data keeps a localized rating and distinguishes missing counts from zero", async () => {
+    const w = page(store, { url: "https://store.steampowered.com/app/1942280/?l=german" });
+    const source = w.document.getElementById("userReviews");
+    source.replaceChildren();
+    w.document.getElementById("app_reviews_hash").remove();
+    load(w, "store/hero.js");
+    await tick();
+    const review = w.document.querySelector(".lumen-review");
+    assert.strictEqual(review.hidden, true);
+    source.innerHTML = '<div class="user_reviews_summary_row"><span class="subtitle all">Alle Rezensionen:</span><span class="game_review_summary">Sehr positiv</span></div>';
+    await tick();
+    const action = review.querySelector(".lumen-review__action");
+    assert.strictEqual(review.hidden, false);
+    assert.strictEqual(action.textContent, "Sehr positiv");
+    assert.strictEqual(action.getAttribute("aria-disabled"), "true");
+    assert.strictEqual(review.querySelector(".lumen-review__heading").textContent, "Nutzerrezensionen");
+    assert.strictEqual(review.querySelector(".lumen-review__count"), null);
+    source.firstElementChild.insertAdjacentHTML("beforeend", '<span class="responsive_hidden">(0)</span>');
+    await tick();
+    assert.strictEqual(review.querySelector(".lumen-review__count").textContent, "0");
 });
 
 test("Store trailer: Classic leaves Steam's page alone", async () => {

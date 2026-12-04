@@ -282,7 +282,7 @@
     content: "";
     width: 22px;
     height: 22px;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--lumen-accent) 55%, white), var(--lumen-accent));
+    background: var(--lumen-accent);
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.93 8.75A9.5 9.5 0 1 1 15.25 3.07'/%3E%3Cpath d='M9.5 7.5v8.5h5.5'/%3E%3Ccircle cx='18.72' cy='5.28' r='1.7' fill='black' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat;
     transition: transform 200ms var(--lumen-ease);
 }

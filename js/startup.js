@@ -1,8 +1,8 @@
 // Lumen: a calm loading screen while the Steam window starts.
 // Steam builds its main window in steps (frame, header, game list, page),
 // which flickers through half-drawn states. If this script runs before the
-// library is there, it covers the window with a Lumen surface and a progress
-// ring, and fades it away once the window is ready.
+// library is there, it covers the window with a Lumen status and releases
+// the window as soon as the client is ready.
 (() => {
     if (window.__lumenStartup) return;
     window.__lumenStartup = true;
@@ -22,8 +22,14 @@
 
     const splash = document.createElement("div");
     splash.className = "lumen-startup";
-    splash.setAttribute("aria-hidden", "true");
-    splash.innerHTML = '<div class="lumen-startup__ring"></div><div class="lumen-startup__bar"><span></span></div>';
+    splash.setAttribute("role", "status");
+    const language = new URLSearchParams(location.search).get("LANGUAGE");
+    const label = document.createElement("span");
+    label.textContent = language === "german" || document.documentElement.lang === "de" ? "Steam wird gestartet." : "Steam is starting.";
+    const mark = document.createElement("span");
+    mark.className = "lumen-startup__mark";
+    mark.setAttribute("aria-hidden", "true");
+    splash.append(mark, label);
     (document.body || document.documentElement).append(splash);
     window.__lumenStartupShown = true;
 

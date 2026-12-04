@@ -36,7 +36,7 @@ div:has(> .Show.FadeIn) {
     border: 0 !important;
     border-radius: 50% !important;
     background: var(--lumen-layer) !important;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+    box-shadow: none !important;
     overflow: hidden;
     outline: 2px solid transparent;
     outline-offset: 3px;
@@ -48,16 +48,13 @@ div:has(> .Show.FadeIn) {
 .Login .UserList .User:hover .Icon,
 .Login .UserList .User:focus-visible .Icon,
 .Login .UserList .User.gpfocus .Icon {
-    transform: translateY(-3px);
     outline-color: var(--lumen-accent);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5) !important;
 }
 
 /* The "…" button on an avatar, and "Add Account" as a round tile */
 .Login .UserList .User .MoreMenuButton {
     border-radius: 50% !important;
-    background: var(--lumen-glass) !important;
-    backdrop-filter: blur(12px);
+    background: var(--lumen-bg) !important;
 }
 
 .Login .UserList .User.New .Icon {
@@ -94,9 +91,9 @@ div:has(> .Show.FadeIn) {
 /* Sign-in form */
 .Login input[type="text"],
 .Login input[type="password"] {
-    border: 1px solid var(--lumen-stroke-strong) !important;
-    border-radius: var(--lumen-radius-sm) !important;
-    background: var(--lumen-card) !important;
+    border: 1px solid var(--lumen-control) !important;
+    border-radius: var(--lumen-radius-control) !important;
+    background: var(--lumen-bg) !important;
     color: var(--lumen-text) !important;
     outline: none !important;
     transition: border-color var(--lumen-dur) ease;
@@ -107,11 +104,11 @@ div:has(> .Show.FadeIn) {
 
 .Login button[type="submit"] {
     border: 0 !important;
-    border-radius: var(--lumen-radius-sm) !important;
-    background: var(--lumen-accent) !important;
+    border-radius: var(--lumen-radius-control) !important;
+    background: var(--lumen-primary) !important;
     background-image: none !important;
-    color: var(--lumen-on-accent) !important;
+    color: var(--lumen-primary-ink) !important;
     font-weight: 600 !important;
 }
 
-.Login button[type="submit"]:hover { background: var(--lumen-accent-hover) !important; }
+.Login button[type="submit"]:hover { background: var(--lumen-muted) !important; }

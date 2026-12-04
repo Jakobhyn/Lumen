@@ -12,6 +12,7 @@
     const topLabels = { german: "Nach oben", french: "Haut", spanish: "Arriba", italian: "Su", dutch: "Omhoog", polish: "Do góry" };
     const chevron = d => `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
     const SHOW_TOP_AFTER = 400;
+    const scrollMode = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
 
     function button(className, html, label, onClick) {
         const b = document.createElement("button");
@@ -27,11 +28,14 @@
         const content = scroller.querySelector(".ColumnContainer");
         if (!content) return;
         const top = content.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 16;
-        scroller.scrollTo({ top, behavior: "smooth" });
+        content.tabIndex = -1;
+        content.focus({ preventScroll: true });
+        scroller.scrollTo({ top, behavior: scrollMode() });
     });
 
     const buildTop = scroller => button("lumen-top", `${chevron("M3.5 10l4.5-4.5L12.5 10")}<span></span>`, topLabels[language] || "Top", () => {
-        scroller.scrollTo({ top: 0, behavior: "smooth" });
+        scroller.querySelector(".lumen-more")?.focus({ preventScroll: true });
+        scroller.scrollTo({ top: 0, behavior: scrollMode() });
     });
 
     function sync(scroller) {

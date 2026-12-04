@@ -73,8 +73,8 @@ html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important
 
 .lumen-rail__btn {
     position: relative;
-    width: 40px;
-    height: 40px;
+    width: var(--lumen-hit);
+    height: var(--lumen-hit);
     padding: 0;
     display: grid;
     place-items: center;
@@ -86,7 +86,7 @@ html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important
     transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease, transform 160ms var(--lumen-ease);
 }
 
-.lumen-rail__btn svg { width: 21px; height: 21px; }
+.lumen-rail__btn svg { width: 16px; height: 16px; }
 .lumen-rail__btn img { width: 26px; height: 26px; border-radius: 50%; }
 
 .lumen-rail__btn:hover {
@@ -98,28 +98,12 @@ html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important
 
 .lumen-rail__btn:focus-visible { outline: 2px solid var(--lumen-accent); outline-offset: 2px; }
 
-/* The active page: a raised box, and an accent marker on the rail's edge. */
 .lumen-rail__btn.is-active {
-    background: var(--lumen-layer-2);
-    color: var(--lumen-text);
-    box-shadow: inset 0 0 0 1px var(--lumen-stroke), 0 2px 8px rgba(0, 0, 0, 0.35);
+    background: var(--lumen-selection);
+    color: var(--lumen-selection-ink);
 }
 
-.lumen-rail__btn::before {
-    content: "";
-    position: absolute;
-    left: calc((40px - var(--lumen-rail-w)) / 2);
-    top: 50%;
-    width: 3px;
-    height: 0;
-    border-radius: 0 3px 3px 0;
-    background: var(--lumen-accent);
-    box-shadow: 0 0 8px var(--lumen-accent);
-    transform: translateY(-50%);
-    transition: height 200ms var(--lumen-ease);
-}
-
-.lumen-rail__btn.is-active::before { height: 20px; }
+.lumen-rail__btn.is-active svg { color: var(--lumen-accent); }
 
 /* The Lumen settings page sits right of the rail. */
 html.lumen-rail-on .lumen-settings { left: var(--lumen-rail-w); }

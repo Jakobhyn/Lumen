@@ -1,7 +1,6 @@
 // Lumen: cinematic store page.
-// The game's trailer plays muted across the whole window. On the right the
-// game's logo floats large over it, with a Lumen glass box below holding
-// the rating, short description, price and buttons. Steam ships trailers only as
+// The muted trailer fills the stage behind the game and its purchase panel.
+// Steam ships trailers only as
 // DASH/HLS streams; shared/dash.js (window.LumenDash) plays them.
 (() => {
     if (window.__lumenHero) return;
@@ -9,6 +8,9 @@
 
     const root = document.documentElement;
     const giveUp = () => root.classList.add("lumen-hero-off");
+    const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const preview = root.hasAttribute("data-lumen-preview");
+    const scrollMode = () => reduced() ? "instant" : "smooth";
 
     // ---- hero ----
 
@@ -24,12 +26,15 @@
         if (getComputedStyle(root).getPropertyValue("--lumen-hero").trim() === "classic") return giveUp();
         const page = document.querySelector(".game_page_background.game");
         const carousel = document.querySelector(".gamehighlight_desktopcarousel");
-        if (!page || !carousel) return giveUp();
+        const top = document.querySelector(".page_top_area");
+        if (!page || !carousel || !top) return giveUp();
 
         let media;
         try { media = JSON.parse(carousel.dataset.props); } catch { return giveUp(); }
+        if (!media || typeof media !== "object") return giveUp();
         const appid = (/\/app\/(\d+)/.exec(location.pathname) || [])[1];
         const name = media.appName || text("#appHubAppName");
+        if (!name) return giveUp();
         const trailer = (media.trailers || []).find(t => t.featured) || (media.trailers || [])[0];
         const still = media.screenshots?.[0]?.full;
 
@@ -49,25 +54,25 @@
             || document.querySelector(".game_area_purchase_game_wrapper:not(.dynamic_bundle_description) .game_area_purchase_game");
         const inBuy = sel => buy?.querySelector(sel)?.textContent.trim() || "";
 
-        // Badges: the running deal and the review summary.
+        // The running deal stays separate from the Steam review summary.
         const badges = el("div", "lumen-hero__badges");
         const pct = inBuy(".discount_pct");
         const countdown = inBuy(".game_purchase_discount_countdown");
         if (pct) badges.append(el("span", "lumen-chip lumen-chip--deal", `<b>${pct}</b>${countdown ? " " + countdown.replace(/^[^!]*!\s*/, "") : ""}`));
-        const chip = buildReviews();
-        if (chip) badges.append(chip);
 
         // Logo: the library logo if the game has one, else the name in big type.
-        const title = el("h1", "lumen-hero__title", name);
+        const title = el("h1", "lumen-hero__title");
+        title.textContent = name;
         if (appid) {
             const logo = new Image();
             logo.className = "lumen-hero__logo";
             logo.alt = name;
-            logo.onload = () => title.replaceWith(logo);
+            logo.onload = () => title.replaceChildren(logo);
             logo.src = `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/logo.png`;
         }
 
-        const desc = el("p", "lumen-hero__desc", text(".game_description_snippet"));
+        const desc = el("p", "lumen-hero__desc");
+        desc.textContent = text(".game_description_snippet");
 
         const price = el("div", "lumen-hero__price");
         const final = buy?.querySelector(".discount_final_price, .game_purchase_price")?.textContent.trim();
@@ -84,69 +89,182 @@
         const more = el("div", "lumen-hero__more");
         const heart = buildWishlist();
         if (heart) more.append(heart);
-        const mediaBtn = el("button", "lumen-btn", `${icon(PLAY)}<span>${mediaLabel}</span>`);
-        mediaBtn.type = "button";
-        mediaBtn.onclick = () => document.querySelector(".lumen-media")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        more.append(mediaBtn);
-        actions.append(more);
+        const mediaSection = buildMedia(media, video);
+        if (mediaSection) {
+            const mediaBtn = el("button", "lumen-btn", `${icon(PLAY)}<span>${mediaLabel}</span>`);
+            mediaBtn.type = "button";
+            mediaBtn.onclick = () => mediaSection.scrollIntoView({ behavior: scrollMode(), block: "start" });
+            more.append(mediaBtn);
+        }
+        if (more.childElementCount) actions.append(more);
 
         const box = el("div", "lumen-hero__box");
-        box.append(badges, desc, price, actions);
+        const context = el("div", "lumen-hero__context");
+        const purchase = el("div", "lumen-hero__purchase");
+        if (badges.childElementCount) context.append(badges);
+        const reviews = buildReviews();
+        if (reviews) context.append(reviews.block);
+        if (desc.textContent) context.append(desc);
+        if (price.childElementCount) purchase.append(price);
+        if (actions.childElementCount) purchase.append(actions);
+        box.append(context);
+        if (purchase.childElementCount) box.append(purchase);
         body.append(title, box);
         hero.append(stage, body);
 
-        const top = document.querySelector(".page_top_area");
-        top.before(hero, buildFacts(), buildMedia(media, video));
+        top.before(hero, buildFacts());
+        if (mediaSection) top.before(mediaSection);
         root.classList.add("lumen-hero-on");
 
         // Only spend bandwidth on the video when the trailer is actually wanted.
         const manifest = trailer?.dashManifests?.find(u => u.includes("h264"));
-        if (manifest && getComputedStyle(root).getPropertyValue("--lumen-hero-video").trim() !== "off") {
+        if (manifest && !reduced() && getComputedStyle(root).getPropertyValue("--lumen-hero-video").trim() !== "off") {
             video.addEventListener("playing", () => hero.classList.add("is-playing"), { once: true });
             window.LumenDash?.play(video, manifest)?.catch(e => console.warn("[Lumen] trailer:", e));
             // Pause when scrolled away, resume when back.
             new IntersectionObserver(([e]) => e.isIntersecting ? video.play().catch(() => {}) : video.pause()).observe(hero);
         }
+        return reviews?.close;
     }
 
-    // ---- review chip ----
-    // Shows the all-time rating (Steam's row marked "all", which may be the
-    // reviews in your language), not the last 30 days. Hovering it shows both
-    // rows with their counts; a click jumps down to the reviews.
+    // ---- Steam review summary ----
+
+    function jumpToReviews(target) {
+        const focusTarget = target.querySelector(".user_reviews_header") || target;
+        if (!focusTarget.hasAttribute("tabindex")) {
+            focusTarget.tabIndex = -1;
+            focusTarget.addEventListener("blur", () => focusTarget.removeAttribute("tabindex"), { once: true });
+        }
+        focusTarget.focus({ preventScroll: true });
+        target.scrollIntoView({ behavior: scrollMode(), block: "start" });
+    }
+
+    function reviewPeriods(source) {
+        const rows = [...source.querySelectorAll(".user_reviews_summary_row")].flatMap(row => {
+            const rating = row.querySelector(".game_review_summary")?.textContent.trim();
+            if (!rating) return [];
+            const subtitle = row.querySelector(".subtitle");
+            const count = row.querySelector(".responsive_hidden")?.textContent.trim().replace(/^\((.*)\)$/, "$1");
+            // Steam's explanation may carry markup. Keep the localized text.
+            const tooltip = new DOMParser().parseFromString(row.dataset.tooltipHtml || "", "text/html").body.textContent.trim();
+            const detail = tooltip || row.querySelector(".responsive_reviewdesc")?.textContent.trim().replace(/^-\s*/, "");
+            return [{ rating, label: subtitle?.textContent.trim().replace(/:\s*$/, ""), count, detail, all: subtitle?.classList.contains("all") }];
+        });
+        const all = rows.find(row => row.all) || rows.at(-1);
+        return all ? [all, ...rows.filter(row => row !== all).slice(0, 1)] : [];
+    }
 
     function buildReviews() {
-        const rows = [...document.querySelectorAll("#userReviews .user_reviews_summary_row")].filter(r => r.querySelector(".game_review_summary"));
-        if (!rows.length) return null;
-        const all = rows.find(r => r.querySelector(".subtitle.all")) || rows[rows.length - 1];
-        const summary = all.querySelector(".game_review_summary");
-        const tone = summary.classList.contains("positive") ? "is-positive" : summary.classList.contains("negative") ? "is-negative" : "";
+        const source = document.getElementById("userReviews");
+        if (!source) return null;
+        const block = el("div", "lumen-review");
+        const action = el("button", "lumen-review__action");
+        const details = el("button", "lumen-review__details");
+        const panel = el("div", "lumen-review__panel");
+        panel.id = "lumen-review-periods";
+        const title = el("h2", "lumen-review__heading");
+        title.textContent = reviewLabels[0];
+        details.textContent = reviewLabels[1];
+        details.setAttribute("aria-label", `${reviewLabels[0]}: ${reviewLabels[1]}`);
+        details.setAttribute("aria-controls", panel.id);
+        details.setAttribute("aria-expanded", "false");
+        action.type = details.type = "button";
+        panel.setAttribute("aria-hidden", "true");
+        block.append(action, details, panel);
 
-        const chip = el("button", `lumen-chip lumen-chip--review ${tone}`);
-        chip.type = "button";
-        chip.append(summary.textContent.trim());
-        chip.onclick = () => document.querySelector("#app_reviews_hash, #reviews_filter_options, .user_reviews_header")?.scrollIntoView({ behavior: "smooth", block: "start" });
-
-        const tip = el("span", "lumen-tip");
-        tip.setAttribute("role", "tooltip");
-        for (const row of [all, ...rows.filter(r => r !== all)]) {
-            const line = el("span", "lumen-tip__row");
-            const head = el("span", "lumen-tip__head");
-            const label = el("b");
-            label.textContent = row.querySelector(".subtitle")?.textContent.trim().replace(/:$/, "") || "";
-            const value = el("span");
-            const count = row.querySelector(".responsive_hidden")?.textContent.trim().replace(/[()]/g, "");
-            value.textContent = row.querySelector(".game_review_summary").textContent.trim() + (count ? ` · ${count}` : "");
-            head.append(label, value);
-            const detail = el("span", "lumen-tip__detail");
-            // Steam's tooltip may carry markup; keep only its text.
-            const tooltip = new DOMParser().parseFromString(row.dataset.tooltipHtml || "", "text/html").body.textContent;
-            detail.textContent = (tooltip || row.querySelector(".responsive_reviewdesc")?.textContent.replace(/^\s*-\s*/, "") || "").trim();
-            line.append(head);
-            if (detail.textContent) line.append(detail);
-            tip.append(line);
+        const reviewTarget = () => document.getElementById("app_reviews_hash")
+            || document.querySelector("#reviews_filter_options, .user_reviews_header");
+        const updateAction = () => {
+            const target = reviewTarget();
+            if (target) action.removeAttribute("aria-disabled");
+            else action.setAttribute("aria-disabled", "true");
+            return target;
+        };
+        let pinned = false;
+        let hasDetails = false;
+        const setOpen = open => {
+            open = open && hasDetails;
+            panel.setAttribute("aria-hidden", String(!open));
+            details.setAttribute("aria-expanded", String(open));
+            if (open) {
+                document.addEventListener("keydown", onEscape);
+                document.addEventListener("pointerdown", onOutsidePress);
+            } else {
+                document.removeEventListener("keydown", onEscape);
+                document.removeEventListener("pointerdown", onOutsidePress);
+            }
+        };
+        const close = () => { pinned = false; setOpen(false); };
+        function onEscape(event) {
+            if (event.key !== "Escape" || event.defaultPrevented) return;
+            close();
         }
-        chip.append(tip);
-        return chip;
+        function onOutsidePress(event) {
+            if (!block.contains(event.target)) close();
+        }
+        action.onclick = () => {
+            const target = updateAction();
+            if (!target) return;
+            close();
+            jumpToReviews(target);
+        };
+        action.onfocus = () => {
+            updateAction();
+            if (action.matches(":focus-visible")) setOpen(true);
+        };
+        details.onclick = () => {
+            pinned = !pinned;
+            setOpen(pinned);
+        };
+        block.addEventListener("pointerenter", event => {
+            updateAction();
+            if (event.pointerType === "mouse") setOpen(true);
+        });
+        block.addEventListener("pointerleave", () => {
+            if (!pinned && !action.matches(":focus-visible")) close();
+        });
+        block.addEventListener("focusout", event => {
+            if (!block.contains(event.relatedTarget)) close();
+        });
+
+        function render() {
+            const periods = reviewPeriods(source);
+            block.hidden = !periods.length;
+            action.textContent = periods[0]?.rating || "";
+            updateAction();
+            hasDetails = periods.length > 1 || periods.some(row => row.label || row.count || row.detail);
+            details.hidden = !hasDetails;
+            if (hasDetails) action.setAttribute("aria-describedby", panel.id);
+            else {
+                action.removeAttribute("aria-describedby");
+                close();
+            }
+            panel.replaceChildren(title);
+            for (const row of periods) {
+                const line = el("div", "lumen-review__period");
+                const label = el("span", "lumen-review__label");
+                label.textContent = row.label || "";
+                const rating = el("span", "lumen-review__rating");
+                rating.textContent = row.rating;
+                line.append(label, rating);
+                if (row.count) {
+                    const count = el("span", "lumen-review__count");
+                    count.textContent = row.count;
+                    line.append(count);
+                }
+                if (row.detail) {
+                    const detail = el("p", "lumen-review__explanation");
+                    detail.textContent = row.detail;
+                    line.append(detail);
+                }
+                panel.append(line);
+            }
+        }
+        render();
+        new MutationObserver(render).observe(source, {
+            childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-tooltip-html"],
+        });
+        return { block, close };
     }
 
     // ---- wishlist heart ----
@@ -197,6 +315,9 @@
 
     function buildFacts() {
         const facts = el("section", "lumen-facts");
+        const heading = el("h2", "lumen-facts__title");
+        heading.textContent = { german: "Spielinformationen", de: "Spielinformationen", french: "Informations du jeu", fr: "Informations du jeu", spanish: "Información del juego", es: "Información del juego" }[language] || "Game information";
+        facts.append(heading);
         const list = el("dl", "lumen-facts__list");
         for (const row of document.querySelectorAll(".glance_ctn_responsive_left > .release_date, .glance_ctn_responsive_left > .dev_row")) {
             const label = row.querySelector(".subtitle")?.textContent.trim().replace(/:$/, "");
@@ -239,6 +360,11 @@
     // ---- media: a strip of trailers and screenshots, opened in a viewer ----
 
     const language = new URLSearchParams(location.search).get("l") || document.documentElement.lang;
+    const reviewLabels = {
+        de: ["Nutzerrezensionen", "Details"], german: ["Nutzerrezensionen", "Details"],
+        fr: ["Évaluations des utilisateurs", "Détails"], french: ["Évaluations des utilisateurs", "Détails"],
+        es: ["Reseñas de usuarios", "Detalles"], spanish: ["Reseñas de usuarios", "Detalles"],
+    }[language.toLowerCase().split("-")[0]] || ["User reviews", "Details"];
     const wishLabel = { german: "Wunschliste", de: "Wunschliste", french: "Liste de souhaits", fr: "Liste de souhaits", spanish: "Deseados", es: "Deseados" }[language] || "Wishlist";
     const mediaLabel = { german: "Medien", de: "Medien", french: "Médias", fr: "Médias", spanish: "Multimedia", es: "Multimedia" }[language] || "Media";
     const icon = d => `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
@@ -250,8 +376,8 @@
             ...(media.screenshots || []).map(s => ({ still: s.full || s.standard, thumb: s.standard || s.thumbnail })),
         ].filter(i => i.thumb);
 
+        if (!items.length) return null;
         const section = el("section", "lumen-media");
-        if (!items.length) return section;
         const head = el("h2", "lumen-media__title", `<span></span><small>${items.length}</small>`);
         head.firstChild.textContent = mediaLabel;
 
@@ -266,14 +392,16 @@
             img.src = item.thumb;
             tile.append(img);
             if (item.trailer) tile.append(el("span", "lumen-media__play"));
-            tile.onclick = () => openViewer(items, i, heroVideo);
+            tile.setAttribute("aria-label", `${mediaLabel} ${i + 1}`);
+            tile.onclick = () => openViewer(items, i, heroVideo, tile);
             track.append(tile);
         });
 
         const nav = (cls, d, dir) => {
             const b = el("button", `lumen-media__nav ${cls}`, icon(d));
             b.type = "button";
-            b.onclick = () => track.scrollBy({ left: dir * track.clientWidth, behavior: "smooth" });
+            b.onclick = () => track.scrollBy({ left: dir * track.clientWidth, behavior: scrollMode() });
+            b.setAttribute("aria-label", dir < 0 ? viewerLabels[0] : viewerLabels[1]);
             return b;
         };
         const prev = nav("is-prev", PREV, -1), next = nav("is-next", NEXT, 1);
@@ -290,17 +418,23 @@
         return section;
     }
 
-    function openViewer(items, start, heroVideo) {
+    const viewerLabels = ["de", "german"].includes(language)
+        ? ["Vorheriges Medium", "Nächstes Medium", "Schließen"] : ["Previous medium", "Next medium", "Close"];
+
+    function openViewer(items, start, heroVideo, trigger) {
         document.querySelector(".lumen-viewer")?.remove();
         heroVideo?.pause();
         const viewer = el("div", "lumen-viewer");
         viewer.setAttribute("role", "dialog");
         viewer.setAttribute("aria-modal", "true");
+        viewer.setAttribute("aria-label", mediaLabel);
         const stage = el("div", "lumen-viewer__stage");
         const count = el("div", "lumen-viewer__count");
+        count.setAttribute("aria-live", "polite");
         const button = (cls, d, onClick) => {
             const b = el("button", `lumen-viewer__btn ${cls}`, icon(d));
             b.type = "button";
+            b.setAttribute("aria-label", viewerLabels[cls === "is-close" ? 2 : cls === "is-prev" ? 0 : 1]);
             b.onclick = e => { e.stopPropagation(); onClick(); };
             return b;
         };
@@ -330,13 +464,21 @@
         const close = () => {
             viewer.remove();
             document.removeEventListener("keydown", onKey, true);
+            trigger.focus({ preventScroll: true });
             const hero = document.querySelector(".lumen-hero");
-            if (heroVideo && hero && hero.getBoundingClientRect().bottom > 0) heroVideo.play().catch(() => {});
+            if (heroVideo?.classList.contains("lumen-hero__video") && hero?.classList.contains("is-playing") && hero.getBoundingClientRect().bottom > 0) heroVideo.play().catch(() => {});
         };
         const onKey = e => {
             if (e.key === "Escape") close();
             else if (e.key === "ArrowLeft") show(index - 1);
             else if (e.key === "ArrowRight") show(index + 1);
+            else if (e.key === "Tab") {
+                const controls = [...viewer.querySelectorAll("video[controls], button")];
+                const position = controls.indexOf(document.activeElement);
+                const next = position < 0 ? (e.shiftKey ? controls.length - 1 : 0)
+                    : (position + (e.shiftKey ? -1 : 1) + controls.length) % controls.length;
+                controls[next]?.focus();
+            }
             else return;
             e.preventDefault();
             e.stopPropagation();
@@ -348,8 +490,10 @@
         if (items.length > 1) viewer.append(button("is-prev", PREV, () => show(index - 1)), button("is-next", NEXT, () => show(index + 1)));
         document.body.append(viewer);
         show(start);
+        viewer.querySelector(".is-close").focus();
     }
 
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build, { once: true });
+    if (preview) window.renderLumenStoreHero = build;
+    else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build, { once: true });
     else build();
 })();
