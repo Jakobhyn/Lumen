@@ -67,7 +67,7 @@
             }
         },
         "Header": {
-            "description": "Compact: one row with the Steam logo (opens the Steam menu), back/forward and the tabs. Classic: Steam's menu bar above the tabs.",
+            "description": "Compact: one row with the Lumen logo (opens the Steam menu), back/forward, the tabs and a search. Classic: Steam's two rows (menu bar above the tabs) in Lumen style.",
             "tab": "Window",
             "default": "Compact",
             "values": {
@@ -85,7 +85,14 @@
                         "src": "js/header-search.js"
                     }
                 },
-                "Classic": {}
+                "Classic": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/header-classic.css"
+                    }
+                }
             }
         },
         "Navigation": {

@@ -1,0 +1,106 @@
+/* Header: Classic. Steam's two header rows stay (menu bar on top, back/
+   forward and the tabs below), dressed in Lumen: the Lumen mark instead of
+   the Steam logo, quiet header buttons instead of Steam's blue and green
+   ones, a pill for the account, rounded window buttons. The tabs use the
+   pills from client.css. */
+
+.TopBar.TopBar,
+.TopBar.TopBar .TitleBar,
+.TopBar.TopBar .SuperNavBar { background: var(--lumen-bg-deep) !important; }
+
+.TopBar.TopBar .SuperNavBar { padding-bottom: 6px; }
+
+/* Menu bar: Lumen mark, then Steam's menus as soft buttons */
+.TopBar.TopBar .RootMenuButton {
+    height: 26px;
+    margin-top: 3px;
+    padding: 0 8px !important;
+    display: flex !important;
+    align-items: center;
+    border-radius: var(--lumen-radius);
+    color: var(--lumen-text-2) !important;
+    font: 400 12px var(--lumen-font) !important;
+    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+}
+
+.TopBar.TopBar .RootMenuButton:hover { background: var(--lumen-card-hover); color: var(--lumen-text) !important; }
+
+.TopBar.TopBar .SteamButton {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    color: var(--lumen-text) !important;
+    font: 600 12px var(--lumen-font) !important;
+}
+
+.TopBar.TopBar .SteamButton .Logo { display: none !important; }
+
+.TopBar.TopBar .SteamButton::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    flex: none;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--lumen-accent) 55%, white), var(--lumen-accent));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.93 8.75A9.5 9.5 0 1 1 15.25 3.07'/%3E%3Cpath d='M9.5 7.5v8.5h5.5'/%3E%3Ccircle cx='18.72' cy='5.28' r='1.7' fill='black' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Header buttons: news and notifications quiet instead of blue and green */
+.TopBar.TopBar .TitleBarControls { gap: 4px; align-items: center; }
+
+.TopBar.TopBar .AnnouncementsButton,
+.TopBar.TopBar .NotificationsButton,
+.TopBar.TopBar .GamepadUIToggle {
+    height: 26px !important;
+    min-width: 32px;
+    background: transparent !important;
+    border-radius: var(--lumen-radius) !important;
+    color: var(--lumen-text-2) !important;
+    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+}
+
+.TopBar.TopBar .AnnouncementsButton:hover,
+.TopBar.TopBar .NotificationsButton:hover,
+.TopBar.TopBar .GamepadUIToggle:hover { background: var(--lumen-card-hover) !important; color: var(--lumen-text) !important; }
+
+/* Something new: the icon lights up in the accent instead of a colored block */
+.TopBar.TopBar .AnnouncementsButton.Active,
+.TopBar.TopBar .NotificationsButton.HasUnread,
+.TopBar.TopBar .NotificationsButton.Active { color: var(--lumen-accent) !important; }
+
+.TopBar.TopBar .AccountMenu {
+    height: 26px !important;
+    padding: 0 10px 0 4px !important;
+    background: var(--lumen-card) !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: 999px !important;
+    color: var(--lumen-text) !important;
+}
+
+.TopBar.TopBar .AccountMenu:hover { background: var(--lumen-card-hover) !important; }
+.TopBar.TopBar .AccountMenu .avatar { border-radius: 50% !important; }
+
+/* Window buttons: rounded, close turns red */
+.TopBar.TopBar .WindowControls .title-bar-actions { gap: 4px; padding-right: 6px; align-items: center; }
+
+.TopBar.TopBar .title-area-icon {
+    width: 32px !important;
+    height: 26px !important;
+    margin-top: 3px;
+    border-radius: var(--lumen-radius) !important;
+    transition: background var(--lumen-dur) ease;
+}
+
+.TopBar.TopBar .title-area-icon:hover { background: var(--lumen-card-hover) !important; }
+.TopBar.TopBar .title-area-icon.closeButton:hover { background: #c42b1c !important; }
+
+/* Back / forward as rounded buttons */
+.TopBar.TopBar .SuperNav .Arrow {
+    box-sizing: border-box;
+    width: 30px !important;
+    height: 30px !important;
+    padding: 7px !important;
+    border-radius: var(--lumen-radius);
+    transition: background var(--lumen-dur) ease;
+}
+
+.TopBar.TopBar .SuperNav .Arrow.Enabled:hover { background: var(--lumen-card-hover); }
