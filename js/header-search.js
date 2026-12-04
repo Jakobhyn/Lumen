@@ -61,7 +61,10 @@
     let box;
     function mount() {
         const bar = document.querySelector(".TopBar");
-        if (!bar || !enabled()) return;
+        // Switched to the Classic header (the settings page swaps the
+        // stylesheet live): take the field away again.
+        if (!enabled()) { box?.remove(); return; }
+        if (!bar) return;
         if (!box) box = build();
         if (box.parentElement !== bar) bar.append(box);
         // Keep the field in step when the library search is changed or cleared elsewhere.
@@ -69,6 +72,7 @@
         if (lib && document.activeElement !== box.querySelector("input")) box.querySelector("input").value = lib.value;
     }
 
-    new MutationObserver(mount).observe(document.body, { childList: true, subtree: true });
+    // The whole document, so a stylesheet added or removed in <head> counts too.
+    new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
     mount();
 })();
