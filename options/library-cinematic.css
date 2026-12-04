@@ -1,5 +1,5 @@
-/* Library game page: cinematic art, a left-aligned logo, and the shared
-   action bar. The size container leaves room for the first detail rows. */
+/* Size the hero to the library scroll area so the trailer, play bar,
+   links and "More" fill the first screen. */
 .AppDetailsMain .Body.ScrollContainer {
     container-type: size;
     background: var(--lumen-bg) !important;
@@ -9,7 +9,7 @@
 .AppDetailsMain .HeaderLoaded,
 .AppDetailsMain .TopCapsule,
 .AppDetailsMain .TopCapsule > div {
-    height: clamp(440px, calc(80cqh - var(--lumen-below-art)), 620px) !important;
+    height: max(calc(100cqh - var(--lumen-below-art)), 440px) !important;
     max-height: none !important;
 }
 
@@ -125,7 +125,7 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    margin: 4px auto 0;
+    margin: 4px auto var(--lumen-gutter);
     padding: 6px 18px 8px;
     border: 0;
     border-radius: var(--lumen-radius);
@@ -192,23 +192,22 @@
 
 .AppDetailsMain .PlayBar .InnerContainer { padding-inline: var(--lumen-gutter) !important; }
 
-/* Use the store's inverted primary treatment for the current game action. */
+/* Use the selected accent for the current game action. */
 .AppDetailsMain .PlayBar .PlayButton.PlayButton,
 .PlayBar .PlayButton.PlayButton {
-    background: var(--lumen-primary) !important;
+    background: var(--lumen-accent) !important;
     background-image: none !important;
-    color: var(--lumen-primary-ink) !important;
+    color: var(--lumen-on-accent) !important;
     border-radius: var(--lumen-radius-control) !important;
     box-shadow: none !important;
-    transition: background var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease) !important;
+    transition: var(--lumen-button-transition) !important;
 }
 
-.AppDetailsMain .PlayBar .PlayButton.PlayButton:hover { background: var(--lumen-muted) !important; }
-.AppDetailsMain .PlayBar .PlayButton.PlayButton:active { transform: scale(0.97); }
-.AppDetailsMain .PlayBar .PlayButton.PlayButton svg { color: var(--lumen-primary-ink) !important; fill: currentColor; }
+.AppDetailsMain .PlayBar .PlayButton.PlayButton:hover { background: var(--lumen-accent-hover) !important; }
+.AppDetailsMain .PlayBar .PlayButton.PlayButton svg { color: var(--lumen-on-accent) !important; fill: currentColor; }
 
-/* Steam colors the label white itself; on the light button it has to follow the ink. */
-.AppDetailsMain .PlayBar .PlayButton.PlayButton .ButtonText { color: var(--lumen-primary-ink) !important; }
+/* Override Steam's explicit label color. */
+.AppDetailsMain .PlayBar .PlayButton.PlayButton .ButtonText { color: var(--lumen-on-accent) !important; }
 
 @media (prefers-reduced-motion: reduce) {
     .AppDetailsMain .lumen-trailer,

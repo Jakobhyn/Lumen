@@ -16,7 +16,9 @@
 
     function parse(c) {
         const m = /rgba?\((\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?)(?:,\s*([\d.]+))?\)/.exec(c || "");
-        return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] == null ? 1 : +m[4] } : null;
+        if (m) return { r: +m[1], g: +m[2], b: +m[3], a: m[4] == null ? 1 : +m[4] };
+        const srgb = /color\(srgb\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)(?:\s*\/\s*([\d.]+))?\)/.exec(c || "");
+        return srgb ? { r: +srgb[1] * 255, g: +srgb[2] * 255, b: +srgb[3] * 255, a: srgb[4] == null ? 1 : +srgb[4] } : null;
     }
 
     function hsl({ r, g, b }) {
@@ -64,7 +66,9 @@
         if (el.nodeType !== 1 || el.matches(SKIP)) return;
         const s = getComputedStyle(el);
 
-        const surface = mapSurface(parse(s.backgroundColor));
+        const mappedSurface = mapSurface(parse(s.backgroundColor));
+        // A table heading is a surface, even when Steam fills it with link blue.
+        const surface = mappedSurface === "accent" && el.matches("th") ? "var(--lumen-layer-2)" : mappedSurface;
         if (surface === "accent") {
             el.style.setProperty("background-color", "var(--lumen-accent)", "important");
             el.style.setProperty("color", "var(--lumen-on-accent)", "important");
@@ -75,7 +79,7 @@
 
         // Only pure gradients: a gradient layered over a picture keeps both.
         if (s.backgroundImage.includes("gradient") && !s.backgroundImage.includes("url(")) {
-            const stops = (s.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(parse);
+            const stops = (s.backgroundImage.match(/(?:rgba?|color)\([^)]+\)/g) || []).map(parse);
             // See-through gradients are tints over pictures; leave those alone.
             if (stops.some(steamBlue) && stops.every(c => c && c.a >= 0.9)) {
                 const first = stops.find(c => c && c.a > 0.2) || stops[0];

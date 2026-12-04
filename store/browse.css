@@ -1,6 +1,124 @@
 /* Lumen: store browsing (front page carousel and the game hover box).
    Loaded on every store page; the hover box appears on most of them. */
 
+/* Charts and wishlist share the React StoreTemplate shell. */
+html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; }
+
+#StoreTemplate .WCG-2-OYepA-:has(> [role="navigation"]) {
+    background: transparent !important;
+}
+
+#StoreTemplate .WCG-2-OYepA- > [role="navigation"] {
+    box-sizing: border-box;
+    background: var(--lumen-glass) !important;
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--lumen-stroke-strong);
+    border-radius: var(--lumen-radius-panel);
+    box-shadow: var(--lumen-shadow);
+}
+
+#StoreTemplate .WCG-2-OYepA- [role="navigation"] button[role="button"] {
+    border-radius: var(--lumen-radius-control);
+    color: var(--lumen-text-2);
+}
+
+#StoreTemplate .WCG-2-OYepA- [role="navigation"] button[role="button"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    background: var(--lumen-card-hover) !important;
+    color: var(--lumen-text);
+}
+
+#StoreTemplate .WCG-2-OYepA- [role="search"] {
+    border-radius: var(--lumen-radius-control);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke);
+}
+
+#StoreTemplate .WCG-2-OYepA- .eyl2vUlQWEs- {
+    background: var(--lumen-layer) !important;
+    border-radius: var(--lumen-radius);
+    box-shadow: var(--lumen-shadow);
+}
+
+#StoreTemplate .WCG-2-OYepA- .uQeikjci8I0- {
+    background: var(--lumen-card) !important;
+    border-radius: var(--lumen-radius-control);
+}
+
+/* The chart overview and ranked rows use distinct Steam gradients. */
+#StoreTemplate .-IN79XL9SlI- { background: var(--lumen-bg) !important; }
+
+#StoreTemplate ._6-rISlJoUe0- {
+    background: var(--lumen-layer) !important;
+    border-radius: var(--lumen-radius-control);
+}
+
+#StoreTemplate ._6-rISlJoUe0-:hover { background: var(--lumen-layer-2) !important; }
+
+/* The React cart uses a separate blue glow for its license panel. */
+#StoreTemplate .nfxC9n3FRVE- {
+    background: var(--lumen-layer) !important;
+    border-radius: var(--lumen-radius);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke);
+}
+
+/* Preserve the DLC header artwork and blend its edges into Lumen's page. */
+.dlc_curator .background_gradient_ctn {
+    background: linear-gradient(90deg, var(--lumen-bg), transparent 15% 85%, var(--lumen-bg)) !important;
+}
+
+.dlc_curator .browse_ctn_background {
+    background: linear-gradient(var(--lumen-layer), transparent) !important;
+    border-radius: var(--lumen-radius);
+}
+
+.dlc_curator .curator_featured .setup_microtrailer {
+    background: var(--lumen-layer) !important;
+    border-radius: var(--lumen-radius);
+}
+
+/* Search results and faceted filters share the Lumen card treatment. */
+.search_page :is(.search_result_row, .search_collapse_block) {
+    background: var(--lumen-card) !important;
+    border-radius: var(--lumen-radius);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke);
+}
+
+.search_page .search_result_row:hover { background: var(--lumen-card-hover) !important; }
+
+.search_page .search_collapse_block .block_header {
+    background: var(--lumen-card-hover) !important;
+    border-radius: var(--lumen-radius) var(--lumen-radius) 0 0;
+}
+
+.search_page .tab_filter_control_row { border-radius: var(--lumen-radius-control); }
+
+.search_page .tab_filter_control_row.checked {
+    background-image: linear-gradient(var(--lumen-selection), var(--lumen-selection)) !important;
+    box-shadow: inset 2px 0 var(--lumen-accent);
+}
+
+/* Account sections share a legacy sidebar and heading panels. */
+:is(body.account, body.account_preferences) .two_column.left .nav_item {
+    border-radius: var(--lumen-radius-control);
+}
+
+:is(body.account, body.account_preferences) .two_column.left .nav_item:hover {
+    background: var(--lumen-card-hover) !important;
+}
+
+:is(body.account, body.account_preferences) .two_column.left .nav_item.active {
+    background: var(--lumen-selection) !important;
+    box-shadow: inset 3px 0 var(--lumen-accent);
+}
+
+:is(body.account, body.account_preferences) .account_header_line {
+    border-radius: var(--lumen-radius) var(--lumen-radius) 0 0;
+}
+
+.account_preferences .account_settings_container {
+    background: var(--lumen-card) !important;
+    border-radius: 0 0 var(--lumen-radius) var(--lumen-radius);
+}
+
 /* ---- Section titles and their buttons ---- */
 
 .home_title,
@@ -50,7 +168,9 @@
     transition: filter var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease);
 }
 
-.maincap .store_main_capsule .screenshots > div:hover { filter: brightness(1.12); transform: scale(1.02); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .maincap .store_main_capsule .screenshots > div:hover { transform: scale(1.02); }
+}
 
 .maincap .store_main_capsule .reason { color: var(--lumen-text-2) !important; }
 .maincap .store_main_capsule .topseller_title,
@@ -224,13 +344,23 @@ a.btnv6_white_transparent:hover { background: rgba(255, 255, 255, 0.1) !importan
     background-image: none !important;
     border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius);
+    padding-bottom: 36px !important;
 }
 
 /* "+1 More" under a day */
 .personal_calendar_ctn .carousel__inner-slide > div > a:not(:has(img)) {
-    background: rgba(255, 255, 255, 0.08) !important;
-    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    bottom: 6px;
+    background: var(--lumen-card) !important;
+    border-radius: var(--lumen-radius-control);
     color: var(--lumen-text-2) !important;
+}
+
+.personal_calendar_ctn .carousel__inner-slide > div > a:not(:has(img)):is(:hover, :focus-visible) {
+    background: var(--lumen-card-hover) !important;
+    color: var(--lumen-text) !important;
 }
 
 /* The "NEW" badge next to the calendar title */

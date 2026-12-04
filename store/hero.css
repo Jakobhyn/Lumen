@@ -267,9 +267,9 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     min-height: var(--lumen-hit);
     min-width: var(--lumen-hit);
     padding: 0 20px;
-    border: 1px solid var(--lumen-control);
+    border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius-control);
-    background: var(--lumen-bg);
+    background: var(--lumen-card);
     color: var(--lumen-text);
     font: 600 14px var(--lumen-font);
     cursor: pointer;
@@ -277,7 +277,6 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
 }
 
 .lumen-btn:hover { background: var(--lumen-card-hover); }
-.lumen-btn:active { transform: scale(0.97); }
 .lumen-btn--icon { padding: 0; width: 40px; }
 .lumen-btn--icon.is-on { color: var(--lumen-accent); }
 
@@ -436,7 +435,9 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     transition: transform 400ms var(--lumen-ease), filter var(--lumen-dur) ease;
 }
 
-.lumen-media__item:hover img { transform: scale(1.03); filter: brightness(1.08); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .lumen-media__item:hover img { transform: scale(1.03); }
+}
 
 .lumen-media__play {
     position: absolute;

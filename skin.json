@@ -206,6 +206,10 @@
             "TargetCss": "tokens.css"
         },
         {
+            "MatchRegexString": "^notificationtoasts_[^/]+_desktop$",
+            "TargetCss": "notifications.css"
+        },
+        {
             "MatchRegexString": "^(Steam|Steam Games List)$",
             "TargetJs": "shared/dash.js"
         },
@@ -250,7 +254,7 @@
             "TargetCss": "signin.css"
         },
         {
-            "MatchRegexString": "^https://(store\\.steampowered|steamcommunity)\\.com/.*",
+            "MatchRegexString": "^https://((store|help)\\.steampowered|steamcommunity)\\.com/.*",
             "TargetCss": "webkit.css",
             "TargetJs": "store/recolor.js"
         },

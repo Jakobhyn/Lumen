@@ -141,7 +141,35 @@
     transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
 }
 
-.TopBar .windowControlButton svg { width: 10px !important; height: 10px !important; }
+.TopBar .windowControlButton svg { width: 16px !important; height: 16px !important; }
+
+.TopBar .windowControlButton:is(.minimizeButton, .maximizeButton, .restoreButton, .closeButton):has(svg) svg {
+    display: none;
+}
+
+.TopBar .windowControlButton:is(.minimizeButton, .maximizeButton, .restoreButton, .closeButton):has(svg)::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    mask: var(--lumen-window-icon) center / contain no-repeat;
+}
+
+.TopBar .windowControlButton.minimizeButton {
+    --lumen-window-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8h9' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.TopBar .windowControlButton.maximizeButton {
+    --lumen-window-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='3.5' width='9' height='9' rx='1.3' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+
+.TopBar .windowControlButton.restoreButton {
+    --lumen-window-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5h5A1 1 0 0 1 12.5 4.5v5'/%3E%3Crect x='3.5' y='6.5' width='6' height='6' rx='1'/%3E%3C/svg%3E");
+}
+
+.TopBar .windowControlButton.closeButton {
+    --lumen-window-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.5 4.5 7 7m0-7-7 7' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
 
 .TopBar .windowControlButton:hover { background: var(--lumen-card-hover) !important; color: var(--lumen-text) !important; }
 .TopBar .windowControlButton.closeButton:hover { background: #c42b1c !important; color: #fff !important; }
@@ -211,20 +239,6 @@
 .lumen-search__filter:hover { background: var(--lumen-card-hover); color: var(--lumen-text); }
 .lumen-search__filter svg { width: 16px; height: 16px; }
 
-/* Steam's own search row in the library sidebar folds away; its filter
-   popup still opens from there when the header's filter icon is clicked. */
-.LeftListSizableContainer div:has(> .SearchInput) {
-    height: 0 !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    overflow: visible !important;
-    visibility: hidden;
-}
-
-.LeftListSizableContainer div:has(> .SearchInput) div:has(> .DialogHeader) { visibility: visible; }
-
 /* Only the Steam menu stays; View, Friends, Games and Help are hidden. */
 .TopBar .RootMenuButton:not(:first-child) { display: none !important; }
 
@@ -276,15 +290,11 @@
 
 .TopBar .SteamButton .Logo { display: none !important; }
 
-/* Lumen's mark: an open ring of light with an L inside and a spark where
-   the ring opens, in the accent color. */
+/* Prisma, using the same geometry as preview/lumen-shell-mark.svg. */
 .TopBar .SteamButton::before {
     content: "";
     width: 22px;
     height: 22px;
     background: var(--lumen-accent);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.93 8.75A9.5 9.5 0 1 1 15.25 3.07'/%3E%3Cpath d='M9.5 7.5v8.5h5.5'/%3E%3Ccircle cx='18.72' cy='5.28' r='1.7' fill='black' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat;
-    transition: transform 200ms var(--lumen-ease);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 4h4v11h10l-3 5H5z M12 4h7l-4 7h-3z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-
-.TopBar .SteamButton:hover::before { transform: rotate(-12deg) scale(1.06); }

@@ -92,6 +92,46 @@ test("the hero's buy button clicks Steam's add-to-cart link", async () => {
     assert.ok(clicked);
 });
 
+test("prefers native free-game actions over a paid bundle and forwards both clicks", async () => {
+    const w = page(store.replace('<div class="game_area_purchase_game_wrapper dynamic_bundle_description">', `
+      <div id="game_area_purchase"><div class="game_area_purchase_game">
+        <div class="btn_addtocart"><a id="play" href="steam://run/1942280">Play Game</a></div>
+        <div class="btn_addtocart"><span id="claim" onclick="AddFreeLicense(123)">Add to Library</span></div>
+      </div></div>
+      <div class="game_area_purchase_game_wrapper dynamic_bundle_description">`));
+    load(w, "store/hero.js");
+    await tick();
+    const d = w.document;
+    const buttons = [...d.querySelectorAll(".lumen-hero__actions > button")];
+    assert.deepStrictEqual(buttons.map(b => b.textContent), ["Play Game", "Add to Library"]);
+    assert.ok(buttons[0].matches(".lumen-btn--accent"));
+    assert.equal(d.querySelector(".lumen-hero__price"), null);
+    const clicked = [];
+    for (const id of ["play", "claim"]) {
+        const native = d.getElementById(id);
+        native.removeAttribute("onclick");
+        native.addEventListener("click", event => { event.preventDefault(); clicked.push(id); });
+    }
+    buttons.forEach(button => button.click());
+    assert.deepStrictEqual(clicked, ["play", "claim"]);
+});
+
+test("uses a library-only action and skips the demo play link", async () => {
+    const w = page(store.replace('<div class="game_area_purchase_game_wrapper dynamic_bundle_description">', `
+      <div id="game_area_purchase">
+        <div class="game_area_purchase_game demo_above_purchase">
+          <a href="steam://install/12345">Download Demo</a>
+        </div>
+        <div class="game_area_purchase_game">
+          <div class="btn_addtocart"><span onclick="AddFreeLicense(123)">Add to Library</span></div>
+        </div>
+      </div>
+      <div class="game_area_purchase_game_wrapper dynamic_bundle_description">`));
+    load(w, "store/hero.js");
+    await tick();
+    assert.equal(w.document.querySelector(".lumen-btn--accent").textContent, "Add to Library");
+});
+
 test("hero, facts and media strip sit before Steam's top area", async () => {
     const w = page(store);
     load(w, "store/hero.js");

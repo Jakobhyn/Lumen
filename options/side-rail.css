@@ -12,25 +12,35 @@
 
 html.lumen-rail-on .OuterFrame.OuterFrame { position: relative; }
 
-html.lumen-rail-on .OuterFrame.OuterFrame { background: var(--lumen-chrome) !important; }
-
 html.lumen-rail-on .OuterFrame > .BottomBarContainer.BottomBarContainer { margin-left: var(--lumen-rail-w) !important; }
 
 /* The page sits in the dark frame as one panel with a rounded top left
    corner and a hairline edge. */
 html.lumen-rail-on .OuterFrame > .ContentFrame.ContentFrame {
+    --lumen-content-corner: 12px;
     margin-left: var(--lumen-rail-w) !important;
     border-top: 1px solid var(--lumen-stroke);
     border-left: 1px solid var(--lumen-stroke);
-    border-top-left-radius: 12px;
+    border-top-left-radius: var(--lumen-content-corner);
     overflow: hidden;
     background: var(--lumen-bg);
+}
+
+/* The visible library list continues the sidebar and header surface. */
+html.lumen-rail-on .OuterFrame > .ContentFrame:has(> .LocalContentContainer:not([style*="display: none"]) .LeftListSizableContainer) {
+    border-color: transparent;
+    border-top-left-radius: 0;
+    background: var(--lumen-frame);
+}
+
+/* Steam presents its browser as a separate surface one pixel inside the frame. */
+html.lumen-rail-on .ContentFrame > .BrowserWrapper > .Browser {
+    clip-path: inset(0 round calc(var(--lumen-content-corner) - 1px) 0 0);
 }
 
 /* The logo box spans the rail's width, right above it. */
 html.lumen-rail-on .TopBar.TopBar {
     padding-left: 0 !important;
-    background: var(--lumen-chrome) !important;
 }
 
 html.lumen-rail-on .TopBar.TopBar .RootMenuBar {
@@ -60,7 +70,7 @@ html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
-    background: var(--lumen-chrome);
+    background: var(--lumen-frame);
     z-index: 5;
 }
 
@@ -94,16 +104,25 @@ html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important
     color: var(--lumen-text);
 }
 
-.lumen-rail__btn:active { transform: scale(0.94); }
-
 .lumen-rail__btn:focus-visible { outline: 2px solid var(--lumen-accent); outline-offset: 2px; }
 
 .lumen-rail__btn.is-active {
-    background: var(--lumen-selection);
-    color: var(--lumen-selection-ink);
+    background: color-mix(in srgb, var(--lumen-accent) 9%, var(--lumen-frame));
+    color: var(--lumen-text);
 }
 
-.lumen-rail__btn.is-active svg { color: var(--lumen-accent); }
+.lumen-rail__btn.is-active::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc((var(--lumen-hit) - var(--lumen-rail-w)) / 2);
+    top: 50%;
+    width: 3px;
+    height: 18px;
+    transform: translateY(-50%);
+    border-radius: 0 2px 2px 0;
+    background: var(--lumen-accent);
+    pointer-events: none;
+}
 
 /* The Lumen settings page sits right of the rail. */
 html.lumen-rail-on .lumen-settings { left: var(--lumen-rail-w); }

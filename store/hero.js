@@ -49,8 +49,14 @@
         stage.append(backdrop);
         const body = el("aside", "lumen-hero__panel");
 
-        // The game's own purchase block (bundles come first on many pages); fall back to any.
-        const buy = document.querySelector("[id^='game_area_purchase_section_add_to_cart_']:not(.demo_above_purchase)")
+        // Free games can have a Play block before a paid bundle, with no cart ID.
+        const playSelector = `a[href="steam://run/${appid}"], a[href="steam://install/${appid}"]`;
+        const librarySelector = '.btn_addtocart :is([onclick*="AddFreeLicense("], a[href^="javascript:AddFreeLicense("])';
+        const purchaseBlocks = [...document.querySelectorAll("#game_area_purchase .game_area_purchase_game")]
+            .filter(block => !block.closest(".demo_above_purchase, .dynamic_bundle_description"));
+        const free = purchaseBlocks.find(block => block.querySelector(playSelector))
+            || purchaseBlocks.find(block => block.querySelector(librarySelector));
+        const buy = free || document.querySelector("[id^='game_area_purchase_section_add_to_cart_']:not(.demo_above_purchase)")
             || document.querySelector(".game_area_purchase_game_wrapper:not(.dynamic_bundle_description) .game_area_purchase_game");
         const inBuy = sel => buy?.querySelector(sel)?.textContent.trim() || "";
 
@@ -80,10 +86,14 @@
         if (final) price.innerHTML = `<span class="lumen-hero__final">${final}</span>${original ? `<s>${original}</s>` : ""}${pct ? `<span class="lumen-chip lumen-chip--deal">${pct}</span>` : ""}`;
 
         const actions = el("div", "lumen-hero__actions");
-        const cart = buy?.querySelector(".btn_addtocart a, .btn_addtocart .btn_green_steamui, a.btn_green_steamui");
-        if (cart) {
-            const b = el("button", "lumen-btn lumen-btn--accent", `<span>${cart.textContent.trim()}</span>`);
-            b.onclick = () => cart.click();
+        const nativeActions = free
+            ? [free.querySelector(playSelector), free.querySelector(librarySelector)]
+            : [buy?.querySelector(".btn_addtocart a, .btn_addtocart .btn_green_steamui, a.btn_green_steamui")];
+        for (const action of nativeActions.filter(Boolean)) {
+            const b = el("button", actions.childElementCount ? "lumen-btn" : "lumen-btn lumen-btn--accent");
+            b.type = "button";
+            b.textContent = action.textContent.trim();
+            b.onclick = () => action.click();
             actions.append(b);
         }
         const more = el("div", "lumen-hero__more");

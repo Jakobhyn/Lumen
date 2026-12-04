@@ -1,5 +1,13 @@
-/* Lumen: store and community pages inside Steam.
+/* Lumen: store, community and support pages inside Steam.
    Swaps Steam's blue page tones for the neutral Lumen surfaces. */
+
+html {
+    background: var(--lumen-bg) !important;
+    color: var(--lumen-text);
+    color-scheme: dark;
+    accent-color: var(--lumen-accent);
+    font-family: var(--lumen-font);
+}
 
 body.v6,
 body.v6 .page_content_ctn,
@@ -11,19 +19,227 @@ body.v6 .game_page_background,
 
 body.v6 .game_page_background.game { background-image: none !important; }
 
+/* Steam Support uses an arrow image on its wizard navigation buttons. */
+#wizard_contents .help_wizard_button {
+    background-color: var(--lumen-layer) !important;
+    color: var(--lumen-text) !important;
+    border-radius: var(--lumen-radius);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke);
+}
+
+#wizard_contents .help_wizard_button:is(:hover, :focus-visible) {
+    background-color: var(--lumen-layer-2) !important;
+}
+
+#wizard_contents .error_bg {
+    background-color: var(--lumen-card);
+    border-radius: var(--lumen-radius);
+}
+
+/* Community Activity and the shared game hub feed. */
+.responsive_page_content:has(.community_home_header) .apphub_background,
+.community_home_header_bg,
+.apphub_CardBG.workshop,
+.apphub_CardAnnouncementBG {
+    display: none;
+}
+
+.community_home_app_shortcuts,
+.community_home_search_box,
+.apphub_Card {
+    background: var(--lumen-layer);
+    border-radius: var(--lumen-radius);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke);
+}
+
+.community_home_title { color: var(--lumen-text); }
+.community_home_subtitle,
+.community_home_app_shortcuts_list_header,
+.community_home_search_title { color: var(--lumen-text-2); }
+
+.community_home_search_divider {
+    border: 0;
+    background: var(--lumen-stroke-strong);
+}
+
+.community_home_search_apps,
+.community_home_search_players {
+    border: 1px solid var(--lumen-stroke-strong) !important;
+    border-radius: var(--lumen-radius-control);
+    box-shadow: none !important;
+}
+
+.community_home_search_apps:focus-within,
+.community_home_search_players:focus-within {
+    outline: 1px solid var(--lumen-accent);
+}
+
+.apphub_sectionTabs .apphub_sectionTab {
+    background: transparent !important;
+    border-radius: var(--lumen-radius-control);
+    box-shadow: none !important;
+}
+
+.apphub_sectionTabs .apphub_sectionTab:hover {
+    background: var(--lumen-card-hover) !important;
+}
+
+.apphub_sectionTabs .apphub_sectionTab.active {
+    background: var(--lumen-selection) !important;
+    box-shadow: inset 0 -2px var(--lumen-accent) !important;
+}
+
+.community_home_sort_buttons .btn_small,
+.community_home_sort_buttons .btn_small > span {
+    border-radius: var(--lumen-radius-control) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+.community_home_sort_buttons .btn_small { background: var(--lumen-card) !important; }
+.community_home_sort_buttons .btn_small > span { background: transparent !important; }
+.community_home_sort_buttons .btn_small:hover { background: var(--lumen-card-hover) !important; }
+.community_home_sort_buttons .btn_darkblue_white_innerfade { box-shadow: inset 0 -2px var(--lumen-accent) !important; }
+
+/* Workshop and discussion chrome uses raster textures on older pages. */
+#BG_top_workshop,
+body:has(#BG_top_workshop) :is(.searchApps, .primary_panel, .announcement.detailBox, .workshopAppsRow),
+.group_content.bottomless,
+.apphub_HeaderBottomBG {
+    background-image: none !important;
+}
+
+body:has(#BG_top_workshop) :is(.searchApps, .primary_panel, .announcement.detailBox),
+.browseApps .searchApps,
+.group_content.bottomless {
+    background-color: var(--lumen-layer);
+    border-radius: var(--lumen-radius);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke);
+}
+
+.browseApps .searchApps { background-image: none !important; }
+
+.browseApps :is(.browseOption, .workshop_apps_paging_pagelink) {
+    border-radius: var(--lumen-radius-control);
+}
+
+.browseApps :is(.browseOption.selected, .workshop_apps_paging_pagelink.active) {
+    background: var(--lumen-selection) !important;
+    color: var(--lumen-selection-ink) !important;
+}
+
+.apphub_ContentGuides .detailBox,
+.sidebar:has(#GuideCategoryTags) .panel {
+    background: var(--lumen-layer) !important;
+    border-radius: var(--lumen-radius);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke);
+}
+
+/* React Workshop results and Market controls live in CommunityTemplate. */
+#CommunityTemplate :is(.FNhAUA3fabk-, .vPhrHDFfH0U-, .eDVdMzW4Ol4-) {
+    background-image: none !important;
+}
+
+#CommunityTemplate :is(.gFSdAS--WPM-, .UNowfeldbNg-) {
+    background: var(--lumen-layer) !important;
+    border-radius: var(--lumen-radius);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke);
+}
+
+#CommunityTemplate .ekE5QEU9qis- {
+    background-image: none !important;
+    border-radius: var(--lumen-radius);
+}
+
+html:has(#CommunityTemplate) :is(.PwGZnF9BFA8-, [role="listbox"]._-1PRvvg35hk-) {
+    background: var(--lumen-layer) !important;
+    border-radius: var(--lumen-radius-control);
+}
+
+html:has(#CommunityTemplate) [role="listbox"]._-1PRvvg35hk- {
+    box-shadow: var(--lumen-shadow);
+}
+
+/* Inventory uses the compact profile header and legacy game tabs. */
+.inventory_page .profile_small_header_texture,
+.inventory_page .games_list_tab,
+.inventory_page #inventory_more_trigger,
+.inventory_page #inventory_more_droplist {
+    background: var(--lumen-layer) !important;
+    border-radius: var(--lumen-radius-control);
+}
+
+.inventory_page .games_list_tab:hover,
+.inventory_page #inventory_more_trigger:hover {
+    background: var(--lumen-card-hover) !important;
+}
+
+.inventory_page .games_list_tab.active {
+    background: var(--lumen-selection) !important;
+    box-shadow: inset 0 -2px var(--lumen-accent);
+}
+
+/* Community friend management has its own legacy sidebar and result grid. */
+.pagecontent.friends .friends_nav .icon_item {
+    border-radius: var(--lumen-radius-control);
+    color: var(--lumen-text-2);
+}
+
+.pagecontent.friends .friends_nav .icon_item:hover {
+    background-color: var(--lumen-card-hover) !important;
+}
+
+.pagecontent.friends .friends_nav .icon_item.active {
+    background-color: var(--lumen-selection) !important;
+    color: var(--lumen-selection-ink) !important;
+    box-shadow: inset 3px 0 var(--lumen-accent);
+}
+
+.pagecontent.friends :is(.profile_friends.title_bar, .friend_block_v2) {
+    background: var(--lumen-layer) !important;
+    border-radius: var(--lumen-radius);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke);
+}
+
+.pagecontent.friends .friend_block_v2:hover {
+    background: var(--lumen-layer-2) !important;
+}
+
+.pagecontent.friends .friend_block_v2.online:not(.in-game) .friend_block_content {
+    color: var(--lumen-selection-ink) !important;
+}
+
+.pagecontent.friends .friends_search_text_box {
+    background: var(--lumen-card) !important;
+    border-radius: var(--lumen-radius-control);
+}
+
 /* Store navigation bar (React "store-menu-v7"; inner classes are hashed,
    so go by structure). Steam's full-width strip becomes a glass card that
    floats over the top of the page (and the trailer): menus as soft
    buttons, the search as an inset field like Lumen's header search, and
    Wishlist with its count as an accent chip. The outer panel also holds
    the open menu, so every rule below is scoped to the bar itself. */
+.responsive_page_content > [data-featuretarget="store-menu-v7"] {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+/* The front page starts below the floating bar; game trailers sit behind it. */
+body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
+    margin-top: var(--lumen-gutter);
+}
+
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel {
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
     /* Steam blurs the whole strip behind an open menu; only the cards are glass. */
     backdrop-filter: none !important;
-    padding-top: 12px;
+    padding-top: 16px;
+    /* Steam collapses this wrapper after scrolling down. Keep the card inside its clip. */
+    min-height: 50px;
 }
 
 /* Steam's dim layer under an open menu starts below the menu strip and
@@ -35,11 +251,11 @@ body.v6 .game_page_background.game { background-image: none !important; }
     height: 50px;
     padding: 0 6px;
     align-items: center;
-    background: rgba(22, 22, 22, 0.66) !important;
-    backdrop-filter: blur(24px) saturate(1.2);
+    background: var(--lumen-glass) !important;
+    backdrop-filter: blur(24px);
     border: 1px solid var(--lumen-stroke-strong);
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    border-radius: var(--lumen-radius-panel);
+    box-shadow: var(--lumen-shadow);
     font-family: var(--lumen-font);
 }
 
@@ -120,8 +336,8 @@ body.v6 .game_page_background.game { background-image: none !important; }
     background: var(--lumen-layer-2) !important;
     background-image: none !important;
     border: 1px solid var(--lumen-stroke-strong);
-    border-radius: 12px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    border-radius: var(--lumen-radius-panel);
+    box-shadow: var(--lumen-shadow);
     font-family: var(--lumen-font);
 }
 
@@ -768,7 +984,6 @@ a { color: inherit; }
 .apphub_HubDividerShadow { display: none !important; }
 /* ---- Store app page below the hero ---- */
 
-html { background: var(--lumen-bg) !important; }
 
 /* Section headings: a hairline instead of Steam's blue gradient rule */
 body.v6 .game_area_description h2,
@@ -813,6 +1028,104 @@ body.v6 .block h2:not([class]) {
 .game_area_details_specs_ctn,
 .details_block .linkbar {
     border-radius: 6px !important;
+}
+
+/* Relevance and curator headings belong to the same panels as their content. */
+.rightcol .heading:has(+ .recommendation_reasons),
+.rightcol .heading + .recommendation_reasons,
+.page_content .steam_curators_block.block,
+.steam_curators_block .no_curators_followed,
+.user_reviews_summary_bar,
+.review_box {
+    background: var(--lumen-frame) !important;
+}
+
+.rightcol .heading:has(+ .recommendation_reasons) {
+    margin-bottom: 0 !important;
+    border-radius: var(--lumen-radius) var(--lumen-radius) 0 0 !important;
+    border-bottom: 0 !important;
+}
+
+.rightcol .heading + .recommendation_reasons {
+    margin-top: 0 !important;
+    padding: 12px 18px !important;
+    border-top: 0 !important;
+    border-radius: 0 0 var(--lumen-radius) var(--lumen-radius) !important;
+}
+
+.steam_curators_block > .block_header {
+    padding: 12px 16px 0 !important;
+}
+
+.steam_curators_block .block_header > .right a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding-inline: 8px;
+    margin-inline-end: -4px;
+    border-radius: var(--lumen-radius-control);
+}
+
+.steam_curators_block .block_header > .right a:is(:hover, :focus-visible) {
+    background: var(--lumen-card-hover);
+}
+
+/* The current React review view uses hashed classes under app_reviews_hash. */
+#app_reviews_hash .dAKtJif-TvE- {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding-block: 0 12px;
+}
+
+#app_reviews_hash .dAKtJif-TvE- > h2 { margin: 0; }
+
+#app_reviews_hash .d57g2l1FXWk- { gap: 8px; }
+
+#app_reviews_hash :is(.PwTlk5b4Rh0-, ._3tTNLTWh51g-) {
+    background: var(--lumen-frame) !important;
+    border-radius: var(--lumen-radius-control);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke);
+}
+
+#app_reviews_hash .nS3iAoyO-XI- {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 4px 8px;
+    background: var(--lumen-frame) !important;
+    border-radius: var(--lumen-radius);
+}
+
+#app_reviews_hash .nS3iAoyO-XI- .SnXunF8fARU-,
+#app_reviews_hash .-bZGagXXE64- button {
+    border-radius: var(--lumen-radius-control);
+}
+
+#app_reviews_hash .-bZGagXXE64- button {
+    background: var(--lumen-frame) !important;
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke-strong);
+}
+
+#app_reviews_hash .nS3iAoyO-XI- .SnXunF8fARU-:is(:hover, :focus-visible),
+#app_reviews_hash .-bZGagXXE64- button:is(:hover, :focus-visible) {
+    background: var(--lumen-layer) !important;
+}
+
+#app_reviews_hash .dXmWkYet5kI- > button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding-inline: 8px;
+    background: var(--lumen-frame) !important;
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke-strong);
+    border-radius: var(--lumen-radius-control);
+}
+
+#app_reviews_hash .dXmWkYet5kI- > button:is(:hover, :focus-visible) {
+    background: var(--lumen-layer) !important;
 }
 
 /* "More like this": no grey band, the carousel on a Lumen card */

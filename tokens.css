@@ -13,6 +13,7 @@
 
     /* Surfaces, darkest to lightest */
     --lumen-bg-deep: #1a1a1a;
+    --lumen-frame: var(--lumen-bg-deep);
     --lumen-chrome: #0f0f0f;
     --lumen-bg: #202020;
     --lumen-layer: #272727;
@@ -47,6 +48,7 @@
     --lumen-negative: #ff99a4;
 
     --lumen-radius: 8px;
+    --lumen-radius-panel: 12px;
     --lumen-radius-sm: 4px;
     --lumen-radius-control: 6px;
     --lumen-gutter: 24px;
@@ -55,7 +57,28 @@
     --lumen-fs-small: 12px;
     --lumen-fs-title: 32px;
     --lumen-fs-section: 18px;
-    --lumen-shadow: 0 8px 32px rgba(0, 0, 0, 0.42);
+    --lumen-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     --lumen-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
     --lumen-dur: 167ms;
+    --lumen-button-transition:
+        background-color var(--lumen-dur) ease,
+        border-color var(--lumen-dur) ease,
+        color var(--lumen-dur) ease,
+        box-shadow var(--lumen-dur) ease,
+        opacity var(--lumen-dur) ease,
+        translate var(--lumen-dur) var(--lumen-ease),
+        transform var(--lumen-dur) var(--lumen-ease);
+}
+
+/* Shared feedback for native Steam buttons and Lumen's custom controls. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :root :is(button, .DialogButton, .PlayButton, .windowControlButton, .lumen-btn,
+        .lumen-rail__btn, .lumen-settings__btn, .lumen-continue__play, .lumen-continue__page,
+        .lumen-media__nav, .lumen-viewer__btn, .lumen-more, .lumen-top,
+        a.btn_medium, a.btn_small, a.btn_large):not(:disabled, [aria-disabled="true"], [role="switch"], .Disabled) {
+        transition: var(--lumen-button-transition);
+
+        &:hover { translate: 0 -1px; }
+        &:active { translate: 0 1px; }
+    }
 }
