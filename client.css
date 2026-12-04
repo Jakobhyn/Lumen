@@ -2038,35 +2038,44 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-settings-btn svg { width: 17px; height: 17px; }
 
 .lumen-settings {
+    /* A page of its own: below the header, right of the rail (if any). */
     position: fixed;
-    inset: 0;
-    z-index: 2000;
+    top: 48px;
+    left: var(--lumen-rail-w, 0px);
+    right: 0;
+    bottom: 0;
+    z-index: 900;
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: 56px 24px 24px;
+    padding: 40px 32px 32px;
     box-sizing: border-box;
     overflow-y: auto;
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(6px);
+    background: var(--lumen-bg);
+    border-top: 1px solid var(--lumen-stroke);
     font-family: var(--lumen-font);
-    opacity: 0;
-    transition: opacity 160ms ease;
+    animation: lumen-settings-in 180ms var(--lumen-ease) both;
 }
 
-.lumen-settings.is-open { opacity: 1; }
+@keyframes lumen-settings-in { from { opacity: 0; transform: translateY(6px); } }
+
+.lumen-settings__loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 80px;
+    color: var(--lumen-text-2);
+    font-size: 14px;
+}
 
 .lumen-settings__panel {
-    width: min(680px, 100%);
+    width: min(720px, 100%);
     display: flex;
     flex-direction: column;
     gap: 14px;
     color: var(--lumen-text);
-    transform: translateY(8px);
-    transition: transform 220ms var(--lumen-ease);
 }
-
-.lumen-settings.is-open .lumen-settings__panel { transform: none; }
 
 .lumen-settings__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 0 4px 4px; }
 .lumen-settings__heading { margin: 0; font: 600 28px/1.2 var(--lumen-font-display); }

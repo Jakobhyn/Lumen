@@ -1,5 +1,5 @@
 // Lumen: its own settings page inside Steam.
-// A button in the header (and in the left rail) opens a panel with every
+// A button in the header (and in the left rail) opens a page with every
 // Lumen option. The options come straight from skin.json through
 // Millennium, so new settings show up here on their own; a choice is saved
 // with Millennium's own call (the same one its theme settings use). The
@@ -11,8 +11,16 @@
 
     const THEME = "Lumen";
     const shared = () => window.opener || window;
+    const millennium = () => shared().Millennium || window.Millennium;
+
+    // Right after a UI reload Millennium may not answer yet; never wait forever.
     const call = async (method, args = {}) => {
-        const r = await shared().Millennium.callServerMethod("core", method, args);
+        const api = millennium();
+        if (!api?.callServerMethod) throw new Error("Millennium is not ready");
+        const r = await Promise.race([
+            api.callServerMethod("core", method, args),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 6000)),
+        ]);
         return typeof r === "string" ? JSON.parse(r) : r;
     };
 
@@ -28,6 +36,9 @@
         restart: "Steam neu starten",
         close: "Schließen",
         error: "Konnte nicht gespeichert werden.",
+        loading: "Lädt …",
+        loadError: "Die Einstellungen konnten nicht geladen werden.",
+        retry: "Erneut versuchen",
     } : {
         open: "Lumen settings",
         intro: "Make Lumen yours. The accent color applies right away, everything else after reloading the UI.",
@@ -39,6 +50,9 @@
         restart: "Restart Steam",
         close: "Close",
         error: "Couldn't save.",
+        loading: "Loading …",
+        loadError: "Couldn't load the settings.",
+        retry: "Try again",
     };
 
     // Swatch colors for the accent presets (the option files hold the same values).
@@ -227,20 +241,32 @@
 
     function onKey(e) { if (e.key === "Escape") hide(); }
 
-    async function show() {
+    // A page of its own: it fills the window below the header (and right of
+    // the rail) on Lumen's solid surface.
+    async function fill() {
+        overlay.replaceChildren(el("div", "lumen-settings__loading", T.loading));
+        try {
+            const panel = await build();
+            if (overlay) overlay.replaceChildren(panel);
+        } catch (e) {
+            console.warn("[Lumen] settings:", e);
+            if (!overlay) return;
+            const box = el("div", "lumen-settings__loading", T.loadError);
+            const again = el("button", "lumen-settings__btn", T.retry);
+            again.type = "button";
+            again.addEventListener("click", fill);
+            box.append(again);
+            overlay.replaceChildren(box);
+        }
+    }
+
+    function show() {
         if (overlay) return;
         overlay = el("div", "lumen-settings");
         if (pending) overlay.classList.add("has-pending");
-        overlay.addEventListener("mousedown", e => { if (e.target === overlay) hide(); });
         document.body.append(overlay);
         document.addEventListener("keydown", onKey);
-        try {
-            overlay.append(await build());
-        } catch (e) {
-            console.warn("[Lumen] settings:", e);
-            overlay.append(el("div", "lumen-settings__panel", T.error));
-        }
-        requestAnimationFrame(() => overlay?.classList.add("is-open"));
+        fill();
     }
 
     function hide() {
@@ -250,7 +276,14 @@
         overlay = null;
     }
 
-    window.LumenSettings = { open: show, close: hide };
+    const toggle2 = () => (overlay ? hide() : show());
+
+    // Going somewhere else in Steam (a header tab, Steam's menus) leaves the page.
+    document.addEventListener("click", e => {
+        if (overlay && e.target.closest?.(".TopBar .SuperNavMenu, .TopBar .RootMenuButton")) hide();
+    }, true);
+
+    window.LumenSettings = { open: show, close: hide, toggle: toggle2 };
 
     // The header button, left of the bell. Steam re-renders the header, so keep it in place.
     function button() {
@@ -259,7 +292,7 @@
         b.title = T.open;
         b.setAttribute("aria-label", T.open);
         b.innerHTML = ICON;
-        b.addEventListener("click", show);
+        b.addEventListener("click", toggle2);
         return b;
     }
 

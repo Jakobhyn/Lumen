@@ -38,7 +38,8 @@
         if (i >= 0) return tabs()[i]?.querySelector(".MenuButton")?.click();
         if (key === "downloads") return steam().SteamUIStore?.Navigate("/library/downloads");
         if (key === "friends") return document.querySelector(".FriendsButton")?.click();
-        if (key === "lumen") return window.LumenSettings?.open();
+        if (key === "lumen") return window.LumenSettings?.toggle();
+        window.LumenSettings?.close();
         if (key === "settings") return steam().SteamClient?.URL?.ExecuteSteamURL("steam://open/settings");
     }
 

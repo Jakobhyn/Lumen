@@ -42,6 +42,7 @@ test("adds a header button that opens the page with every option", async () => {
     assert.ok(btn);
     btn.click();
     await tick(30);
+    assert.ok($(w, ".lumen-settings"));
     assert.ok($(w, ".lumen-settings .lumen-settings__panel"));
     assert.deepStrictEqual($$(w, ".lumen-settings__card > .lumen-settings__title").map(e => e.textContent), ["Accent color", "Window", "Store"]);
     assert.strictEqual($$(w, ".lumen-settings__swatch").length, 4);
@@ -86,4 +87,17 @@ test("Escape closes the page", async () => {
     await tick(30);
     w.document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" }));
     assert.strictEqual($(w, ".lumen-settings"), null);
+});
+
+test("shows a retry instead of hanging when Millennium does not answer", async () => {
+    const w = page(`<div class="TopBar"><div class="TitleBarControls"></div></div>`, { url: "https://steamloopback.host/index.html?LANGUAGE=english" });
+    Object.defineProperty(w, "opener", { value: {} });
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    w.LumenSettings.open();
+    await tick(30);
+    assert.match($(w, ".lumen-settings__loading").textContent, /Couldn't load/);
+    assert.ok($(w, ".lumen-settings__loading button"));
+    $(w, ".lumen-settings-btn").click();
+    assert.strictEqual($(w, ".lumen-settings"), null, "the button closes it again");
 });
