@@ -1,4 +1,4 @@
-// Lumen: the game search in the middle of the header (Header: Compact).
+// Lumen: the game search in the middle of the header (Layout: Classic and Sidebar).
 // The field mirrors what you type into Steam's own library search, so the
 // game list filters exactly like Steam does it. From the store or community
 // it switches to the library first. The filter icon opens Steam's filter.

@@ -66,53 +66,25 @@
                 }
             }
         },
-        "Header": {
-            "description": "Compact: one row with the Lumen logo (opens the Steam menu), back/forward, the tabs and a search. Classic: Steam's two rows (menu bar above the tabs) in Lumen style.",
+        "Layout": {
+            "description": "Classic: one row on top with the Lumen logo (opens the Steam menu), back/forward, the Store/Library/Community/profile tabs and a search. Sidebar: the tabs move into a slim column on the left edge, with Downloads, Friends & Chat and Settings at its bottom.",
             "tab": "Window",
-            "default": "Compact",
+            "default": "Classic",
             "values": {
-                "Compact": {
-                    "TargetCss": {
-                        "affects": [
-                            "^(Steam|Steam Games List)$"
-                        ],
-                        "src": "options/header-compact.css"
-                    },
-                    "TargetJs": {
-                        "affects": [
-                            "^(Steam|Steam Games List)$"
-                        ],
-                        "src": "js/header-search.js"
-                    }
-                },
                 "Classic": {
                     "TargetCss": {
                         "affects": [
                             "^(Steam|Steam Games List)$"
                         ],
-                        "src": "options/header-classic.css"
+                        "src": "options/header-compact.css"
                     }
-                }
-            }
-        },
-        "Navigation": {
-            "description": "Top: Store, Library, Community and your profile as tabs in the header. Left rail: they move into a slim column on the left edge, with Downloads, Friends & Chat and Settings at its bottom (needs the Compact header).",
-            "tab": "Window",
-            "default": "Top",
-            "values": {
-                "Top": {},
-                "Left rail": {
+                },
+                "Sidebar": {
                     "TargetCss": {
                         "affects": [
                             "^(Steam|Steam Games List)$"
                         ],
                         "src": "options/side-rail.css"
-                    },
-                    "TargetJs": {
-                        "affects": [
-                            "^(Steam|Steam Games List)$"
-                        ],
-                        "src": "js/side-rail.js"
                     }
                 }
             }
@@ -252,6 +224,14 @@
         {
             "MatchRegexString": "^(Steam|Steam Games List)$",
             "TargetJs": "js/lumen-settings.js"
+        },
+        {
+            "MatchRegexString": "^(Steam|Steam Games List)$",
+            "TargetJs": "js/header-search.js"
+        },
+        {
+            "MatchRegexString": "^(Steam|Steam Games List)$",
+            "TargetJs": "js/side-rail.js"
         },
         {
             "MatchRegexString": "^(Steam|Steam Games List|Friends List|.* Menu|Menu|.*Supernav)$",

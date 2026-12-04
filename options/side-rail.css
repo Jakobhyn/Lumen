@@ -1,10 +1,11 @@
-/* Navigation: Left rail. A slim column on the left edge of the main window
+@import url("header-compact.css");
+
+/* Layout: Sidebar (on top of the one-row header in header-compact.css). A slim column on the left edge of the main window
    (built by js/side-rail.js) holds Library, Store, Community and your
    profile on top, Downloads, Friends & Chat and Settings at the bottom.
    Steam's tabs leave the header; the header keeps the full width so the
    logo sits in the corner above the rail, and the page moves right.
-   The rail needs the Compact header; js/side-rail.js sets html.lumen-rail-on
-   only then, so these rules do nothing with the Classic header.
+   js/side-rail.js sets html.lumen-rail-on while this file is active.
    Header and rail share a darker surface, so they frame the page. */
 
 :root { --lumen-rail: on; --lumen-rail-w: 60px; }

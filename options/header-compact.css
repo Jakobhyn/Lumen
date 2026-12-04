@@ -1,4 +1,4 @@
-/* Header: Compact. Steam's two header rows become one:
+/* Layout: Classic (and the base of Sidebar). Steam's two header rows become one:
    ← →  [logo] Steam · View ▾ Friends ▾ Games ▾ Help ▾   Store Library …   ……   🔔 account  _ □ ×
    The title bar and the tab row are flattened with display: contents so
    every piece becomes an item of one flex row and can be ordered freely. */

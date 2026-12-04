@@ -1,5 +1,5 @@
 // Lumen: a navigation rail on the left edge of the main window
-// (Navigation: Left rail). Library, Store, Community and your profile are
+// (Layout: Sidebar). Library, Store, Community and your profile are
 // round icon buttons on top; Downloads, Friends & Chat, Lumen settings
 // and Steam settings sit at the bottom. The buttons drive Steam's own tabs and buttons, so Steam's
 // menus and navigation keep working; Steam's tabs in the header are hidden
@@ -8,7 +8,7 @@
     if (window.__lumenRail) return;
     window.__lumenRail = true;
 
-    // The rail is built for the Compact header; with the Classic header it stays off.
+    // side-rail.css (Layout: Sidebar) sets --lumen-rail and, through header-compact.css, --lumen-header.
     const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     const enabled = () => cssVar("--lumen-rail") === "on" && cssVar("--lumen-header") === "compact";
     const de = (new URLSearchParams(location.search).get("LANGUAGE") || "english") === "german";

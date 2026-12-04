@@ -204,7 +204,7 @@
     }
 
     // Options that only work together with another one.
-    const NEEDS = { Navigation: { option: "Header", value: "Compact", values: ["Left rail"] } };
+    const NEEDS = {};
 
     function refreshDeps() {
         if (!overlay) return;

@@ -150,18 +150,3 @@ test("opened from a store page, it switches to the library first", async () => {
     assert.deepStrictEqual(went, ["/library/home"]);
 });
 
-test("Left rail is unavailable with the Classic header", async () => {
-    const { w } = client({ Header: "Classic" });
-    CONDITIONS.Navigation = { tab: "Window", default: "Top", values: { Top: {}, "Left rail": {} } };
-    try {
-        load(w, "js/lumen-settings.js");
-        await tick(30);
-        w.LumenSettings.open();
-        await tick(30);
-        const rail = $$(w, ".lumen-settings__row[data-name='Navigation'] .lumen-settings__seg").find(b => b.textContent === "Left rail");
-        assert.ok(rail.disabled);
-        assert.match($(w, ".lumen-settings__row[data-name='Navigation'] .lumen-settings__hint").textContent, /Compact/);
-    } finally {
-        delete CONDITIONS.Navigation;
-    }
-});
