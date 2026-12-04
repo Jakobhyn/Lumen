@@ -2,7 +2,7 @@
 
 Lumen is a calm, dark theme for the Steam client with its own design: quiet surfaces, soft rounded shapes, one accent color and cinematic game pages. Built for [Millennium](https://steambrew.app).
 
-- **Cinematic store page**: a game's trailer plays muted across the whole window, with the logo, short description, price and buttons on top. Below it sit a row with release date, developer, publisher, tags and the community hub, and a media strip whose trailers and screenshots open in a full-window viewer (trailers with sound).
+- **Cinematic store page**: the muted trailer fills a full-width stage. A left-aligned logo and an opaque action bar hold the game details, price and purchase controls. The game information and media strip follow below, with a full-window viewer for screenshots and trailers.
 - **Cinematic library page**: the game fills the first screen with its store trailer (art as poster), a large logo and a bigger play bar; a "More" button glides down to activity and achievements, shown as rounded cards.
 - **Library home**: a large "Continue playing" banner with the game you played last (art, logo, playtime, Play), and What's New as rounded cards.
 - **Downloads page**: the current download as a hero card, the queue as cards, and a "Smallest first" button that queues every scheduled update and sorts the queue by download size.
@@ -60,6 +60,8 @@ Open **Lumen's own settings page** with the palette button in the header (or in 
 | `tools/` | Dev helpers that talk to Steam over CEF remote debugging |
 
 ## Development
+
+Open `index.html` for the local design preview. It uses the example records in `preview/data.js`. Millennium loads the actual theme through `skin.json` and uses Steam account data and game media.
 
 Create an empty file `Steam/.cef-enable-remote-debugging` and restart Steam; the client then
 listens on `http://127.0.0.1:8080`. Steam removes the file again on the next start.

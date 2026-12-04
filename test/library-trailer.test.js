@@ -28,9 +28,14 @@ function client(appid) {
         return { json: async () => ({ [id]: { success: true, data: { movies: movies[id] } } }) };
     };
     const played = [];
-    w.LumenDash = { play: async (video, manifest) => { played.push(manifest); return true; } };
+    const options = [];
+    const released = [];
+    w.LumenDash = {
+        play: async (video, manifest, opts) => { played.push(manifest); options.push(opts); return true; },
+        release: video => released.push(video),
+    };
     load(w, "js/library-trailer.js");
-    return { w, requests, played };
+    return { w, requests, played, options, released };
 }
 
 const videos = w => [...w.document.querySelectorAll(".lumen-trailer")];
@@ -53,6 +58,42 @@ test("switching games swaps the trailer", async () => {
     await tick(50);
     assert.strictEqual(videos(w).length, 1);
     assert.strictEqual(played.at(-1), "https://video.test/1030300/main/dash_h264.mpd");
+});
+
+test("background trailers keep only their opening minute", async () => {
+    const { options } = client(1942280);
+    await tick(50);
+    assert.strictEqual(options[0].seconds, 60);
+});
+
+test("a trailer Steam dropped with the old game page gives its memory back", async () => {
+    const { w, released } = client(1942280);
+    await tick(50);
+    const old = videos(w)[0];
+    w.document.querySelector(".AppDetailsMain").outerHTML = gamePage(1030300);
+    await tick(50);
+    assert.ok(released.includes(old));
+    assert.strictEqual(videos(w).length, 1);
+});
+
+test("a hidden window drops the trailer after a while and brings it back when shown", async t => {
+    const { w, released, played } = client(1942280);
+    await tick(50);
+    const old = videos(w)[0];
+    let hidden = false;
+    Object.defineProperty(w.document, "hidden", { get: () => hidden });
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    hidden = true;
+    w.document.dispatchEvent(new w.Event("visibilitychange"));
+    t.mock.timers.tick(30000);
+    t.mock.timers.reset();
+    assert.ok(released.includes(old));
+    assert.strictEqual(videos(w).length, 0);
+    hidden = false;
+    w.document.dispatchEvent(new w.Event("visibilitychange"));
+    await tick(50);
+    assert.strictEqual(videos(w).length, 1);
+    assert.strictEqual(played.length, 2);
 });
 
 test("games without trailers keep the art and ask the store only once", async () => {

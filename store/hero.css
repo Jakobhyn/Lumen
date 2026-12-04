@@ -10,28 +10,33 @@ html.lumen-hero-on .responsive_page_header_img {
     display: none !important;
 }
 
-@keyframes lumen-reveal { to { opacity: 1; } }
-
-html:not(.lumen-hero-on, .lumen-hero-off) .game_page_background.game {
-    opacity: 0;
-    animation: lumen-reveal 200ms ease 2.5s forwards;
+html.lumen-hero-on {
+    --lumen-col: min(1600px, calc(100vw - 2 * var(--lumen-gutter)));
+    --lumen-hero-edge: clamp(16px, calc(5vw - 16px), 48px);
+    --lumen-hero-panel: 400px;
+    --lumen-hero-gap: 12px;
+    --lumen-hero-title-size: 44px;
+    --lumen-hero-mobile-title-size: 24px;
+    --lumen-hero-price-size: 30px;
+    --lumen-review-row: 48px;
+    --lumen-review-heading-size: 16px;
+    overflow-x: clip;
 }
 
 .lumen-hero {
     position: relative;
-    /* Break out of the centered column to span the window. */
-    width: 100vw;
-    left: 50%;
-    margin-left: -50vw;
-    /* The trailer fills the window (the store menu floats over its top);
-       the rest of the page starts after a scroll. */
-    height: 100vh;
-    min-height: 540px;
-    margin-bottom: 24px;
-    overflow: hidden;
+    /* The stage is a sibling of Steam's centered content, inside its full-width wrapper. */
+    width: 100%;
+    /* At 1440px with the 60px client rail: 1380 - 2 × 48 = 1284px.
+       4 × 197 + 2 × 188 + 5 × 24 = 1284px across six columns.
+       The right two columns and their gutter make the 400px panel. */
+    min-height: max(540px, 100vh);
+    display: grid;
+    place-items: end;
+    padding: 80px var(--lumen-hero-edge) 56px;
+    box-sizing: border-box;
+    margin-bottom: var(--lumen-gutter);
     font-family: var(--lumen-font);
-    animation: lumen-reveal 400ms var(--lumen-ease) both;
-    opacity: 0;
 }
 
 /* Steam keeps 46px above the page for its menu; the hero starts at the
@@ -54,25 +59,19 @@ html.lumen-hero-on .game_page_background.game { padding-top: 0 !important; }
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity 900ms ease;
+    transition: opacity var(--lumen-dur) var(--lumen-ease);
 }
 
 .lumen-hero.is-playing .lumen-hero__video { opacity: 1; }
 
-/* Fade into the page at the bottom, and a little darker on the right
-   where the panel floats. */
+/* Keep the title legible on bright footage and blend into the store page. */
 .lumen-hero__shade {
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(to top, var(--lumen-bg) 0%, rgba(32, 32, 32, 0.6) 14%, rgba(32, 32, 32, 0) 40%),
-        linear-gradient(to left, rgba(16, 16, 16, 0.55) 0%, rgba(16, 16, 16, 0) 45%);
+        linear-gradient(to top, var(--lumen-bg), transparent 58%);
     pointer-events: none;
 }
-
-/* The page's content column (Steam's is 1200px); the panel, facts and media
-   all line up on it. */
-html.lumen-hero-on { --lumen-col: min(1600px, calc(100vw - 96px)); }
 
 /* Steam's page below the hero is a fixed 1200px column; widen it to Lumen's
    column. The left column (purchase, description, reviews) takes the extra
@@ -85,33 +84,25 @@ html.lumen-hero-on .page_content_ctn :is(.page_content, .block_content, .queue_c
 html.lumen-hero-on .page_content_ctn .page_content > .leftcol { width: calc(100% - 396px - 24px) !important; }
 html.lumen-hero-on #game_area_purchase { width: auto !important; }
 
-/* The right column over the trailer: the logo large on the video, and
-   below it a dark glass box with rating, text, price and buttons. */
+/* The title and purchase panel form the right column over the trailer. */
 .lumen-hero__panel {
-    position: absolute;
-    right: 48px;
-    bottom: 56px;
-    width: 400px;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 18px;
+    position: relative;
+    inline-size: min(100%, var(--lumen-hero-panel));
+    min-inline-size: 0;
+    display: grid;
+    gap: var(--lumen-hero-gap);
 }
 
 .lumen-hero__box {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    display: grid;
+    gap: var(--lumen-hero-gap);
     padding: 20px;
-    border: 1px solid var(--lumen-stroke-strong);
-    border-radius: 12px;
-    background: rgba(22, 22, 22, 0.72);
-    backdrop-filter: blur(24px) saturate(1.2);
-    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--lumen-border);
+    border-radius: var(--lumen-radius);
+    background: var(--lumen-glass);
 }
 
-/* Above the logo, so the review summary can open over it. */
-.lumen-hero__badges { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; }
+.lumen-hero__badges { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .lumen-chip {
     display: inline-flex;
@@ -140,59 +131,89 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
 }
 
 .lumen-hero__price .lumen-chip--deal { padding: 2px 8px; border: 0; }
-button.lumen-chip { cursor: pointer; font-family: var(--lumen-font); }
-button.lumen-chip:hover { background: rgba(255, 255, 255, 0.1); }
-/* Review summary on hover */
-.lumen-chip--review { position: relative; }
-
-.lumen-tip {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    z-index: 5;
+.lumen-review {
+    position: relative;
     display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: max-content;
-    max-width: 340px;
-    padding: 10px 12px;
-    border: 1px solid var(--lumen-stroke-strong);
+    justify-content: space-between;
+    gap: var(--lumen-hero-gap);
+}
+
+.lumen-review[hidden], .lumen-review__details { display: none; }
+
+:is(.lumen-review__action, .lumen-review__details) {
+    min-block-size: var(--lumen-hit);
+    min-inline-size: var(--lumen-hit);
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--lumen-muted);
+    font: 400 var(--lumen-fs-small)/1.4 var(--lumen-font);
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: color var(--lumen-dur) var(--lumen-ease);
+}
+
+:is(.lumen-review__action:not([aria-disabled="true"]), .lumen-review__details):is(:hover, :focus-visible, :active, [aria-expanded="true"]) {
+    color: var(--lumen-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.lumen-review__action[aria-disabled="true"] { cursor: default; }
+.lumen-review__details { flex: none; text-align: end; }
+
+.lumen-review__panel {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 100%;
+    z-index: 5;
+    padding: var(--lumen-gutter);
+    border: 1px solid var(--lumen-border);
     border-radius: var(--lumen-radius);
-    background: var(--lumen-layer-2);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    color: var(--lumen-text-2);
-    font-size: 12px;
-    line-height: 16px;
-    text-align: left;
-    white-space: normal;
+    background: var(--lumen-layer);
+    color: var(--lumen-muted);
+    font: 400 var(--lumen-fs-small)/1.4 var(--lumen-font);
+    overflow-wrap: anywhere;
+    visibility: hidden;
     opacity: 0;
-    transform: translateY(-4px);
     pointer-events: none;
-    transition: opacity var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease);
+    transition: opacity var(--lumen-dur) var(--lumen-ease), visibility var(--lumen-dur);
 }
 
-.lumen-chip--review:hover .lumen-tip,
-.lumen-chip--review:focus-visible .lumen-tip { opacity: 1; transform: none; }
+.lumen-review__panel[aria-hidden="false"] { visibility: visible; opacity: 1; pointer-events: auto; }
 
-.lumen-tip__row { display: flex; flex-direction: column; gap: 2px; }
-.lumen-tip__head { display: flex; justify-content: space-between; gap: 16px; }
-.lumen-tip__head b { color: var(--lumen-text); font-weight: 600; }
-.lumen-chip--review.is-positive .lumen-tip__head span { color: var(--lumen-positive); }
-.lumen-chip--review.is-negative .lumen-tip__head span { color: var(--lumen-negative); }
-.lumen-tip__detail { color: var(--lumen-text-3); }
-
-.lumen-chip--review { color: var(--lumen-text); }
-.lumen-chip--review::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--lumen-text-3);
+.lumen-review__panel .lumen-review__heading {
+    margin: 0 0 4px;
+    color: var(--lumen-text);
+    font: 500 var(--lumen-review-heading-size)/1.4 var(--lumen-font);
+    text-transform: none;
 }
-.lumen-chip--review.is-positive::before { background: var(--lumen-positive); box-shadow: 0 0 6px var(--lumen-positive); }
-.lumen-chip--review.is-negative::before { background: var(--lumen-negative); box-shadow: 0 0 6px var(--lumen-negative); }
+
+.lumen-review__period {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+    align-content: center;
+    gap: 2px var(--lumen-hero-gap);
+    min-block-size: var(--lumen-review-row);
+    padding-block: 6px;
+    box-sizing: border-box;
+}
+
+.lumen-review__period + .lumen-review__period { border-block-start: 1px solid var(--lumen-layer-2); }
+.lumen-review__label { grid-column: 1; }
+.lumen-review__rating { grid-column: 1; color: var(--lumen-text); }
+.lumen-review__count {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+.lumen-review__explanation { grid-column: 1 / -1; margin: 0; color: inherit; }
+.lumen-hero__context:not(:has(> :not([hidden]))) { display: none; }
 
 .lumen-hero__logo {
+    display: block;
     width: 100%;
     max-height: 200px;
     object-fit: contain;
@@ -202,32 +223,39 @@ button.lumen-chip:hover { background: rgba(255, 255, 255, 0.1); }
 
 .lumen-hero__title {
     margin: 0;
-    font: 600 44px/1.1 var(--lumen-font-display);
+    font: 600 var(--lumen-hero-title-size)/1.1 var(--lumen-font-display);
     color: var(--lumen-text);
     text-align: center;
+    overflow-wrap: anywhere;
     text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
 }
 
 .lumen-hero__desc {
     margin: 0;
-    color: var(--lumen-text-2);
-    font-size: 13px;
+    color: var(--lumen-muted);
+    font-size: var(--lumen-fs-body);
     line-height: 1.55;
     display: -webkit-box;
-    -webkit-line-clamp: 6;
+    -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
-.lumen-hero__price { display: flex; align-items: baseline; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--lumen-stroke); }
+.lumen-hero__context { min-width: 0; display: grid; }
+.lumen-hero__badges:not(:last-child) { margin-block-end: 8px; }
+.lumen-hero__purchase { display: grid; gap: var(--lumen-hero-gap); }
+.lumen-hero__context:has(> :not([hidden])) + .lumen-hero__purchase {
+    border-block-start: 1px solid var(--lumen-border);
+    padding-block-start: var(--lumen-hero-gap);
+}
+.lumen-hero__price { display: flex; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; }
 .lumen-hero__price:empty { display: none; }
-.lumen-hero__final { font: 600 30px/1 var(--lumen-font-display); color: var(--lumen-text); }
+.lumen-hero__final { font: 600 var(--lumen-hero-price-size)/1 var(--lumen-font-display); color: var(--lumen-text); }
 .lumen-hero__price s { color: var(--lumen-text-3); font-size: 14px; }
 
-.lumen-hero__actions { display: flex; flex-direction: column; gap: 8px; }
-.lumen-hero__actions > .lumen-btn--accent { width: 100%; height: 44px; }
-.lumen-hero__more { display: flex; gap: 8px; }
-.lumen-hero__more > .lumen-btn { flex: 1 1 0; min-width: 0; padding: 0 12px; }
+.lumen-hero__actions { display: grid; gap: 8px; }
+.lumen-hero__more { display: flex; flex-wrap: wrap; gap: 8px; }
+.lumen-hero__more > .lumen-btn { flex: 1 1 0; min-width: var(--lumen-hit); padding: 0 12px; }
 .lumen-hero__more > .lumen-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lumen-hero__more svg { width: 14px; height: 14px; flex: none; }
 
@@ -236,11 +264,11 @@ button.lumen-chip:hover { background: rgba(255, 255, 255, 0.1); }
     align-items: center;
     justify-content: center;
     gap: 8px;
-    height: 40px;
-    min-width: 40px;
+    min-height: var(--lumen-hit);
+    min-width: var(--lumen-hit);
     padding: 0 20px;
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius);
+    border: 1px solid var(--lumen-stroke-strong);
+    border-radius: var(--lumen-radius-control);
     background: var(--lumen-card);
     color: var(--lumen-text);
     font: 600 14px var(--lumen-font);
@@ -249,7 +277,6 @@ button.lumen-chip:hover { background: rgba(255, 255, 255, 0.1); }
 }
 
 .lumen-btn:hover { background: var(--lumen-card-hover); }
-.lumen-btn:active { transform: scale(0.97); }
 .lumen-btn--icon { padding: 0; width: 40px; }
 .lumen-btn--icon.is-on { color: var(--lumen-accent); }
 
@@ -298,18 +325,25 @@ button.lumen-chip:hover { background: rgba(255, 255, 255, 0.1); }
 .lumen-facts {
     display: flex;
     align-items: center;
-    gap: 24px 32px;
+    gap: var(--lumen-gutter);
     flex-wrap: wrap;
-    margin-bottom: 40px;
+    margin-bottom: var(--lumen-gutter);
+}
+
+.lumen-facts .lumen-facts__title {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--lumen-text) !important;
+    font: 600 var(--lumen-fs-section)/1.2 var(--lumen-font-display) !important;
+    text-transform: none !important;
 }
 
 .lumen-facts__list { display: flex; gap: 24px; margin: 0; }
 .lumen-facts__item { display: flex; flex-direction: column; gap: 4px; }
 
 .lumen-facts__item dt {
-    color: var(--lumen-text-3);
-    font-size: 11px;
-    letter-spacing: 0.04em;
+    color: var(--lumen-muted);
+    font-size: var(--lumen-fs-small);
 }
 
 .lumen-facts__item dd {
@@ -360,7 +394,7 @@ button.lumen-chip:hover { background: rgba(255, 255, 255, 0.1); }
     gap: 10px;
     margin: 0 0 16px !important;
     color: var(--lumen-text) !important;
-    font: 600 26px/1.2 var(--lumen-font-display) !important;
+    font: 600 var(--lumen-fs-section)/1.2 var(--lumen-font-display) !important;
     text-transform: none !important;
     letter-spacing: 0 !important;
 }
@@ -401,7 +435,9 @@ button.lumen-chip:hover { background: rgba(255, 255, 255, 0.1); }
     transition: transform 400ms var(--lumen-ease), filter var(--lumen-dur) ease;
 }
 
-.lumen-media__item:hover img { transform: scale(1.03); filter: brightness(1.08); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .lumen-media__item:hover img { transform: scale(1.03); }
+}
 
 .lumen-media__play {
     position: absolute;
@@ -411,9 +447,7 @@ button.lumen-chip:hover { background: rgba(255, 255, 255, 0.1); }
     height: 48px;
     margin: -24px 0 0 -24px;
     border-radius: 50%;
-    background: var(--lumen-glass);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    background: var(--lumen-bg);
 }
 
 .lumen-media__play::after {
@@ -430,20 +464,19 @@ button.lumen-chip:hover { background: rgba(255, 255, 255, 0.1); }
 .lumen-viewer__btn {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: var(--lumen-hit);
+    height: var(--lumen-hit);
     padding: 0;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: 50%;
-    background: var(--lumen-glass);
-    backdrop-filter: blur(20px);
+    background: var(--lumen-bg);
     color: var(--lumen-text);
     cursor: pointer;
     transition: background var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease);
 }
 
 .lumen-media__nav:hover,
-.lumen-viewer__btn:hover { background: rgba(60, 60, 60, 0.9); }
+.lumen-viewer__btn:hover { background: var(--lumen-layer-2); }
 
 .lumen-media__nav:active,
 .lumen-viewer__btn:active { transform: scale(0.94); }
@@ -470,10 +503,9 @@ button.lumen-chip:hover { background: rgba(255, 255, 255, 0.1); }
     position: fixed;
     inset: 0;
     z-index: 2000;
-    background: rgba(12, 12, 12, 0.88);
-    backdrop-filter: blur(24px);
+    background: color-mix(in srgb, var(--lumen-chrome) 94%, transparent);
     font-family: var(--lumen-font);
-    animation: lumen-viewer-in 200ms ease;
+    animation: lumen-viewer-in var(--lumen-dur) var(--lumen-ease);
 }
 
 .lumen-viewer__stage {
@@ -509,3 +541,42 @@ button.lumen-chip:hover { background: rgba(255, 255, 255, 0.1); }
 .lumen-viewer__btn.is-close { top: 16px; right: 16px; }
 .lumen-viewer__btn.is-prev { left: 28px; top: 50%; margin-top: -20px; }
 .lumen-viewer__btn.is-next { right: 28px; top: 50%; margin-top: -20px; }
+
+:is(.lumen-btn, .lumen-tag, .lumen-media__item, .lumen-media__nav, .lumen-viewer__btn):focus-visible {
+    outline: 2px solid var(--lumen-accent);
+    outline-offset: 2px;
+}
+
+:is(.lumen-review__action, .lumen-review__details):focus-visible {
+    outline: 2px solid var(--lumen-muted);
+    outline-offset: 2px;
+    border-radius: var(--lumen-radius-control);
+}
+
+@media (hover: none), (any-pointer: coarse) {
+    .lumen-review__details:not([hidden]) { display: block; }
+}
+
+@media (max-width: 760px) {
+    .lumen-hero__title { font-size: var(--lumen-fs-title); }
+    .lumen-facts__list { flex-wrap: wrap; }
+    .lumen-viewer__stage { inset-inline: calc(var(--lumen-hit) + 12px); }
+    .lumen-viewer__btn.is-prev { left: 8px; }
+    .lumen-viewer__btn.is-next { right: 8px; }
+}
+
+@media (max-width: 640px) {
+    html.lumen-hero-on { --lumen-col: calc(100vw - 32px); }
+    .lumen-hero { padding-block-end: var(--lumen-gutter); }
+    .lumen-hero__title { font-size: var(--lumen-hero-mobile-title-size); }
+    .lumen-hero__box { padding: 16px; }
+    html.lumen-hero-on .page_content_ctn .page_content > .leftcol { width: 100% !important; }
+    .lumen-media__track { grid-auto-columns: min(75%, 320px); }
+    .lumen-media__nav.is-prev { left: 0; }
+    .lumen-media__nav.is-next { right: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lumen-viewer { animation: none; }
+    :is(.lumen-hero__video, .lumen-btn, .lumen-media__item img, .lumen-review__panel, .lumen-review__action, .lumen-review__details) { transition: none; }
+}

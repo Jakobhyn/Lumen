@@ -80,3 +80,20 @@ test("loading the file twice keeps the first player", () => {
     load(w, "shared/dash.js");
     assert.strictEqual(w.LumenDash, first);
 });
+
+test("release empties a trailer and stops its loading", () => {
+    const w = page("<video src='blob:https://x/1'></video>");
+    load(w, "shared/dash.js");
+    const v = w.document.querySelector("video");
+    v.load = () => {};
+    v.__lumenTrailer = "https://video.test/a.mpd";
+    w.LumenDash.release(v);
+    assert.strictEqual(v.hasAttribute("src"), false);
+    assert.strictEqual(v.__lumenTrailer, null);
+});
+
+test("every track knows its segment length, for trimming long trailers", () => {
+    const s = dash().parseManifest(mpd, url, 1000);
+    assert.strictEqual(s.segment, 3);
+    assert.strictEqual(s.audio.segment, 3);
+});

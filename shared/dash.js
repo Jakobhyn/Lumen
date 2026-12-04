@@ -34,6 +34,7 @@
         return {
             mime: `${rep.getAttribute("mimeType")}; codecs="${rep.getAttribute("codecs")}"`,
             width: +rep.getAttribute("width"),
+            segment,
             init: new URL(fill(tpl.getAttribute("initialization"), 0), base).href,
             chunks: Array.from({ length: Math.ceil(total / segment) }, (_, i) => new URL(fill(tpl.getAttribute("media"), first + i), base).href),
         };
@@ -51,8 +52,9 @@
     // on its own), false if this browser can't play it. Stops early when the
     // video leaves the page or gets another trailer.
     // `width` (CSS pixels) overrides the video's own width, which is still
-    // the 300px default while it has no source.
-    async function play(video, manifestUrl, { audio = false, width: cssWidth } = {}) {
+    // the 300px default while it has no source. `seconds` keeps only the start
+    // of a long trailer: background loops don't need all of it in memory.
+    async function play(video, manifestUrl, { audio = false, width: cssWidth, seconds = Infinity } = {}) {
         video.__lumenTrailer = manifestUrl;
         const current = () => video.isConnected && video.__lumenTrailer === manifestUrl;
         const width = (cssWidth || video.clientWidth || window.innerWidth) * (window.devicePixelRatio || 1);
@@ -60,10 +62,15 @@
         if (!stream || !window.MediaSource || !current()) return false;
         const tracks = [stream, audio && stream.audio].filter(t => t && MediaSource.isTypeSupported(t.mime));
         if (tracks[0] !== stream) return false;
+        if (Number.isFinite(seconds)) for (const t of tracks) t.chunks = t.chunks.slice(0, Math.max(1, Math.ceil(seconds / t.segment)));
 
         const source = new MediaSource();
-        video.src = URL.createObjectURL(source);
+        const objectUrl = URL.createObjectURL(source);
+        video.src = objectUrl;
         await new Promise(r => source.addEventListener("sourceopen", r, { once: true }));
+        // The video holds the source now; a live blob URL would keep every
+        // buffered chunk alive after the video is gone.
+        URL.revokeObjectURL(objectUrl);
         const get = async url => new Uint8Array(await (await fetch(url)).arrayBuffer());
 
         // Both tracks fill their own buffer side by side; playback starts with
@@ -92,5 +99,15 @@
         return true;
     }
 
-    window.LumenDash = { play, parseManifest, parseDuration };
+    // Frees a trailer at once: drops its buffers and decoder instead of
+    // waiting for garbage collection, and stops a running play().
+    function release(video) {
+        if (!video) return;
+        video.__lumenTrailer = null;
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+    }
+
+    window.LumenDash = { play, release, parseManifest, parseDuration };
 })();
