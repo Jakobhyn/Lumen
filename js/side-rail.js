@@ -77,6 +77,8 @@
             let on = i >= 0 ? !!t[i]?.matches(".Selected") : false;
             if (key === "downloads") on = !!document.querySelector(".DownloadsPage");
             if (on && key !== "downloads" && document.querySelector(".DownloadsPage")) on = false;
+            // The Lumen settings page covers whatever is below it.
+            if (document.querySelector(".lumen-settings")) on = key === "lumen";
             b.classList.toggle("is-active", on);
         });
         const src = document.querySelector(".TopBar .AccountMenu img.avatar, .TopBar .AccountMenu .avatar img")?.src;

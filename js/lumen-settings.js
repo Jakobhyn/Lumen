@@ -260,8 +260,17 @@
         }
     }
 
+    // Store and community pages are a browser view that Steam draws above the
+    // window's own content, so the page would open hidden behind it. Switch
+    // to the library first.
+    function leaveBrowserView() {
+        const local = document.querySelector(".LocalContentContainer");
+        if (local && getComputedStyle(local).display === "none") shared().SteamUIStore?.Navigate?.("/library/home");
+    }
+
     function show() {
         if (overlay) return;
+        leaveBrowserView();
         overlay = el("div", "lumen-settings");
         if (pending) overlay.classList.add("has-pending");
         document.body.append(overlay);

@@ -101,3 +101,14 @@ test("shows a retry instead of hanging when Millennium does not answer", async (
     $(w, ".lumen-settings-btn").click();
     assert.strictEqual($(w, ".lumen-settings"), null, "the button closes it again");
 });
+
+test("opened from a store page, it switches to the library first", async () => {
+    const w = page(`<div class="TopBar"><div class="TitleBarControls"></div></div><div class="LocalContentContainer" style="display: none"></div>`,
+        { url: "https://steamloopback.host/index.html?LANGUAGE=english" });
+    const went = [];
+    Object.defineProperty(w, "opener", { value: { SteamUIStore: { Navigate: p => went.push(p) } } });
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    w.LumenSettings.open();
+    assert.deepStrictEqual(went, ["/library/home"]);
+});
