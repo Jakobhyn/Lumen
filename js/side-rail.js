@@ -1,18 +1,20 @@
 // Lumen: a navigation rail on the left edge of the main window
-// (Navigation: Left rail). Library, Store, Community and your profile are
-// round icon buttons on top; Downloads, Friends & Chat and Settings sit at
-// the bottom. The buttons drive Steam's own tabs and buttons, so Steam's
+// (Layout: Sidebar). Library, Store, Community and your profile are
+// round icon buttons on top; Downloads, Friends & Chat, Lumen settings
+// and Steam settings sit at the bottom. The buttons drive Steam's own tabs and buttons, so Steam's
 // menus and navigation keep working; Steam's tabs in the header are hidden
 // by options/side-rail.css.
 (() => {
     if (window.__lumenRail) return;
     window.__lumenRail = true;
 
-    const enabled = () => getComputedStyle(document.documentElement).getPropertyValue("--lumen-rail").trim() === "on";
+    // side-rail.css (Layout: Sidebar) sets --lumen-rail and, through header-compact.css, --lumen-header.
+    const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const enabled = () => cssVar("--lumen-rail") === "on" && cssVar("--lumen-header") === "compact";
     const de = (new URLSearchParams(location.search).get("LANGUAGE") || "english") === "german";
     const L = de
-        ? { downloads: "Downloads", friends: "Freunde & Chat", settings: "Einstellungen" }
-        : { downloads: "Downloads", friends: "Friends & Chat", settings: "Settings" };
+        ? { downloads: "Downloads", friends: "Freunde & Chat", lumen: "Lumen-Einstellungen", settings: "Einstellungen" }
+        : { downloads: "Downloads", friends: "Friends & Chat", lumen: "Lumen settings", settings: "Settings" };
 
     const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const ICONS = {
@@ -22,6 +24,7 @@
         profile: svg('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>'),
         downloads: svg('<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>'),
         friends: svg('<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V15h0a2 2 0 0 1-2-2Z"/>'),
+        lumen: svg('<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4Z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>'),
         settings: svg('<path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/>'),
     };
     const TABS = ["store", "library", "community", "profile"]; // Steam's tab order
@@ -37,6 +40,8 @@
         if (i >= 0) return tabs()[i]?.querySelector(".MenuButton")?.click();
         if (key === "downloads") return steam().SteamUIStore?.Navigate("/library/downloads");
         if (key === "friends") return document.querySelector(".FriendsButton")?.click();
+        if (key === "lumen") return window.LumenSettings?.toggle();
+        window.LumenSettings?.close();
         if (key === "settings") return steam().SteamClient?.URL?.ExecuteSteamURL("steam://open/settings");
     }
 
@@ -58,7 +63,7 @@
         TOP.forEach(k => top.append(button(k)));
         const bottom = document.createElement("div");
         bottom.className = "lumen-rail__group";
-        ["downloads", "friends", "settings"].forEach(k => bottom.append(button(k)));
+        ["downloads", "friends", "lumen", "settings"].forEach(k => bottom.append(button(k)));
         rail.append(top, bottom);
         return rail;
     }
@@ -74,6 +79,8 @@
             let on = i >= 0 ? !!t[i]?.matches(".Selected") : false;
             if (key === "downloads") on = !!document.querySelector(".DownloadsPage");
             if (on && key !== "downloads" && document.querySelector(".DownloadsPage")) on = false;
+            // The Lumen settings page covers whatever is below it.
+            if (document.querySelector(".lumen-settings")) on = key === "lumen";
             b.classList.toggle("is-active", on);
         });
         const src = document.querySelector(".TopBar .AccountMenu img.avatar, .TopBar .AccountMenu .avatar img")?.src;
@@ -92,7 +99,9 @@
         queued = false;
         const frame = host();
         let rail = document.querySelector(".lumen-rail");
-        if (!enabled() || !frame) { rail?.remove(); return; }
+        const on = enabled() && !!frame;
+        document.documentElement.classList.toggle("lumen-rail-on", on);
+        if (!on) { rail?.remove(); return; }
         if (!rail || rail.parentElement !== frame) {
             rail?.remove();
             rail = build();

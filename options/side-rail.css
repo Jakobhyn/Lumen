@@ -1,21 +1,24 @@
-/* Navigation: Left rail. A slim column on the left edge of the main window
+@import url("header-compact.css");
+
+/* Layout: Sidebar (on top of the one-row header in header-compact.css). A slim column on the left edge of the main window
    (built by js/side-rail.js) holds Library, Store, Community and your
    profile on top, Downloads, Friends & Chat and Settings at the bottom.
    Steam's tabs leave the header; the header keeps the full width so the
    logo sits in the corner above the rail, and the page moves right.
+   js/side-rail.js sets html.lumen-rail-on while this file is active.
    Header and rail share a darker surface, so they frame the page. */
 
 :root { --lumen-rail: on; --lumen-rail-w: 60px; }
 
-.OuterFrame.OuterFrame { position: relative; }
+html.lumen-rail-on .OuterFrame.OuterFrame { position: relative; }
 
-.OuterFrame.OuterFrame { background: var(--lumen-chrome) !important; }
+html.lumen-rail-on .OuterFrame.OuterFrame { background: var(--lumen-chrome) !important; }
 
-.OuterFrame > .BottomBarContainer.BottomBarContainer { margin-left: var(--lumen-rail-w) !important; }
+html.lumen-rail-on .OuterFrame > .BottomBarContainer.BottomBarContainer { margin-left: var(--lumen-rail-w) !important; }
 
 /* The page sits in the dark frame as one panel with a rounded top left
    corner and a hairline edge. */
-.OuterFrame > .ContentFrame.ContentFrame {
+html.lumen-rail-on .OuterFrame > .ContentFrame.ContentFrame {
     margin-left: var(--lumen-rail-w) !important;
     border-top: 1px solid var(--lumen-stroke);
     border-left: 1px solid var(--lumen-stroke);
@@ -25,22 +28,25 @@
 }
 
 /* The logo box spans the rail's width, right above it. */
-.TopBar.TopBar {
+html.lumen-rail-on .TopBar.TopBar {
     padding-left: 0 !important;
     background: var(--lumen-chrome) !important;
 }
 
-.TopBar.TopBar .RootMenuBar {
+html.lumen-rail-on .TopBar.TopBar .RootMenuBar {
     width: var(--lumen-rail-w);
     justify-content: center;
     margin: 0 4px 0 0;
     padding: 0 !important;
 }
 
-.TopBar.TopBar .SuperNavMenu { display: none !important; }
+html.lumen-rail-on .TopBar.TopBar .SuperNavMenu { display: none !important; }
 
 /* The profile is in the rail, so the avatar leaves the header's right side. */
-.TopBar.TopBar .AccountMenu { display: none !important; }
+html.lumen-rail-on .TopBar.TopBar .AccountMenu { display: none !important; }
+
+/* The Lumen settings button is in the rail too. */
+html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important; }
 
 .lumen-rail {
     position: absolute;
@@ -114,3 +120,6 @@
 }
 
 .lumen-rail__btn.is-active::before { height: 20px; }
+
+/* The Lumen settings page sits right of the rail. */
+html.lumen-rail-on .lumen-settings { left: var(--lumen-rail-w); }
