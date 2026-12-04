@@ -11,35 +11,215 @@ body.v6 .game_page_background,
 
 body.v6 .game_page_background.game { background-image: none !important; }
 
-/* Store navigation bar (React "store-menu-v7"; inner classes are hashed, so go by structure) */
+/* Store navigation bar (React "store-menu-v7"; inner classes are hashed,
+   so go by structure). Steam's full-width strip becomes a glass card that
+   floats over the top of the page (and the trailer): menus as soft
+   buttons, the search as an inset field like Lumen's header search, and
+   Wishlist with its count as an accent chip. The outer panel also holds
+   the open menu, so every rule below is scoped to the bar itself. */
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel {
-    background: var(--lumen-acrylic) !important;
-    backdrop-filter: blur(24px);
-    border-bottom: 1px solid var(--lumen-stroke);
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    /* Steam blurs the whole strip behind an open menu; only the cards are glass. */
+    backdrop-filter: none !important;
+    padding-top: 12px;
+}
+
+/* Steam's dim layer under an open menu starts below the menu strip and
+   leaves a hard edge; the menu card's shadow is enough. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel ~ div { background: transparent !important; backdrop-filter: none !important; }
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel {
+    box-sizing: border-box;
+    height: 50px;
+    padding: 0 6px;
+    align-items: center;
+    background: rgba(22, 22, 22, 0.66) !important;
+    backdrop-filter: blur(24px) saturate(1.2);
+    border: 1px solid var(--lumen-stroke-strong);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     font-family: var(--lumen-font);
 }
 
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button,
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:last-child > a {
+    height: 34px !important;
+    margin: 0 1px;
+    padding: 0 10px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: var(--lumen-radius) !important;
+    color: var(--lumen-text-2) !important;
+    font: 600 13px var(--lumen-font) !important;
+    outline: none !important;
+    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button svg { opacity: 0.6; }
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button:hover,
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button:focus-visible,
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button[aria-expanded="true"],
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:last-child > a:hover {
+    background: var(--lumen-card-hover) !important;
+    color: var(--lumen-text) !important;
+}
+
+/* Steam's blue line under the open menu's button: a short accent bar. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button div:has(> div:empty) > div:empty {
+    background: var(--lumen-accent) !important;
+    border-radius: 2px;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:last-child > a span {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--lumen-accent-soft);
+    color: var(--lumen-accent) !important;
+    font: 600 11px/16px var(--lumen-font) !important;
+}
+
 [data-featuretarget="store-menu-v7"] form {
-    background: var(--lumen-card) !important;
+    height: 34px !important;
+    margin: 0 6px;
+    background: rgba(0, 0, 0, 0.22) !important;
     border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius-sm);
+    border-radius: var(--lumen-radius);
     overflow: hidden;
+    transition: border-color var(--lumen-dur) ease, box-shadow var(--lumen-dur) ease;
 }
 
 [data-featuretarget="store-menu-v7"] form button[type="submit"] {
     background: transparent !important;
-    color: var(--lumen-text-2);
+    color: var(--lumen-text-2) !important;
 }
 
-[data-featuretarget="store-menu-v7"] form button[type="submit"]:hover { color: var(--lumen-accent); }
+[data-featuretarget="store-menu-v7"] form button[type="submit"]:hover { color: var(--lumen-accent) !important; }
 
-[data-featuretarget="store-menu-v7"] form:focus-within { border-color: var(--lumen-accent); }
+[data-featuretarget="store-menu-v7"] form:focus-within {
+    border-color: var(--lumen-accent);
+    box-shadow: 0 0 0 3px var(--lumen-accent-soft);
+}
 
 [data-featuretarget="store-menu-v7"] form * {
     outline: none !important;
     box-shadow: none !important;
     border-color: transparent !important;
 }
+
+[data-featuretarget="store-menu-v7"] form input { font: 14px var(--lumen-font) !important; color: var(--lumen-text) !important; }
+
+/* The open menu below the bar: one Lumen panel; Steam's inner panels and
+   columns stay flat inside it. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) > div > .Panel {
+    margin-top: 8px;
+    padding: 16px 18px !important;
+    box-sizing: border-box;
+    background: var(--lumen-layer-2) !important;
+    background-image: none !important;
+    border: 1px solid var(--lumen-stroke-strong);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    font-family: var(--lumen-font);
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) > div > .Panel .Panel { background: transparent !important; background-image: none !important; }
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a { border-radius: var(--lumen-radius); transition: background var(--lumen-dur) ease; }
+
+/* Inside the open menus: Steam's blue text links become Lumen grey,
+   accent on hover. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:not(:has(img, svg)),
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) button { color: var(--lumen-text-2) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:not(:has(img, svg)):hover { color: var(--lumen-text) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) [role="heading"] { color: var(--lumen-text-3) !important; font-family: var(--lumen-font) !important; }
+
+/* Tag links ("Physics", ...) as quiet chips */
+/* The row of tag chips (it holds /tags/ links; the genre list below does not). */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) div:has(> a[href*="/tags/"]) > a:not(:has(img, svg)) {
+    background: var(--lumen-card) !important;
+    border-radius: 6px !important;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) div:has(> a[href*="/tags/"]) > a:not(:has(img, svg)):hover { background: var(--lumen-card-hover) !important; }
+
+/* Top Sellers / Discounts & Events: the white label becomes a dark glass chip. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> div) > span:last-child {
+    background: rgba(16, 16, 16, 0.72) !important;
+    backdrop-filter: blur(12px);
+    border-radius: 6px !important;
+    color: var(--lumen-text) !important;
+    font-family: var(--lumen-font) !important;
+}
+
+/* "View all tags", "Expand": links with an arrow, in the accent */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(svg):not(:has(img, > span > svg)) { color: var(--lumen-accent) !important; }
+
+/* Game rows (Recommended for you) as Lumen cards */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> div > img) {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border-radius: var(--lumen-radius) !important;
+    overflow: hidden;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> div > img):hover { background: var(--lumen-card-hover) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> div > img) > div:first-child { background: transparent !important; }
+
+/* Genre and hardware tiles: Steam's white label becomes a dark glass chip. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> img) { border-radius: var(--lumen-radius) !important; overflow: hidden; }
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> img) > div:last-child > div {
+    background: rgba(16, 16, 16, 0.72) !important;
+    backdrop-filter: blur(12px);
+    border-radius: 6px !important;
+    color: var(--lumen-text) !important;
+    font-family: var(--lumen-font) !important;
+}
+
+/* Ways to Play / Special Sections: icon tiles as quiet cards with the icon
+   in the accent, instead of blue gradients. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> span > svg) {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius) !important;
+    color: var(--lumen-text) !important;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> span > svg):hover { background: var(--lumen-card-hover) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> span > svg) svg { color: var(--lumen-accent) !important; fill: currentColor; }
+
+/* Personal calendar card: Lumen surface, accent button and NEW chip. */
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] {
+    background: var(--lumen-card) !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius) !important;
+    overflow: hidden;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] > div:first-child { opacity: 0.25; filter: grayscale(1); }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] svg { color: var(--lumen-accent) !important; }
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] > div:nth-child(2) {
+    background: var(--lumen-accent) !important;
+    color: var(--lumen-on-accent) !important;
+    border-radius: 6px !important;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] div:has(> span) {
+    background: var(--lumen-accent) !important;
+    background-image: none !important;
+    border-radius: var(--lumen-radius) !important;
+    color: var(--lumen-on-accent) !important;
+}
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] div:has(> span) svg { color: var(--lumen-on-accent) !important; }
+
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) hr { background: var(--lumen-stroke) !important; background-image: none !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:hover { background: var(--lumen-card-hover) !important; }
 
 /* Search suggestions under the field (hashed classes, so by structure:
    the popup is the form's sibling, its panel two levels in). */
@@ -73,11 +253,11 @@ body.v6 .game_page_background.game { background-image: none !important; }
 [data-featuretarget="store-menu-v7"] form ~ div > div > div a:has(img):hover { background: var(--lumen-card-hover) !important; }
 [data-featuretarget="store-menu-v7"] form ~ div > div > div a:has(img) img { border-radius: var(--lumen-radius-sm); }
 
-/* Genre tile label: Steam's white bar becomes an acrylic chip. */
+/* Genre tile label: Steam's white bar becomes a glass chip. */
 [data-featuretarget="store-menu-v7"] form ~ div > div > div a > div:last-child:has(> div:only-child) {
-    background: var(--lumen-acrylic) !important;
+    background: var(--lumen-glass) !important;
     backdrop-filter: blur(12px);
-    border-radius: 999px !important;
+    border-radius: 6px !important;
     color: var(--lumen-text) !important;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -100,7 +280,7 @@ body.v6 .game_page_background.game { background-image: none !important; }
 
 /* Older store navigation */
 #store_nav_area .store_nav_bg {
-    background: var(--lumen-acrylic) !important;
+    background: var(--lumen-glass) !important;
     border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius);
     backdrop-filter: blur(24px);
@@ -143,7 +323,7 @@ body.v6 .game_page_background.game { background-image: none !important; }
     color: var(--lumen-on-accent) !important;
 }
 
-/* Steam's buttons (blue, green, grey) become one calm Fluent button: a
+/* Steam's buttons (blue, green, grey) become one calm Lumen button: a
    light layer with a hairline border; the span inside carries Steam's own
    background, so it goes transparent. */
 .btn_green_steamui,
@@ -225,7 +405,7 @@ a { color: inherit; }
 .package_in_library_flag {
     background: var(--lumen-accent) !important;
     background-image: none !important;
-    border-radius: 999px;
+    border-radius: 6px;
     color: var(--lumen-on-accent) !important;
     font-weight: 600;
 }
@@ -251,7 +431,7 @@ a { color: inherit; }
     padding: 2px 10px !important;
     background: var(--lumen-accent) !important;
     background-image: none !important;
-    border-radius: 999px;
+    border-radius: 6px;
     color: var(--lumen-on-accent) !important;
     font: 600 11px/16px var(--lumen-font) !important;
     letter-spacing: 0.04em;
@@ -450,3 +630,150 @@ a { color: inherit; }
     background: transparent !important;
     padding: 10px 16px !important;
 }
+
+/* ---- Community pages ---- */
+
+/* Right-column boxes (forum search, sub forums, rules, ...) as Lumen cards */
+.rightbox {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+.rightbox_list_selection_background {
+    background: var(--lumen-accent-soft) !important;
+    background-image: none !important;
+    border-radius: var(--lumen-radius);
+}
+
+.rightbox .rule,
+.rule { background: var(--lumen-stroke) !important; }
+
+/* Forum search field */
+.discussionSearchTextContainer {
+    background: rgba(0, 0, 0, 0.22) !important;
+    background-image: none !important;
+    border: 1px solid var(--lumen-stroke) !important;
+    border-radius: var(--lumen-radius) !important;
+}
+
+/* Topic rows */
+.forum_topic {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border-radius: var(--lumen-radius);
+    margin-bottom: 4px;
+    transition: background var(--lumen-dur) ease;
+}
+
+.forum_topic:hover { background: var(--lumen-card-hover) !important; }
+
+/* Steam's dark-blue buttons ("Subscribe to Forum", ...) */
+.btn_darkblue_white_innerfade,
+.btn_darkblue_white_innerfade > span {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border: 0 !important;
+    color: var(--lumen-text) !important;
+}
+
+.btn_darkblue_white_innerfade {
+    border: 1px solid var(--lumen-stroke) !important;
+    border-radius: var(--lumen-radius) !important;
+    overflow: hidden;
+}
+
+.btn_darkblue_white_innerfade:hover,
+.btn_darkblue_white_innerfade:hover > span { background: var(--lumen-card-hover) !important; }
+
+/* Game hub: header as a Lumen card, a hairline instead of the blue divider */
+.apphub_StoreInfoHeader {
+    background: var(--lumen-card) !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: 12px;
+}
+
+.apphub_HubDivider {
+    background: var(--lumen-stroke) !important;
+    height: 1px !important;
+}
+
+.apphub_HubDividerShadow { display: none !important; }
+/* ---- Store app page below the hero ---- */
+
+html { background: var(--lumen-bg) !important; }
+
+/* Section headings: a hairline instead of Steam's blue gradient rule */
+body.v6 .game_area_description h2,
+body.v6 .page_content h2:not([class]),
+body.v6 .block h2:not([class]) {
+    background-image: none !important;
+    border-bottom: 1px solid var(--lumen-stroke);
+    color: var(--lumen-text) !important;
+    font-family: var(--lumen-font-display) !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+/* "Read more" under long sections: a soft pill instead of a blue bar */
+.game_page_autocollapse_fade { background-image: linear-gradient(to bottom, rgba(32, 32, 32, 0), var(--lumen-bg)) !important; }
+
+.game_page_autocollapse_readmore {
+    width: max-content !important;
+    margin: 8px auto 0 !important;
+    padding: 6px 16px !important;
+    background: var(--lumen-card) !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius) !important;
+    color: var(--lumen-text-2) !important;
+    font: 600 12px var(--lumen-font) !important;
+    letter-spacing: 0.02em;
+    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+}
+
+.game_page_autocollapse_readmore:hover { background: var(--lumen-card-hover) !important; color: var(--lumen-text) !important; }
+
+/* Third-party DRM / EULA notes: a quiet warning card */
+.DRM_notice {
+    background: rgba(226, 180, 80, 0.08) !important;
+    background-image: none !important;
+    border: 1px solid rgba(226, 180, 80, 0.25);
+    border-radius: var(--lumen-radius);
+    color: #e7c98a !important;
+}
+
+/* Feature list and link rows in the right column */
+.game_area_details_specs_ctn,
+.details_block .linkbar {
+    border-radius: 6px !important;
+}
+
+/* "More like this": no grey band, the carousel on a Lumen card */
+.related_items_ctn { background-image: none !important; background-color: transparent !important; }
+
+.related_items_ctn .block,
+.related_items_ctn > div > .block {
+    background: var(--lumen-card) !important;
+    background-image: none !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: 12px !important;
+}
+
+/* Sale discount boxes: the accent instead of Steam green */
+.StoreSaleDiscountBox,
+.discount_block .discount_pct {
+    background: var(--lumen-accent) !important;
+    color: var(--lumen-on-accent) !important;
+    border-radius: 6px 0 0 6px;
+}
+
+/* Review ratings keep their meaning: positive green, mixed amber, negative red */
+.game_review_summary.positive { color: var(--lumen-positive) !important; }
+.game_review_summary.mixed { color: #e2b450 !important; }
+.game_review_summary.negative { color: var(--lumen-negative) !important; }
+
+/* Price bar under store capsules */
+.CapsuleBottomBar,
+.StoreSalePriceWidgetContainer { background: var(--lumen-layer) !important; }

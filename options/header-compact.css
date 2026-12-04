@@ -1,4 +1,4 @@
-/* Header: Compact. Steam's two header rows become one:
+/* Layout: Classic (and the base of Sidebar). Steam's two header rows become one:
    ← →  [logo] Steam · View ▾ Friends ▾ Games ▾ Help ▾   Store Library …   ……   🔔 account  _ □ ×
    The title bar and the tab row are flattened with display: contents so
    every piece becomes an item of one flex row and can be ordered freely. */
@@ -30,12 +30,13 @@
     height: 32px !important;
     padding: 8px !important;
     margin: 0 !important;
-    border-radius: 6px;
+    border-radius: var(--lumen-radius);
     transition: background var(--lumen-dur) ease;
 }
 
 .TopBar .SuperNav .Arrow.Enabled:hover { background: var(--lumen-card-hover); }
-.TopBar .RootMenuBar { order: 2; height: 48px; align-items: center; margin: 0 6px 0 4px; }
+/* The Lumen logo (the Steam menu) sits first, in the top left corner. */
+.TopBar .RootMenuBar { order: 0; height: 48px; align-items: center; margin: 0 6px 0 0; }
 .TopBar .SuperNavMenu { order: 3; align-self: center; height: auto !important; }
 
 .TopBar .SuperNavMenu .MenuButton {
@@ -51,8 +52,8 @@
 .TopBar .WindowControls { order: 6; align-self: stretch; display: flex; align-items: center; width: auto !important; margin-left: 8px; }
 .TopBar .WindowControls > .title-area { position: static !important; }
 
-/* Right side like Windows 11 apps: a plain bell, a round avatar with a
-   status dot, then the window buttons. News and the Big Picture button are hidden. */
+/* Right side: a bell button, a round avatar with a status dot,
+   then the window buttons. News and the Big Picture button are hidden. */
 .TopBar .TitleBarControls { gap: 4px; }
 .TopBar .TitleBarControls > div:has(.AnnouncementsButton),
 .TopBar .TitleBarControls > div:has(.GamepadUIToggle) { display: none !important; }
@@ -64,7 +65,7 @@
     justify-content: center;
     align-items: center;
     background: transparent !important;
-    border-radius: 6px !important;
+    border-radius: var(--lumen-radius) !important;
     color: var(--lumen-text-2) !important;
 }
 
@@ -117,21 +118,33 @@
 }
 
 .TopBar .WindowControls .title-area,
-.TopBar .WindowControls .title-bar-actions,
-.TopBar .windowControlButton {
+.TopBar .WindowControls .title-bar-actions {
     height: 48px !important;
     max-height: none !important;
+    display: flex !important;
+    align-items: center;
+    gap: 4px;
+    padding-right: 8px;
 }
 
+/* Window buttons: rounded 32px buttons like the rest of the header; close
+   turns red on hover. */
 .TopBar .windowControlButton {
-    width: 46px !important;
+    width: 36px !important;
+    height: 32px !important;
+    max-height: none !important;
     display: flex !important;
     align-items: center;
     justify-content: center;
+    border-radius: var(--lumen-radius) !important;
+    color: var(--lumen-text-2) !important;
+    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
 }
 
-.TopBar .windowControlButton:hover { background: var(--lumen-card-hover) !important; }
-.TopBar .windowControlButton.closeButton:hover { background: #c42b1c !important; }
+.TopBar .windowControlButton svg { width: 10px !important; height: 10px !important; }
+
+.TopBar .windowControlButton:hover { background: var(--lumen-card-hover) !important; color: var(--lumen-text) !important; }
+.TopBar .windowControlButton.closeButton:hover { background: #c42b1c !important; color: #fff !important; }
 
 /* Read by js/header-search.js */
 :root { --lumen-header: compact; }
@@ -151,21 +164,21 @@
     gap: 8px;
     padding: 0 6px 0 12px;
     box-sizing: border-box;
-    background: var(--lumen-card);
+    background: rgba(0, 0, 0, 0.22);
     border: 1px solid var(--lumen-stroke);
-    border-bottom-color: rgba(255, 255, 255, 0.14);
     border-radius: var(--lumen-radius);
     color: var(--lumen-text-3);
     z-index: 3;
     -webkit-app-region: no-drag;
-    transition: background var(--lumen-dur) ease, border-color var(--lumen-dur) ease;
+    transition: background var(--lumen-dur) ease, border-color var(--lumen-dur) ease, box-shadow var(--lumen-dur) ease;
 }
 
 .lumen-search:hover { background: var(--lumen-card-hover); }
 
 .lumen-search:focus-within {
     background: var(--lumen-bg-deep);
-    border-bottom: 2px solid var(--lumen-accent);
+    border-color: var(--lumen-accent);
+    box-shadow: 0 0 0 3px var(--lumen-accent-soft);
 }
 
 .lumen-search__icon { width: 15px; height: 15px; flex: none; }
@@ -190,7 +203,7 @@
     place-items: center;
     background: none;
     border: 0;
-    border-radius: var(--lumen-radius-sm);
+    border-radius: 6px;
     color: var(--lumen-text-2);
     cursor: pointer;
 }
@@ -219,7 +232,7 @@
 .TopBar .RootMenuButton {
     height: 32px;
     padding: 0 10px !important;
-    border-radius: 6px;
+    border-radius: var(--lumen-radius);
     display: flex !important;
     align-items: center;
     color: var(--lumen-text-2) !important;
@@ -261,4 +274,17 @@
     color: var(--lumen-text) !important;
 }
 
-.TopBar .SteamButton .Logo { width: 18px !important; height: 18px !important; margin: 0 !important; }
+.TopBar .SteamButton .Logo { display: none !important; }
+
+/* Lumen's mark: an open ring of light with an L inside and a spark where
+   the ring opens, in the accent color. */
+.TopBar .SteamButton::before {
+    content: "";
+    width: 22px;
+    height: 22px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--lumen-accent) 55%, white), var(--lumen-accent));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.93 8.75A9.5 9.5 0 1 1 15.25 3.07'/%3E%3Cpath d='M9.5 7.5v8.5h5.5'/%3E%3Ccircle cx='18.72' cy='5.28' r='1.7' fill='black' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: transform 200ms var(--lumen-ease);
+}
+
+.TopBar .SteamButton:hover::before { transform: rotate(-12deg) scale(1.06); }

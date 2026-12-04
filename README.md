@@ -10,8 +10,9 @@ Lumen is a calm, dark theme for the Steam client with its own design: quiet surf
 - **Sign-in and startup**: a calm account chooser with round avatars, and a Lumen loading screen while Steam starts.
 - **Floating bottom buttons**: Steam's bottom bar becomes three round buttons side by side in the bottom right corner: Add a Game, Downloads (a progress pill while downloading) and Friends & Chat.
 - **Store browsing**: the front page carousel in Lumen colors, and a wider game hover box with the game's header art and all its tags.
-- **One-row header**: back/forward, the Steam menu as a logo, the Store/Library/Community/profile tabs, a game search in the middle, and a plain bell and avatar on the right.
-- **Neutral greys** instead of Steam's blue tones, Segoe UI Variable, rounded corners and Lumen's own buttons and menus.
+- **One-row header**: Lumen's logo in the top left corner (it opens the Steam menu), back/forward, the Store/Library/Community/profile tabs, a game search in the middle, and a bell and avatar on the right.
+- **Sidebar** (optional): the tabs move into a slim column on the left edge, with Downloads, Friends & Chat and Settings at its bottom; the page sits in a darker frame as one panel.
+- **Neutral greys** instead of Steam's blue tones, the Windows system font, soft corners and Lumen's own buttons and menus.
 - **Accent color** that follows Windows, one of the presets, or any color you pick.
 
 ## Install
@@ -22,10 +23,12 @@ Lumen is a calm, dark theme for the Steam client with its own design: quiet surf
 
 ## Settings
 
+Open **Lumen's own settings page** with the palette button in the header (or in the left rail). It lists every option below, previews the accent right away and saves through Millennium; a *Reload UI* button applies the rest. The same options are also in Millennium → Themes → Lumen.
+
 | Tab | Setting | Options |
 |---|---|---|
 | Colors | Accent | Windows (default), Sky, Violet, Mint, Amber, Rose, Custom |
-| Window | Header | Compact (default), Classic |
+| Window | Layout | Classic (default), Sidebar |
 | Window | Bottom bar | Floating (default), Classic |
 | Window | Startup screen | On (default), Off |
 | Library | Library page | Cinematic (default), Classic |

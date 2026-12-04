@@ -1,4 +1,4 @@
-/* Lumen design tokens: a calm Fluent-style dark palette.
+/* Lumen design tokens: a calm dark palette.
    Shared by the client windows and the store/community pages. */
 :root {
     --lumen-font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
@@ -6,6 +6,7 @@
 
     /* Surfaces, darkest to lightest */
     --lumen-bg-deep: #1a1a1a;
+    --lumen-chrome: #0f0f0f;
     --lumen-bg: #202020;
     --lumen-layer: #272727;
     --lumen-layer-2: #2d2d2d;
@@ -14,7 +15,7 @@
     --lumen-card-press: rgba(255, 255, 255, 0.025);
     --lumen-stroke: rgba(255, 255, 255, 0.07);
     --lumen-stroke-strong: rgba(255, 255, 255, 0.12);
-    --lumen-acrylic: rgba(32, 32, 32, 0.82);
+    --lumen-glass: rgba(32, 32, 32, 0.82);
 
     /* Text */
     --lumen-text: #ffffff;

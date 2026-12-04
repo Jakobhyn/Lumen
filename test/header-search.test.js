@@ -86,3 +86,15 @@ test("Header: Classic adds no search field", async () => {
     await tick();
     assert.strictEqual(w.document.querySelector(".lumen-search"), null);
 });
+
+test("the field goes away when the Classic header is switched on live", async () => {
+    const w = page(client, opts);
+    load(w, "js/header-search.js");
+    await tick();
+    assert.ok(w.document.querySelector(".TopBar .lumen-search"));
+    // The settings page removes header-compact.css, which sets this variable.
+    w.document.documentElement.style.removeProperty("--lumen-header");
+    w.document.head.append(w.document.createElement("link"));
+    await tick();
+    assert.strictEqual(w.document.querySelector(".lumen-search"), null);
+});

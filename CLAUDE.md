@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Lumen is a theme for the Steam desktop client, loaded by [Millennium](https://steambrew.app). The theme itself is plain CSS and browser JS with no build step. The npm packages are dev tooling only: lint, tests and checks. The repo lives inside the Steam install at `Steam/millennium/themes/Lumen`, so edits on disk are what Steam loads on its next start.
 
-The design is Lumen's own: calm dark surfaces, rounded shapes, one accent color and cinematic game pages. The README and theme description must not call it "Fluent-style". Do not copy code from other Millennium themes (e.g. Fluenty, Aika); reimplement ideas in our own code.
+The design is Lumen's own: calm dark surfaces, rounded shapes, one accent color and cinematic game pages. The README, the theme description, code comments and PR texts describe it in Lumen's own terms, not as the style of another design system or theme. Do not copy code from other Millennium themes; reimplement ideas in our own code.
 
 ## Commands
 

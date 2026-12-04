@@ -1,0 +1,93 @@
+// js/side-rail.js: the navigation rail on the left edge (Navigation: Left rail).
+const { test } = require("node:test");
+const assert = require("node:assert");
+const { page, load, tick } = require("./helpers");
+
+const HTML = `
+<div class="OuterFrame">
+  <div class="TopBar">
+    <div class="SuperNavMenu"><div class="MenuButton">Store</div></div>
+    <div class="SuperNavMenu Selected"><div class="MenuButton">Library</div></div>
+    <div class="SuperNavMenu"><div class="MenuButton">Community</div></div>
+    <div class="SuperNavMenu"><div class="MenuButton">Yona</div></div>
+    <div class="AccountMenu"><img class="avatar" src="https://avatars.example/a.jpg"></div>
+  </div>
+  <div class="ContentFrame"></div>
+  <div class="BottomBarContainer"><div class="FriendsButton"></div></div>
+</div>`;
+
+function client(rail = "on", lang = "english") {
+    const w = page(HTML, { url: `https://steamloopback.host/index.html?LANGUAGE=${lang}`, vars: rail ? { "--lumen-rail": rail, "--lumen-header": "compact" } : {} });
+    const calls = [];
+    Object.defineProperty(w, "opener", {
+        value: {
+            SteamUIStore: { Navigate: p => calls.push(["nav", p]) },
+            SteamClient: { URL: { ExecuteSteamURL: u => calls.push(["url", u]) } },
+        },
+    });
+    return { w, calls };
+}
+
+const btn = (w, key) => w.document.querySelector(`.lumen-rail__btn[data-key="${key}"]`);
+
+test("builds the rail with Steam's tab labels and marks the active tab", async () => {
+    const { w } = client();
+    load(w, "js/side-rail.js");
+    await tick(30);
+    const rail = w.document.querySelector(".OuterFrame > .lumen-rail");
+    assert.ok(rail);
+    assert.strictEqual(rail.querySelectorAll(".lumen-rail__btn").length, 8);
+    assert.strictEqual(btn(w, "store").title, "Store");
+    assert.ok(btn(w, "library").classList.contains("is-active"));
+    assert.ok(!btn(w, "store").classList.contains("is-active"));
+    assert.strictEqual(btn(w, "profile").querySelector("img").src, "https://avatars.example/a.jpg");
+});
+
+test("tab buttons click Steam's tabs; the others navigate or open Steam's windows", async () => {
+    const { w, calls } = client();
+    let clicked = "";
+    w.document.querySelectorAll(".SuperNavMenu .MenuButton").forEach(b => b.addEventListener("click", () => { clicked = b.textContent; }));
+    let friends = false;
+    w.document.querySelector(".FriendsButton").addEventListener("click", () => { friends = true; });
+    load(w, "js/side-rail.js");
+    await tick(30);
+    btn(w, "community").click();
+    assert.strictEqual(clicked, "Community");
+    btn(w, "downloads").click();
+    btn(w, "settings").click();
+    btn(w, "friends").click();
+    assert.deepStrictEqual(calls, [["nav", "/library/downloads"], ["url", "steam://open/settings"]]);
+    assert.ok(friends);
+});
+
+test("German labels for the bottom buttons", async () => {
+    const { w } = client("on", "german");
+    load(w, "js/side-rail.js");
+    await tick(30);
+    assert.strictEqual(btn(w, "settings").title, "Einstellungen");
+    assert.strictEqual(btn(w, "friends").getAttribute("aria-label"), "Freunde & Chat");
+});
+
+test("no rail while the setting is off", async () => {
+    const { w } = client(null);
+    load(w, "js/side-rail.js");
+    await tick(30);
+    assert.strictEqual(w.document.querySelector(".lumen-rail"), null);
+});
+
+test("rebuilds the rail when Steam re-renders the frame", async () => {
+    const { w } = client();
+    load(w, "js/side-rail.js");
+    await tick(30);
+    w.document.querySelector(".lumen-rail").remove();
+    await tick(30);
+    assert.strictEqual(w.document.querySelectorAll(".lumen-rail").length, 1);
+});
+
+test("stays off with the Classic header", async () => {
+    const w = page(HTML, { url: "https://steamloopback.host/index.html?LANGUAGE=english", vars: { "--lumen-rail": "on" } });
+    load(w, "js/side-rail.js");
+    await tick(30);
+    assert.strictEqual(w.document.querySelector(".lumen-rail"), null);
+    assert.ok(!w.document.documentElement.classList.contains("lumen-rail-on"));
+});

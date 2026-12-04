@@ -56,7 +56,7 @@ div:has(> .Show.FadeIn) {
 /* The "…" button on an avatar, and "Add Account" as a round tile */
 .Login .UserList .User .MoreMenuButton {
     border-radius: 50% !important;
-    background: var(--lumen-acrylic) !important;
+    background: var(--lumen-glass) !important;
     backdrop-filter: blur(12px);
 }
 
