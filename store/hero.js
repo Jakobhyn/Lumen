@@ -120,9 +120,13 @@
         const manifest = trailer?.dashManifests?.find(u => u.includes("h264"));
         if (manifest && !reduced() && getComputedStyle(root).getPropertyValue("--lumen-hero-video").trim() !== "off") {
             video.addEventListener("playing", () => hero.classList.add("is-playing"), { once: true });
-            window.LumenDash?.play(video, manifest)?.catch(e => console.warn("[Lumen] trailer:", e));
-            // Pause when scrolled away, resume when back.
-            new IntersectionObserver(([e]) => e.isIntersecting ? video.play().catch(() => {}) : video.pause()).observe(hero);
+            // The background loop keeps only the trailer's opening minute in memory.
+            window.LumenDash?.play(video, manifest, { seconds: 60 })?.catch(e => console.warn("[Lumen] trailer:", e));
+            // Pause when scrolled away or the window is hidden, resume when back.
+            let inView = true;
+            const sync = () => inView && !document.hidden && !document.querySelector(".lumen-viewer") ? video.play().catch(() => {}) : video.pause();
+            new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }).observe(hero);
+            document.addEventListener("visibilitychange", sync);
         }
         return reviews?.close;
     }
@@ -422,6 +426,7 @@
         ? ["Vorheriges Medium", "Nächstes Medium", "Schließen"] : ["Previous medium", "Next medium", "Close"];
 
     function openViewer(items, start, heroVideo, trigger) {
+        document.querySelectorAll(".lumen-viewer video").forEach(v => window.LumenDash?.release(v));
         document.querySelector(".lumen-viewer")?.remove();
         heroVideo?.pause();
         const viewer = el("div", "lumen-viewer");
@@ -443,7 +448,8 @@
         const show = i => {
             index = (i + items.length) % items.length;
             const item = items[index];
-            // A fresh element per item: the old trailer stops loading once detached.
+            // A fresh element per item; the old trailer gives its buffers back at once.
+            stage.querySelectorAll("video").forEach(v => window.LumenDash?.release(v));
             stage.replaceChildren();
             if (item.trailer) {
                 const v = el("video", "lumen-viewer__media");
@@ -462,6 +468,7 @@
         };
 
         const close = () => {
+            stage.querySelectorAll("video").forEach(v => window.LumenDash?.release(v));
             viewer.remove();
             document.removeEventListener("keydown", onKey, true);
             trigger.focus({ preventScroll: true });

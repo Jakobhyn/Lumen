@@ -702,6 +702,17 @@ body {
     border-radius: var(--lumen-radius) !important;
 }
 
+/* "Featured" over a pinned event: a quiet accent label instead of Steam's
+   blue gradient band. */
+.PartnerEventFeaturedHeader {
+    background: var(--lumen-selection) !important;
+    background-image: none !important;
+    color: var(--lumen-selection-ink) !important;
+    border-bottom: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius) var(--lumen-radius) 0 0;
+    letter-spacing: 0.06em;
+}
+
 /* "Would you recommend this game?" prompt: Steam nests
    ReviewContainer > Inner > RatingContainer; only the outer box is the card,
    so the content does not draw a second, narrower box inside it.

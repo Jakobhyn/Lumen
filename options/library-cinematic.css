@@ -207,6 +207,9 @@
 .AppDetailsMain .PlayBar .PlayButton.PlayButton:active { transform: scale(0.97); }
 .AppDetailsMain .PlayBar .PlayButton.PlayButton svg { color: var(--lumen-primary-ink) !important; fill: currentColor; }
 
+/* Steam colors the label white itself; on the light button it has to follow the ink. */
+.AppDetailsMain .PlayBar .PlayButton.PlayButton .ButtonText { color: var(--lumen-primary-ink) !important; }
+
 @media (prefers-reduced-motion: reduce) {
     .AppDetailsMain .lumen-trailer,
     .AppDetailsMain .PlayBar .PlayButton.PlayButton,

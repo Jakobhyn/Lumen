@@ -191,6 +191,13 @@
     border-radius: var(--lumen-radius);
 }
 
+/* Each slide paints Steam's blue grid and glow in a ::before; the Lumen card
+   behind the slider shows instead. */
+#module_discounts_and_events .carousel__inner-slide > div > .Panel::before {
+    background: none !important;
+    display: none !important;
+}
+
 /* Section buttons: "See More", "Explore more" */
 .DiscountsAndEventsReady > div > div > a,
 .home_section_button a,

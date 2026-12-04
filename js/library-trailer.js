@@ -33,11 +33,40 @@
         }
     });
 
-    document.addEventListener("visibilitychange", () => {
-        const video = document.querySelector(".lumen-trailer");
+    // A background loop only needs the trailer's opening minute in memory.
+    const LOOP_SECONDS = 60;
+    // Minimized or hidden for this long, the trailer is dropped to give its
+    // memory back; it comes back when the window does.
+    const RELEASE_AFTER = 30000;
+
+    // The trailer on screen. Steam drops it with the header when it re-renders
+    // or leaves the game page, and a detached video still holds its buffers.
+    let current = null;
+
+    function drop(video) {
         if (!video) return;
-        if (document.hidden) video.pause();
-        else video.play().catch(() => {});
+        if (video === current) current = null;
+        visible.unobserve(video);
+        window.LumenDash?.release(video);
+        video.remove();
+    }
+
+    let releaseTimer = 0;
+    document.addEventListener("visibilitychange", () => {
+        clearTimeout(releaseTimer);
+        const video = current;
+        if (document.hidden) {
+            video?.pause();
+            releaseTimer = setTimeout(() => {
+                if (!document.hidden) return;
+                drop(current);
+                shownFor = null;
+            }, RELEASE_AFTER);
+        } else if (video) {
+            video.play().catch(() => {});
+        } else {
+            update();
+        }
     });
 
     let loading = null;
@@ -45,7 +74,7 @@
     async function show(header, appid) {
         shownFor = appid;
         loading = header;
-        header.querySelector(".lumen-trailer")?.remove();
+        drop(current);
         const manifest = await trailerFor(appid);
         if (loading === header) loading = null;
         if (!manifest) noTrailer.add(appid);
@@ -56,11 +85,13 @@
         Object.assign(video, { muted: true, loop: true, playsInline: true, autoplay: true });
         video.addEventListener("playing", () => video.classList.add("is-playing"), { once: true });
         header.append(video);
+        current = video;
         visible.observe(video);
-        window.LumenDash?.play(video, manifest)?.catch(e => console.warn("[Lumen] library trailer:", e));
+        window.LumenDash?.play(video, manifest, { seconds: LOOP_SECONDS })?.catch(e => console.warn("[Lumen] library trailer:", e));
     }
 
     function update() {
+        if (current && !current.isConnected) drop(current);
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const header = document.querySelector(".AppDetailsMain .HeaderBackgroundImage");
         const appid = appIdOf(header?.querySelector(".ImgContainer img:not(.ImgBlur)"));
