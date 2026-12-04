@@ -80,6 +80,7 @@ test("a CSS option applies right away in this window", async () => {
     seg("Floating").click();
     await tick(10);
     const link = $(w, 'link[href$="options/bottom-floating.css"]');
+    link.dispatchEvent(new w.Event("load"));
     assert.ok(link, "stylesheet back");
     assert.ok(link.nextElementSibling.href.endsWith("tokens.css"), "before the base CSS");
     assert.ok(!$(w, ".lumen-settings").classList.contains("has-pending"), "no reload needed");

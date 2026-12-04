@@ -101,16 +101,23 @@
 
     function liveApply(cond, from, to) {
         const was = cond.values[from] || {}, now = cond.values[to] || {};
-        if (here(was.TargetCss)) document.querySelectorAll(`link[href$="${was.TargetCss.src}"]`).forEach(l => l.remove());
+        const old = here(was.TargetCss) && was.TargetCss.src !== now.TargetCss?.src
+            ? [...document.querySelectorAll(`link[href$="${was.TargetCss.src}"]`)] : [];
+        const dropOld = () => old.forEach(l => l.remove());
         if (here(now.TargetCss) && !document.querySelector(`link[href$="${now.TargetCss.src}"]`)) {
             const link = el("link");
             link.rel = "stylesheet";
+            // Drop the old file only once the new one (and its imports) is in,
+            // so the window never shows a moment without either.
+            link.addEventListener("load", dropOld, { once: true });
+            link.addEventListener("error", dropOld, { once: true });
             link.href = base() + now.TargetCss.src;
             // Option files go before the base CSS, as Millennium orders them.
             const first = document.querySelector('link[href*="/themes/Lumen/tokens.css"], link[href*="/themes/Lumen/client.css"]');
             if (first) first.before(link);
             else document.head.append(link);
         }
+        else dropOld();
         if (here(now.TargetJs) && !document.querySelector(`script[src$="${now.TargetJs.src}"]`)) {
             const script = el("script");
             script.src = base() + now.TargetJs.src;
