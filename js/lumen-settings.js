@@ -2,9 +2,10 @@
 // A button in the header (and in the left rail) opens a page with every
 // Lumen option. The options come straight from skin.json through
 // Millennium, so new settings show up here on their own; a choice is saved
-// with Millennium's own call (the same one its theme settings use). The
-// accent color previews right away; everything else applies after the UI
-// reloads, which the panel offers to do.
+// with Millennium's own call (the same one its theme settings use) and
+// applied to this window right away: the option's stylesheet is swapped and
+// its script loaded. Only a script that can't switch itself off needs the
+// UI reload the page offers.
 (() => {
     if (window.__lumenSettings) return;
     window.__lumenSettings = true;
@@ -27,11 +28,13 @@
     const de = (new URLSearchParams(location.search).get("LANGUAGE") || "english") === "german";
     const T = de ? {
         open: "Lumen-Einstellungen",
-        intro: "Mach Lumen zu deinem. Die Akzentfarbe gilt sofort, alles andere nach dem Neuladen der Oberfläche.",
+        intro: "Mach Lumen zu deinem. Änderungen gelten sofort, nur wenige brauchen ein Neuladen der Oberfläche.",
         tabs: { Colors: "Akzentfarbe", Window: "Fenster", Library: "Bibliothek", Store: "Store" },
         accentNote: "Auswahl, Links, Fortschritt und die wichtigsten Knöpfe.",
         customNote: "Die eigene Farbe stellst du in Millennium unter Themes → Lumen → Colors ein.",
-        pending: "Änderungen werden nach dem Neuladen aktiv.",
+        pending: "Eine Änderung wird erst nach dem Neuladen ganz aktiv.",
+        idle: "Alles ist übernommen.",
+        needsCompact: "Braucht die Kopfleiste Compact.",
         reload: "Oberfläche neu laden",
         restart: "Steam neu starten",
         close: "Schließen",
@@ -41,11 +44,13 @@
         retry: "Erneut versuchen",
     } : {
         open: "Lumen settings",
-        intro: "Make Lumen yours. The accent color applies right away, everything else after reloading the UI.",
+        intro: "Make Lumen yours. Changes apply right away; only a few need the UI reloaded.",
         tabs: { Colors: "Accent color", Window: "Window", Library: "Library", Store: "Store" },
         accentNote: "Selection, links, progress and the main buttons.",
         customNote: "Pick your own color in Millennium under Themes → Lumen → Colors.",
-        pending: "Changes apply after reloading the UI.",
+        pending: "A change finishes applying after reloading the UI.",
+        idle: "Everything is applied.",
+        needsCompact: "Needs the Compact header.",
         reload: "Reload UI",
         restart: "Restart Steam",
         close: "Close",
@@ -82,6 +87,37 @@
 
     function previewAccent(value) {
         if (value in SWATCH) document.documentElement.style.setProperty("--lumen-accent-preset", SWATCH[value]);
+    }
+
+    // ---- live apply in this window ----
+    // Millennium injects option files as <link>/<script> tags from its theme
+    // host; swapping them here applies a choice without reloading.
+    const base = () => (document.querySelector('link[href*="/themes/Lumen/"]')?.href || "").replace(/themes\/Lumen\/.*/, "themes/Lumen/");
+    const here = target => !!target?.src && (target.affects || []).some(re => {
+        try { return new RegExp(re).test(document.title); } catch { return false; }
+    });
+    // Scripts that follow their option's CSS variable, so they switch off on their own.
+    const SELF_OFF = new Set(["js/header-search.js", "js/side-rail.js", "js/startup.js"]);
+
+    function liveApply(cond, from, to) {
+        const was = cond.values[from] || {}, now = cond.values[to] || {};
+        if (here(was.TargetCss)) document.querySelectorAll(`link[href$="${was.TargetCss.src}"]`).forEach(l => l.remove());
+        if (here(now.TargetCss) && !document.querySelector(`link[href$="${now.TargetCss.src}"]`)) {
+            const link = el("link");
+            link.rel = "stylesheet";
+            link.href = base() + now.TargetCss.src;
+            // Option files go before the base CSS, as Millennium orders them.
+            const first = document.querySelector('link[href*="/themes/Lumen/tokens.css"], link[href*="/themes/Lumen/client.css"]');
+            if (first) first.before(link);
+            else document.head.append(link);
+        }
+        if (here(now.TargetJs) && !document.querySelector(`script[src$="${now.TargetJs.src}"]`)) {
+            const script = el("script");
+            script.src = base() + now.TargetJs.src;
+            document.head.append(script);
+        }
+        // A script that can't switch itself off keeps running until the UI reloads.
+        return !(here(was.TargetJs) && was.TargetJs.src !== now.TargetJs?.src && !SELF_OFF.has(was.TargetJs.src));
     }
 
     async function save(condition, value, onDone) {
@@ -126,7 +162,10 @@
         return b;
     }
 
+    const state = {};
+
     function row(name, cond, current) {
+        state[name] = current;
         const r = el("div", "lumen-settings__row");
         const text = el("div", "lumen-settings__text");
         text.append(el("div", "lumen-settings__label", name));
@@ -143,7 +182,9 @@
                 save(name, value, ok => {
                     if (!ok) return status.textContent = T.error;
                     b.setAttribute("aria-checked", String(on));
-                    markPending();
+                    if (!liveApply(cond, state[name], value)) markPending();
+                    state[name] = value;
+                    refreshDeps();
                 });
             }));
         } else {
@@ -151,15 +192,40 @@
                 save(name, value, ok => {
                     if (!ok) return status.textContent = T.error;
                     b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
-                    markPending();
+                    if (!liveApply(cond, state[name], value)) markPending();
+                    state[name] = value;
+                    refreshDeps();
                 });
             }));
         }
         r.append(status);
+        r.dataset.name = name;
         return r;
     }
 
+    // Options that only work together with another one.
+    const NEEDS = { Navigation: { option: "Header", value: "Compact", values: ["Left rail"] } };
+
+    function refreshDeps() {
+        if (!overlay) return;
+        for (const [name, need] of Object.entries(NEEDS)) {
+            const r = overlay.querySelector(`.lumen-settings__row[data-name="${name}"]`);
+            if (!r) continue;
+            const blocked = state[need.option] !== undefined && state[need.option] !== need.value;
+            r.querySelectorAll("button").forEach(b => {
+                if (need.values.includes(b.textContent)) b.disabled = blocked;
+            });
+            let hint = r.querySelector(".lumen-settings__hint");
+            if (blocked && !hint) {
+                hint = el("div", "lumen-settings__hint", T.needsCompact);
+                r.append(hint);
+            } else if (!blocked) hint?.remove();
+        }
+    }
+
+    let accentNow;
     function accentCard(cond, current) {
+        accentNow = current;
         const card = el("section", "lumen-settings__card");
         card.append(el("h3", "lumen-settings__title", T.tabs.Colors), el("p", "lumen-settings__desc", T.accentNote));
         const swatches = el("div", "lumen-settings__swatches");
@@ -179,6 +245,8 @@
                 previewAccent(value);
                 save("Accent", value, ok => {
                     if (!ok) return;
+                    liveApply(cond, accentNow, value);
+                    accentNow = value;
                     swatches.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
                     note.hidden = value !== "Custom";
                 });
@@ -227,7 +295,10 @@
         }
 
         const foot = el("footer", "lumen-settings__foot");
-        foot.append(el("span", "lumen-settings__pending", T.pending));
+        const msg = el("span", "lumen-settings__pending");
+        msg.dataset.idle = T.idle;
+        msg.dataset.pending = T.pending;
+        foot.append(msg);
         const restart = el("button", "lumen-settings__btn", T.restart);
         restart.type = "button";
         restart.addEventListener("click", () => shared().SteamClient?.User?.StartRestart?.(true));
@@ -247,7 +318,7 @@
         overlay.replaceChildren(el("div", "lumen-settings__loading", T.loading));
         try {
             const panel = await build();
-            if (overlay) overlay.replaceChildren(panel);
+            if (overlay) { overlay.replaceChildren(panel); refreshDeps(); }
         } catch (e) {
             console.warn("[Lumen] settings:", e);
             if (!overlay) return;

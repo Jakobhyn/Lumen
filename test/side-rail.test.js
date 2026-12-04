@@ -17,7 +17,7 @@ const HTML = `
 </div>`;
 
 function client(rail = "on", lang = "english") {
-    const w = page(HTML, { url: `https://steamloopback.host/index.html?LANGUAGE=${lang}`, vars: rail ? { "--lumen-rail": rail } : {} });
+    const w = page(HTML, { url: `https://steamloopback.host/index.html?LANGUAGE=${lang}`, vars: rail ? { "--lumen-rail": rail, "--lumen-header": "compact" } : {} });
     const calls = [];
     Object.defineProperty(w, "opener", {
         value: {
@@ -82,4 +82,12 @@ test("rebuilds the rail when Steam re-renders the frame", async () => {
     w.document.querySelector(".lumen-rail").remove();
     await tick(30);
     assert.strictEqual(w.document.querySelectorAll(".lumen-rail").length, 1);
+});
+
+test("stays off with the Classic header", async () => {
+    const w = page(HTML, { url: "https://steamloopback.host/index.html?LANGUAGE=english", vars: { "--lumen-rail": "on" } });
+    load(w, "js/side-rail.js");
+    await tick(30);
+    assert.strictEqual(w.document.querySelector(".lumen-rail"), null);
+    assert.ok(!w.document.documentElement.classList.contains("lumen-rail-on"));
 });

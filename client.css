@@ -2038,10 +2038,10 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-settings-btn svg { width: 17px; height: 17px; }
 
 .lumen-settings {
-    /* A page of its own: below the header, right of the rail (if any). */
+    /* A page of its own: below the header (side-rail.css moves it right of the rail). */
     position: fixed;
     top: 48px;
-    left: var(--lumen-rail-w, 0px);
+    left: 0;
     right: 0;
     bottom: 0;
     z-index: 900;
@@ -2218,6 +2218,11 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 }
 
 .lumen-settings__pending { margin-right: auto; color: var(--lumen-text-3); font-size: 12px; }
+.lumen-settings__pending::before { content: attr(data-idle); }
+.lumen-settings.has-pending .lumen-settings__pending::before { content: attr(data-pending); }
+
+.lumen-settings__seg:disabled { opacity: 0.35; cursor: default; }
+.lumen-settings__hint { grid-column: 1 / -1; color: var(--lumen-text-3); font-size: 12px; }
 .lumen-settings.has-pending .lumen-settings__pending { color: var(--lumen-accent); }
 
 .lumen-settings__btn {

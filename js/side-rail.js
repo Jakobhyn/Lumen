@@ -8,7 +8,9 @@
     if (window.__lumenRail) return;
     window.__lumenRail = true;
 
-    const enabled = () => getComputedStyle(document.documentElement).getPropertyValue("--lumen-rail").trim() === "on";
+    // The rail is built for the Compact header; with the Classic header it stays off.
+    const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const enabled = () => cssVar("--lumen-rail") === "on" && cssVar("--lumen-header") === "compact";
     const de = (new URLSearchParams(location.search).get("LANGUAGE") || "english") === "german";
     const L = de
         ? { downloads: "Downloads", friends: "Freunde & Chat", lumen: "Lumen-Einstellungen", settings: "Einstellungen" }
@@ -97,7 +99,9 @@
         queued = false;
         const frame = host();
         let rail = document.querySelector(".lumen-rail");
-        if (!enabled() || !frame) { rail?.remove(); return; }
+        const on = enabled() && !!frame;
+        document.documentElement.classList.toggle("lumen-rail-on", on);
+        if (!on) { rail?.remove(); return; }
         if (!rail || rail.parentElement !== frame) {
             rail?.remove();
             rail = build();
