@@ -397,4 +397,32 @@
         if (!queued) { queued = true; requestAnimationFrame(place); }
     }).observe(document.documentElement, { childList: true, subtree: true });
     place();
+
+    // "Windows" was the default accent before "Game". A saved "Windows" moves
+    // to "Game" once; any color picked on purpose stays. The flag is set only
+    // after Millennium answered, so a start where it isn't ready tries again.
+    const MIGRATED = "lumen.accentMigrated";
+    async function migrateAccent() {
+        if (document.title !== "Steam" || localStorage.getItem(MIGRATED)) return;
+        try {
+            const [active, config] = await Promise.all([call("Core_GetActiveTheme"), call("Core_GetStartConfig")]);
+            const cond = active?.data?.Conditions?.Accent;
+            if (config?.conditions?.[THEME]?.Accent === "Windows") {
+                // Millennium reads skin.json at Steam's start; until then it has no "Game".
+                if (!cond?.values?.Game) return;
+                await new Promise(done => save("Accent", "Game", ok => {
+                    if (ok) {
+                        liveApply(cond, "Windows", "Game");
+                        localStorage.setItem(MIGRATED, "1");
+                    }
+                    done();
+                }));
+            } else {
+                localStorage.setItem(MIGRATED, "1");
+            }
+        } catch (e) {
+            console.warn("[Lumen] settings:", e);
+        }
+    }
+    migrateAccent();
 })();

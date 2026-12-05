@@ -163,3 +163,52 @@ test("the Game accent has its own swatch and previews the light accent", async (
     game.click();
     assert.strictEqual(w.document.documentElement.style.getPropertyValue("--lumen-accent-preset"), "#ececec");
 });
+
+// ---- the old "Windows" default moves to "Game" once ----
+
+test("a saved Windows accent moves to Game once", async () => {
+    const { w, calls } = client({ Accent: "Windows" });
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    assert.deepStrictEqual({ ...calls.find(c => c[0] === "Core_ChangeCondition")[1] }, { theme: "Lumen", newData: "Game", condition: "Accent" });
+    assert.strictEqual(w.localStorage.getItem("lumen.accentMigrated"), "1");
+});
+
+test("a chosen color is left alone", async () => {
+    const { w, calls } = client({ Accent: "Mint" });
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    assert.ok(!calls.some(c => c[0] === "Core_ChangeCondition"));
+    assert.strictEqual(w.localStorage.getItem("lumen.accentMigrated"), "1");
+});
+
+test("the switch happens only once", async () => {
+    const { w, calls } = client({ Accent: "Windows" });
+    w.localStorage.setItem("lumen.accentMigrated", "1");
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    assert.ok(!calls.some(c => c[0] === "Core_ChangeCondition"));
+});
+
+test("no flag when Millennium does not answer", async () => {
+    const w = page("", { url: "https://steamloopback.host/index.html" });
+    w.document.title = "Steam";
+    Object.defineProperty(w, "opener", { value: {} });
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    assert.strictEqual(w.localStorage.getItem("lumen.accentMigrated"), null);
+});
+
+test("Windows waits while Millennium does not know Game yet", async () => {
+    const saved = CONDITIONS.Accent.values.Game;
+    delete CONDITIONS.Accent.values.Game;
+    try {
+        const { w, calls } = client({ Accent: "Windows" });
+        load(w, "js/lumen-settings.js");
+        await tick(30);
+        assert.ok(!calls.some(c => c[0] === "Core_ChangeCondition"));
+        assert.strictEqual(w.localStorage.getItem("lumen.accentMigrated"), null);
+    } finally {
+        CONDITIONS.Accent.values = { Game: saved, ...CONDITIONS.Accent.values };
+    }
+});
