@@ -66,6 +66,12 @@ div:has(> .BottomBar) {
 .BottomBar .FriendsButton:hover,
 .BottomBar .DownloadStatus > div:hover { background: var(--lumen-float-hover) !important; }
 
+/* js/control-names.js makes them reachable by Tab. */
+.BottomBar :is(.AddGameButton, .FriendsButton, .DownloadStatus > div):focus-visible {
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
+}
+
 .BottomBar .AddGameButton:active,
 .BottomBar .FriendsButton:active,
 .BottomBar .DownloadStatus > div:active { transform: scale(0.95); }
