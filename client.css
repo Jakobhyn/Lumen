@@ -14,6 +14,27 @@ body {
     font-family: var(--lumen-font);
 }
 
+/* Steam sets some labels in tracked caps; Lumen labels are sentence case. */
+:is(.SortingDropDownLabel, .EventSummaryType, .FilterBucketLabel, .AppStatus, .AppPortraitHover .Header) {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+}
+
+/* The card that opens when hovering a game in the grid */
+.AppPortraitHover {
+    background: var(--lumen-layer) !important;
+    border-radius: var(--lumen-radius);
+    box-shadow: var(--lumen-shadow-pop);
+    overflow: hidden;
+}
+
+/* Event dates on What's New cards: Steam paints them cyan. */
+.EventTimeSpan {
+    background: var(--lumen-glass) !important;
+    color: var(--lumen-text) !important;
+    backdrop-filter: blur(12px);
+}
+
 ::-webkit-scrollbar { width: 6px !important; height: 6px !important; background: transparent !important; }
 ::-webkit-scrollbar-thumb { background: var(--lumen-stroke-strong) !important; border-radius: 3px !important; border: 0 !important; }
 ::-webkit-scrollbar-thumb:hover { background: var(--lumen-fill-strong) !important; }
