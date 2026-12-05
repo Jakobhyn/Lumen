@@ -58,7 +58,7 @@ Patterns that span files:
   - `SteamClient.Apps.RunGame` to start a game.
   - `SteamClient.Downloads.*`, whose calls take the remote client id (`downloadsStore.CurrentViewingRemoteClientID`) as the last argument; without it they silently do nothing.
 - **Labels:** script-made labels follow Steam's language from the `LANGUAGE` URL parameter, with English plus German at least.
-- **Accent:** colors use `--lumen-accent` (set by the accent option files) and `color-mix()` for tints.
+- **Accent:** colors use `--lumen-accent` (set by the accent option files) and `color-mix()` for tints. "Game" (the default) is light without a game; on game pages `window.LumenGameColor` (`shared/game-color.js`) sets the accent from the game's art.
 
 ## Tests
 

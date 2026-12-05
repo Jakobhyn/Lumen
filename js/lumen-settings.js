@@ -30,7 +30,7 @@
         open: "Lumen-Einstellungen",
         intro: "Mach Lumen zu deinem. Änderungen gelten sofort, nur wenige brauchen ein Neuladen der Oberfläche.",
         tabs: { Colors: "Akzentfarbe", Window: "Fenster", Library: "Bibliothek", Store: "Store" },
-        accentNote: "Auswahl, Links, Fortschritt und die wichtigsten Knöpfe.",
+        accentNote: "Auswahl, Links, Fortschritt und die wichtigsten Knöpfe. „Game“ nimmt die Farbe aus dem jeweiligen Spiel.",
         customNote: "Die eigene Farbe stellst du in Millennium unter Themes → Lumen → Colors ein.",
         pending: "Eine Änderung wird erst nach dem Neuladen ganz aktiv.",
         idle: "Alles ist übernommen.",
@@ -46,7 +46,7 @@
         open: "Lumen settings",
         intro: "Make Lumen yours. Changes apply right away; only a few need the UI reloaded.",
         tabs: { Colors: "Accent color", Window: "Window", Library: "Library", Store: "Store" },
-        accentNote: "Selection, links, progress and the main buttons.",
+        accentNote: "Selection, links, progress and the main buttons. Game takes the color from each game.",
         customNote: "Pick your own color in Millennium under Themes → Lumen → Colors.",
         pending: "A change finishes applying after reloading the UI.",
         idle: "Everything is applied.",
@@ -62,6 +62,7 @@
 
     // Swatch colors for the accent presets (the option files hold the same values).
     const SWATCH = {
+        Game: "#ececec",
         Windows: "var(--SystemAccentColorLight2, #60CDFF)",
         Sky: "#60CDFF",
         Violet: "#A78BFA",
@@ -248,6 +249,7 @@
             b.setAttribute("aria-checked", String(value === current));
             b.style.setProperty("--swatch", SWATCH[value] || "var(--lumen-accent)");
             if (value === "Custom") b.classList.add("is-custom");
+            if (value === "Game") b.classList.add("is-game");
             b.addEventListener("click", () => {
                 previewAccent(value);
                 save("Accent", value, ok => {
@@ -395,4 +397,32 @@
         if (!queued) { queued = true; requestAnimationFrame(place); }
     }).observe(document.documentElement, { childList: true, subtree: true });
     place();
+
+    // "Windows" was the default accent before "Game". A saved "Windows" moves
+    // to "Game" once; any color picked on purpose stays. The flag is set only
+    // after Millennium answered; while it isn't ready yet, try again a few
+    // times in this session, then on the next start.
+    const MIGRATED = "lumen.accentMigrated";
+    const RETRY = [2000, 10000, 30000];
+    async function migrateAccent(attempt = 0) {
+        if (document.title !== "Steam" || localStorage.getItem(MIGRATED)) return;
+        try {
+            const [active, config] = await Promise.all([call("Core_GetActiveTheme"), call("Core_GetStartConfig")]);
+            const cond = active?.data?.Conditions?.Accent;
+            if (config?.conditions?.[THEME]?.Accent === "Windows") {
+                // Millennium reads skin.json at Steam's start; until then it has no "Game".
+                if (!cond?.values?.Game) return;
+                const ok = await new Promise(done => save("Accent", "Game", done));
+                if (!ok) throw new Error("accent switch not saved");
+                liveApply(cond, "Windows", "Game");
+                localStorage.setItem(MIGRATED, "1");
+            } else {
+                localStorage.setItem(MIGRATED, "1");
+            }
+        } catch (e) {
+            console.warn("[Lumen] settings:", e);
+            if (attempt < RETRY.length) setTimeout(() => migrateAccent(attempt + 1), RETRY[attempt]);
+        }
+    }
+    migrateAccent();
 })();

@@ -372,7 +372,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 }
 
 /* "View all tags", "Expand": links with an arrow, in the accent */
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(svg):not(:has(img, > span > svg)) { color: var(--lumen-accent) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(svg):not(:has(img, > span > svg)) { color: var(--lumen-link) !important; }
 
 /* Game rows (Recommended for you) as Lumen cards */
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> div > img) {
@@ -407,7 +407,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 }
 
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> span > svg):hover { background: var(--lumen-card-hover) !important; }
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> span > svg) svg { color: var(--lumen-accent) !important; fill: currentColor; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> span > svg) svg { color: var(--lumen-link) !important; fill: currentColor; }
 
 /* Personal calendar card: Lumen surface, accent button and NEW chip. */
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] {
@@ -418,7 +418,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 }
 
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] > div:first-child { opacity: 0.25; filter: grayscale(1); }
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] svg { color: var(--lumen-accent) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] svg { color: var(--lumen-link) !important; }
 
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] > div:nth-child(2) {
     background: var(--lumen-accent) !important;
@@ -479,7 +479,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 }
 
 /* Plain links ("Recently viewed") */
-[data-featuretarget="store-menu-v7"] form ~ div > div > div > div a:not(:has(img)) { color: var(--lumen-accent) !important; }
+[data-featuretarget="store-menu-v7"] form ~ div > div > div > div a:not(:has(img)) { color: var(--lumen-link) !important; }
 
 /* "Advanced Search" at the bottom */
 [data-featuretarget="store-menu-v7"] form ~ div > div > div > a:last-child {
@@ -756,7 +756,7 @@ a { color: inherit; }
     margin-right: auto !important;
 }
 
-.game_area_play_stats a:not([class]) { color: var(--lumen-accent) !important; }
+.game_area_play_stats a:not([class]) { color: var(--lumen-link) !important; }
 .game_area_play_stats .hours_played { color: var(--lumen-text-2) !important; }
 
 /* Play Now and Post review: the accent buttons of the block. */

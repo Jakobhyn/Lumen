@@ -2289,6 +2289,13 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     background: conic-gradient(#f58fb0, #f5b544, #5ee6b5, #60cdff, #a78bfa, #f58fb0);
 }
 
+/* Game: light in the middle, a ring of game colors around it */
+.lumen-settings__swatch.is-game {
+    background:
+        radial-gradient(circle, #ececec 0 50%, transparent 52%),
+        conic-gradient(#f3e600, #54bcd4, #d45e54, #5ee6b5, #f3e600);
+}
+
 /* Footer: reload / restart, highlighted once something changed */
 .lumen-settings__foot {
     position: sticky;

@@ -33,6 +33,10 @@
     --lumen-stroke-strong: color-mix(in srgb, var(--lumen-text) 12%, transparent);
     --lumen-glass: color-mix(in srgb, var(--lumen-bg) 82%, transparent);
     --lumen-glass-hover: color-mix(in srgb, var(--lumen-text) 12%, var(--lumen-glass));
+    /* Floating bars over pictures: a glass pill with a faint edge */
+    --lumen-float: color-mix(in srgb, var(--lumen-layer) 55%, transparent);
+    --lumen-float-edge: color-mix(in srgb, var(--lumen-text) 9%, transparent);
+    --lumen-float-blur: 24px;
     --lumen-shade: color-mix(in srgb, var(--lumen-frame) 60%, black);
     --lumen-scrim: color-mix(in srgb, var(--lumen-shade) 72%, transparent);
     --lumen-well: rgba(0, 0, 0, 0.22);
@@ -51,6 +55,8 @@
     --lumen-selection-ink: color-mix(in srgb, var(--lumen-accent) 30%, var(--lumen-text));
     --lumen-accent-track: color-mix(in srgb, var(--lumen-accent) 23%, var(--lumen-bg));
     --lumen-on-accent: #0b0b0b;
+    /* Links; the Game accent turns them into text color (via --lumen-link-preset) */
+    --lumen-link: var(--lumen-link-preset, var(--lumen-accent));
 
     --lumen-positive: #6ccb5f;
     --lumen-negative: #ff99a4;
@@ -60,6 +66,8 @@
     --lumen-radius-panel: 12px;
     --lumen-radius-sm: 4px;
     --lumen-radius-control: 6px;
+    /* Buttons, search fields and floating bars: fully rounded */
+    --lumen-radius-pill: 999px;
     /* Spacing: padding, margin and gap stay on the 4px grid
        (4, 8, 12, 16, 24, 32, 48); tools/check.js enforces it. */
     --lumen-gutter: 24px;
