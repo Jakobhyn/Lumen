@@ -174,6 +174,23 @@
     --radius-lg: var(--lumen-radius) !important;
 }
 
+/* Valve gives single controls their own accent ramp; green and storegreen
+   are its "go" color (Sell an item, Add to Cart). Lumen has one accent. */
+:root :is([data-accent-color="green"], [data-accent-color="storegreen"]) {
+    --color-accent-1: var(--color-blue-1) !important;
+    --color-accent-2: var(--color-blue-2) !important;
+    --color-accent-3: var(--color-blue-3) !important;
+    --color-accent-4: var(--color-blue-4) !important;
+    --color-accent-5: var(--color-blue-5) !important;
+    --color-accent-6: var(--color-blue-6) !important;
+    --color-accent-7: var(--color-blue-7) !important;
+    --color-accent-8: var(--color-blue-8) !important;
+    --color-accent-9: var(--color-blue-9) !important;
+    --color-accent-10: var(--color-blue-10) !important;
+    --color-accent-11: var(--color-blue-11) !important;
+    --color-accent-12: var(--color-blue-12) !important;
+}
+
 /* Shared feedback for native Steam buttons and Lumen's custom controls. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     :root :is(button, .DialogButton, .PlayButton, .windowControlButton, .lumen-btn,

@@ -7,6 +7,7 @@
 :root {
     --virtualmenu-accent: var(--lumen-accent);
     --virtualmenu-bg-hover: var(--lumen-accent-soft);
+    --virtualmenupointer-color: var(--lumen-accent);
 }
 
 body {
@@ -30,7 +31,8 @@ body {
 
 .TitleBar { color: var(--lumen-text-2); }
 .title-area-highlight,
-.singleWindowFocusBar { background: var(--lumen-accent-soft) !important; }
+.singleWindowFocusBar,
+.ModalPosition_TopBar { background: var(--lumen-accent-soft) !important; }
 
 /* Store, library, community and profile use the same selection tint as the rail. */
 .SuperNav { gap: 4px; }
@@ -1374,6 +1376,9 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     height: 60px !important;
     transform: translateY(-50%);
 }
+
+/* The bottom bar's download progress: Steam fills it with a fixed blue. */
+.DownloadStatus .ProgressBar::after { background-color: var(--lumen-accent) !important; }
 
 /* ---- Downloads page ----
    The current download is a rounded hero card with an accent graph and
