@@ -191,3 +191,23 @@ test("no trailer, no button", async () => {
     await tick(50);
     assert.strictEqual(toggle(w), null);
 });
+
+test("a game without a trailer loses the button of the game before", async () => {
+    const { w } = client(1942280);
+    await tick(50);
+    assert.ok(toggle(w));
+    // Steam can keep the header and only swap the picture.
+    w.document.querySelector(".ImgSrc").setAttribute("src", "/assets/999/abc/library_hero.jpg?c=1");
+    await tick(50);
+    assert.strictEqual(toggle(w), null);
+    assert.strictEqual(videos(w).length, 0);
+});
+
+test("the button sits in the header capsule, outside the moving picture", async () => {
+    // Steam's Classic header moves .HeaderBackgroundImage with a transform, which
+    // traps anything inside it under Steam's own logo controls.
+    const { w } = client(1942280);
+    await tick(50);
+    assert.ok(toggle(w).parentElement.classList.contains("TopCapsule"));
+    assert.strictEqual(w.document.querySelectorAll(".lumen-trailer-toggle").length, 1);
+});

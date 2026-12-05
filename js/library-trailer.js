@@ -33,6 +33,11 @@
         button.innerHTML = p ? PLAY_ICON : PAUSE_ICON;
     }
 
+    // The button lives in the header's capsule, not in the picture itself:
+    // the Classic header moves the picture with a transform, which would trap
+    // the button under Steam's logo controls.
+    const holder = header => header.closest(".TopCapsule") ?? header;
+
     function toggleFor(header, manifest) {
         const button = document.createElement("button");
         button.type = "button";
@@ -117,13 +122,15 @@
         shownFor = appid;
         loading = header;
         drop(current);
+        // Steam may keep the header and swap only the picture: the button of
+        // the game before must go now, not after the store answers.
+        holder(header).querySelectorAll(".lumen-trailer-toggle").forEach(t => t.remove());
         const manifest = await trailerFor(appid);
         if (loading === header) loading = null;
         if (!manifest) noTrailer.add(appid);
         if (!manifest || shownFor !== appid || !header.isConnected || header.querySelector(".lumen-trailer")) return;
 
-        header.querySelectorAll(".lumen-trailer-toggle").forEach(t => t.remove());
-        header.append(toggleFor(header, manifest));
+        holder(header).append(toggleFor(header, manifest));
         if (!paused()) start(header, manifest);
     }
 
@@ -147,7 +154,7 @@
         if (appid === shownFor && noTrailer.has(appid)) return;
         // A new game, or Steam re-rendered the header and dropped what we added:
         // the video while it plays, the button while it is paused.
-        const missing = !header.querySelector(paused() ? ".lumen-trailer-toggle" : ".lumen-trailer");
+        const missing = paused() ? !holder(header).querySelector(".lumen-trailer-toggle") : !header.querySelector(".lumen-trailer");
         if (appid !== shownFor || (loading !== header && missing)) show(header, appid);
     }
 

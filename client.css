@@ -541,7 +541,7 @@ body {
     margin: 0 !important;
     padding: 0 !important;
     background: var(--lumen-card-hover) !important;
-    border-radius: var(--lumen-radius-control) !important;
+    border-radius: var(--lumen-radius-pill) !important;   /* round icon buttons next to Play */
     transition: background var(--lumen-dur-fast) ease;
 }
 
@@ -842,6 +842,46 @@ body {
 }
 
 .AppDetailsMain .SectionHeader.HeaderStyles { background-image: none !important; }
+
+/* Pause and play for the trailer (js/library-trailer.js): a round floating
+   button at the art's bottom right, level with the cinematic play pill.
+   Here and not in the option file: the trailer plays with either library page. */
+.AppDetailsMain .lumen-trailer-toggle {
+    position: absolute;
+    right: var(--lumen-gutter);
+    bottom: 48px;
+    z-index: 101;   /* above Steam's own header controls (z-index 100) */
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: var(--lumen-float);
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
+    border: 1px solid var(--lumen-float-edge);
+    border-radius: var(--lumen-radius-pill);
+    box-shadow: var(--lumen-shadow-pop);
+    color: var(--lumen-text);
+    cursor: pointer;
+    transition: background var(--lumen-dur-fast) ease;
+}
+
+.AppDetailsMain .lumen-trailer-toggle:hover { background: var(--lumen-float-hover); }
+
+.AppDetailsMain .lumen-trailer-toggle:focus-visible {
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
+}
+
+.AppDetailsMain .lumen-trailer-toggle svg { width: 16px; height: 16px; }
+
+/* Steam's window buttons at the bottom: js/control-names.js makes them
+   reachable by Tab, with either bottom bar. */
+.BottomBar :is(.AddGameButton, .FriendsButton, .DownloadStatus > div):focus-visible {
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
+}
 
 /* ---- Library: game backdrop ---- */
 

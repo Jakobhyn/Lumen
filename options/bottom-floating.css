@@ -66,12 +66,6 @@ div:has(> .BottomBar) {
 .BottomBar .FriendsButton:hover,
 .BottomBar .DownloadStatus > div:hover { background: var(--lumen-float-hover) !important; }
 
-/* js/control-names.js makes them reachable by Tab. */
-.BottomBar :is(.AddGameButton, .FriendsButton, .DownloadStatus > div):focus-visible {
-    outline: var(--lumen-focus-ring);
-    outline-offset: var(--lumen-focus-offset);
-}
-
 .BottomBar .AddGameButton:active,
 .BottomBar .FriendsButton:active,
 .BottomBar .DownloadStatus > div:active { transform: scale(0.95); }
@@ -152,7 +146,7 @@ div:has(> .BottomBar) {
    and Top use this width; the page ends above them. */
 .AppDetailsMain { --lumen-float-cluster: calc(3 * 42px + 2 * 12px + 32px); }
 
-:root:has(.BottomBar .DownloadStatus > div:not(:has(.Queue))) .AppDetailsMain {
+:root:has(.BottomBar .DownloadStatus > div):not(:has(.BottomBar .DownloadStatus .Queue)) .AppDetailsMain {
     --lumen-float-cluster: calc(2 * 42px + min(360px, 40vw) + 2 * 12px + 32px);
 }
 

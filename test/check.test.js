@@ -89,6 +89,16 @@ test("a more specific option rule passes", () => {
     assert.strictEqual(r.status, 0, r.stderr);
 });
 
+test("a :has() inside :has() fails (Chromium drops the whole rule)", () => {
+    const r = run(fixture({
+        "skin.json": skin(),
+        "root.css": ":root { --a: #112233; }",
+        "options/x.css": ":root:has(.Bar > div:not(:has(.Q))) .Page { color: red; }",
+    }));
+    assert.strictEqual(r.status, 1);
+    assert.match(r.stderr, /options\/x\.css: .*:has\(\) inside :has\(\)/);
+});
+
 test("--tag must match the skin.json version", () => {
     const root = fixture({ "skin.json": skin(), "root.css": ":root { --a: #112233; }" });
     assert.strictEqual(run(root, "--tag", "v1.0.0").status, 0);

@@ -106,6 +106,29 @@ for (const rel of files.filter(f => f.startsWith("options/") && f.endsWith(".css
     }
 }
 
+// Chromium drops a whole rule whose selector nests :has() inside :has().
+const nestedHas = sel => {
+    let depth = 0, inHas = [];
+    for (let i = 0; i < sel.length; i++) {
+        if (sel.startsWith(":has(", i)) {
+            if (inHas.length) return true;
+            inHas.push(depth);
+            depth++;
+            i += 4;
+        } else if (sel[i] === "(") depth++;
+        else if (sel[i] === ")") {
+            depth--;
+            if (inHas.length && inHas[inHas.length - 1] === depth) inHas.pop();
+        }
+    }
+    return false;
+};
+for (const rel of files.filter(f => f.endsWith(".css"))) {
+    for (const { sel } of cssRules(rel)) {
+        if (nestedHas(sel)) fail(`${rel}: "${sel}" puts :has() inside :has(); Chromium drops the whole rule`);
+    }
+}
+
 // Lumen's scales (tokens.css): type sizes come from --lumen-fs-*, spacing
 // stays on the 4px grid, durations come from --lumen-dur-*, and labels are
 // sentence case without tracking. Only the CSS that skin.json loads counts.
