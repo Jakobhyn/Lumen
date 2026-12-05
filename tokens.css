@@ -11,29 +11,37 @@
     --lumen-font: "Segoe UI Variable", system-ui, sans-serif;
     --lumen-font-display: var(--lumen-font);
 
-    /* Surfaces, darkest to lightest */
-    --lumen-bg-deep: #1a1a1a;
-    --lumen-frame: var(--lumen-bg-deep);
-    --lumen-chrome: #0f0f0f;
-    --lumen-bg: #202020;
-    --lumen-layer: #272727;
-    --lumen-layer-2: #2d2d2d;
-    --lumen-card: rgba(255, 255, 255, 0.04);
-    --lumen-card-hover: rgba(255, 255, 255, 0.07);
-    --lumen-card-press: rgba(255, 255, 255, 0.025);
-    --lumen-stroke: rgba(255, 255, 255, 0.07);
-    --lumen-stroke-strong: rgba(255, 255, 255, 0.12);
-    --lumen-glass: rgba(32, 32, 32, 0.82);
+    /* The palette. Five colors plus the accent; every other color below is
+       mixed from them, so a surface, line or text tone means the same thing
+       in every window and on every page. Use these steps, not raw values. */
 
-    /* Text */
+    /* Surfaces, darkest to lightest */
+    --lumen-frame: #1a1a1a;   /* window frame, side bars, title bar */
+    --lumen-bg: #202020;      /* page content */
+    --lumen-layer: #272727;   /* raised: menus, popovers, inputs */
+    --lumen-layer-2: #2d2d2d; /* hovered or selected on a raised surface */
+    /* Text, and the base of every tint and line */
     --lumen-text: #ffffff;
-    --lumen-text-2: rgba(255, 255, 255, 0.79);
-    --lumen-text-3: rgba(255, 255, 255, 0.54);
-    --lumen-muted: #bdbdbd;
-    --lumen-control: #747474;
-    --lumen-border: #343434;
+
+    /* Derived: tints that work on any surface */
+    --lumen-card: color-mix(in srgb, var(--lumen-text) 4%, transparent);
+    --lumen-card-hover: color-mix(in srgb, var(--lumen-text) 7%, transparent);
+    --lumen-card-press: color-mix(in srgb, var(--lumen-text) 2.5%, transparent);
+    --lumen-fill: color-mix(in srgb, var(--lumen-text) 12%, transparent);
+    --lumen-fill-strong: color-mix(in srgb, var(--lumen-text) 24%, transparent);
+    --lumen-stroke: color-mix(in srgb, var(--lumen-text) 7%, transparent);
+    --lumen-stroke-strong: color-mix(in srgb, var(--lumen-text) 12%, transparent);
+    --lumen-glass: color-mix(in srgb, var(--lumen-bg) 82%, transparent);
+    --lumen-glass-hover: color-mix(in srgb, var(--lumen-text) 12%, var(--lumen-glass));
+    --lumen-shade: color-mix(in srgb, var(--lumen-frame) 60%, black);
+    --lumen-scrim: color-mix(in srgb, var(--lumen-shade) 72%, transparent);
+    --lumen-well: rgba(0, 0, 0, 0.22);
+
+    /* Derived: text steps */
+    --lumen-text-2: color-mix(in srgb, var(--lumen-text) 79%, transparent);
+    --lumen-text-3: color-mix(in srgb, var(--lumen-text) 54%, transparent);
     --lumen-primary: var(--lumen-text);
-    --lumen-primary-ink: var(--lumen-chrome);
+    --lumen-primary-ink: var(--lumen-shade);
 
     /* Accent: preset files set --lumen-accent-preset, custom colors win when chosen */
     --lumen-accent: var(--lumen-accent-preset, #60CDFF);
@@ -46,6 +54,7 @@
 
     --lumen-positive: #6ccb5f;
     --lumen-negative: #ff99a4;
+    --lumen-warning: #e2b450;
 
     --lumen-radius: 8px;
     --lumen-radius-panel: 12px;
@@ -57,7 +66,10 @@
     --lumen-fs-small: 12px;
     --lumen-fs-title: 32px;
     --lumen-fs-section: 18px;
+    /* Elevation: resting cards, popovers and menus, large overlays */
     --lumen-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    --lumen-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.42);
+    --lumen-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
     --lumen-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
     --lumen-dur: 167ms;
     --lumen-button-transition:
@@ -68,6 +80,98 @@
         opacity var(--lumen-dur) ease,
         translate var(--lumen-dur) var(--lumen-ease),
         transform var(--lumen-dur) var(--lumen-ease);
+}
+
+/* Steam's own design system, in the client and on the web.
+   Steam's React UI and Valve's newer web pages (store navigation, market,
+   wishlist, footers, dropdowns, ...) take their colors from 12-step
+   ramps on :root, and the per-page "dull" and "accent" ramps point at them. Mapping the source
+   ramps onto the Lumen palette restyles all of those pages at once,
+   without naming their hashed classes. :root x3 and !important so this
+   wins whichever sheet loads first. */
+:root:root:root {
+    /* Neutral ramps: greyneutral is Valve's default, slate its blue-grey */
+    --color-greyneutral-1: var(--lumen-frame) !important;
+    --color-greyneutral-2: var(--lumen-bg) !important;
+    --color-greyneutral-3: var(--lumen-layer) !important;
+    --color-greyneutral-4: var(--lumen-layer-2) !important;
+    --color-greyneutral-5: color-mix(in srgb, var(--lumen-text) 9%, var(--lumen-layer)) !important;
+    --color-greyneutral-6: color-mix(in srgb, var(--lumen-text) 10%, var(--lumen-bg)) !important;
+    --color-greyneutral-7: color-mix(in srgb, var(--lumen-text) 14%, var(--lumen-bg)) !important;
+    --color-greyneutral-8: color-mix(in srgb, var(--lumen-text) 22%, var(--lumen-bg)) !important;
+    --color-greyneutral-9: color-mix(in srgb, var(--lumen-text) 40%, var(--lumen-bg)) !important;
+    --color-greyneutral-10: color-mix(in srgb, var(--lumen-text) 48%, var(--lumen-bg)) !important;
+    --color-greyneutral-11: color-mix(in srgb, var(--lumen-text) 54%, var(--lumen-bg)) !important;
+    --color-greyneutral-12: color-mix(in srgb, var(--lumen-text) 79%, var(--lumen-bg)) !important;
+    --color-slate-1: var(--color-greyneutral-1) !important;
+    --color-slate-2: var(--color-greyneutral-2) !important;
+    --color-slate-3: var(--color-greyneutral-3) !important;
+    --color-slate-4: var(--color-greyneutral-4) !important;
+    --color-slate-5: var(--color-greyneutral-5) !important;
+    --color-slate-6: var(--color-greyneutral-6) !important;
+    --color-slate-7: var(--color-greyneutral-7) !important;
+    --color-slate-8: var(--color-greyneutral-8) !important;
+    --color-slate-9: var(--color-greyneutral-9) !important;
+    --color-slate-10: var(--color-greyneutral-10) !important;
+    --color-slate-11: var(--color-greyneutral-11) !important;
+    --color-slate-12: var(--color-greyneutral-12) !important;
+    --color-dull-1: var(--color-greyneutral-1) !important;
+    --color-dull-2: var(--color-greyneutral-2) !important;
+    --color-dull-3: var(--color-greyneutral-3) !important;
+    --color-dull-4: var(--color-greyneutral-4) !important;
+    --color-dull-5: var(--color-greyneutral-5) !important;
+    --color-dull-6: var(--color-greyneutral-6) !important;
+    --color-dull-7: var(--color-greyneutral-7) !important;
+    --color-dull-8: var(--color-greyneutral-8) !important;
+    --color-dull-9: var(--color-greyneutral-9) !important;
+    --color-dull-10: var(--color-greyneutral-10) !important;
+    --color-dull-11: var(--color-greyneutral-11) !important;
+    --color-dull-12: var(--color-greyneutral-12) !important;
+    /* Accent ramps: blue is Valve's default accent */
+    --color-blue-1: color-mix(in srgb, var(--lumen-accent) 6%, var(--lumen-bg)) !important;
+    --color-blue-2: color-mix(in srgb, var(--lumen-accent) 10%, var(--lumen-bg)) !important;
+    --color-blue-3: color-mix(in srgb, var(--lumen-accent) 16%, var(--lumen-bg)) !important;
+    --color-blue-4: color-mix(in srgb, var(--lumen-accent) 22%, var(--lumen-bg)) !important;
+    --color-blue-5: color-mix(in srgb, var(--lumen-accent) 30%, var(--lumen-bg)) !important;
+    --color-blue-6: color-mix(in srgb, var(--lumen-accent) 40%, var(--lumen-bg)) !important;
+    --color-blue-7: color-mix(in srgb, var(--lumen-accent) 60%, var(--lumen-bg)) !important;
+    --color-blue-8: var(--lumen-accent) !important;
+    --color-blue-9: var(--lumen-accent) !important;
+    --color-blue-10: var(--lumen-accent-hover) !important;
+    --color-blue-11: var(--lumen-accent-hover) !important;
+    --color-blue-12: color-mix(in srgb, var(--lumen-accent) 35%, var(--lumen-text)) !important;
+    --color-accent-1: var(--color-blue-1) !important;
+    --color-accent-2: var(--color-blue-2) !important;
+    --color-accent-3: var(--color-blue-3) !important;
+    --color-accent-4: var(--color-blue-4) !important;
+    --color-accent-5: var(--color-blue-5) !important;
+    --color-accent-6: var(--color-blue-6) !important;
+    --color-accent-7: var(--color-blue-7) !important;
+    --color-accent-8: var(--color-blue-8) !important;
+    --color-accent-9: var(--color-blue-9) !important;
+    --color-accent-10: var(--color-blue-10) !important;
+    --color-accent-11: var(--color-blue-11) !important;
+    --color-accent-12: var(--color-blue-12) !important;
+    --color-accent-contrast: var(--lumen-on-accent) !important;
+
+    /* Text tones */
+    --color-text-light-title: var(--lumen-text) !important;
+    --color-text-light-subtitle: var(--lumen-text-2) !important;
+    --color-text-light-body: var(--lumen-text-2) !important;
+    --color-text-light-description: var(--lumen-text-3) !important;
+    --color-text-light-note: var(--lumen-text-3) !important;
+    --color-text-body-title: var(--color-text-light-title) !important;
+    --color-text-body-subtitle: var(--color-text-light-subtitle) !important;
+    --color-text-body-body: var(--color-text-light-body) !important;
+    --color-text-body-description: var(--color-text-light-description) !important;
+    --color-text-body-note: var(--color-text-light-note) !important;
+    --color-placeholder-text: var(--lumen-text-3) !important;
+
+    /* Shape and type */
+    --font-family: var(--lumen-font) !important;
+    --radius-sm: var(--lumen-radius-sm) !important;
+    --radius-md: var(--lumen-radius-control) !important;
+    --radius-lg: var(--lumen-radius) !important;
 }
 
 /* Shared feedback for native Steam buttons and Lumen's custom controls. */

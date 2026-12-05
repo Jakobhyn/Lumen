@@ -51,11 +51,11 @@ div:has(> .BottomBar) {
     justify-content: center;
     gap: 10px;
     padding: 0 !important;
-    background: rgba(32, 32, 32, 0.72) !important;
+    background: var(--lumen-glass) !important;
     backdrop-filter: blur(24px) saturate(1.4);
     border: 1px solid var(--lumen-stroke-strong) !important;
     border-radius: 21px !important;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4) !important;
+    box-shadow: var(--lumen-shadow-pop) !important;
     color: var(--lumen-text) !important;
     pointer-events: auto;
     cursor: pointer;
@@ -64,7 +64,7 @@ div:has(> .BottomBar) {
 
 .BottomBar .AddGameButton:hover,
 .BottomBar .FriendsButton:hover,
-.BottomBar .DownloadStatus > div:hover { background: rgba(58, 58, 58, 0.85) !important; }
+.BottomBar .DownloadStatus > div:hover { background: var(--lumen-glass-hover) !important; }
 
 .BottomBar .AddGameButton:active,
 .BottomBar .FriendsButton:active,

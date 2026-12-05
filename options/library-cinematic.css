@@ -78,8 +78,8 @@
     z-index: 1;
     pointer-events: none;
     background:
-        linear-gradient(to top, var(--lumen-bg) 0%, rgba(32, 32, 32, 0.8) 16%, rgba(32, 32, 32, 0) 50%),
-        linear-gradient(to right, rgba(20, 20, 20, 0.6) 0%, rgba(20, 20, 20, 0) 50%);
+        linear-gradient(to top, var(--lumen-bg) 0%, color-mix(in srgb, var(--lumen-bg) 80%, transparent) 16%, transparent 50%),
+        linear-gradient(to right, color-mix(in srgb, var(--lumen-shade) 60%, transparent) 0%, transparent 50%);
 }
 
 /* Logo: a bigger box low on the left; Steam still places the logo inside it
@@ -175,7 +175,7 @@
 }
 
 .lumen-top.is-shown { opacity: 1; pointer-events: auto; transform: none; }
-.lumen-top:hover { background: rgba(58, 58, 58, 0.85); color: var(--lumen-text); }
+.lumen-top:hover { background: var(--lumen-glass-hover); color: var(--lumen-text); }
 
 .lumen-top svg { width: 18px; height: 18px; }
 
@@ -185,7 +185,7 @@
     background: var(--lumen-bg) !important;
     background-image: none !important;
     backdrop-filter: none !important;
-    border: 1px solid var(--lumen-border) !important;
+    border: 1px solid var(--lumen-stroke-strong) !important;
     border-radius: var(--lumen-radius);
     box-shadow: none !important;
 }

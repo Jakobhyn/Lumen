@@ -91,7 +91,7 @@ div:has(> .Show.FadeIn) {
 /* Sign-in form */
 .Login input[type="text"],
 .Login input[type="password"] {
-    border: 1px solid var(--lumen-control) !important;
+    border: 1px solid var(--lumen-stroke-strong) !important;
     border-radius: var(--lumen-radius-control) !important;
     background: var(--lumen-bg) !important;
     color: var(--lumen-text) !important;
@@ -111,4 +111,4 @@ div:has(> .Show.FadeIn) {
     font-weight: 600 !important;
 }
 
-.Login button[type="submit"]:hover { background: var(--lumen-muted) !important; }
+.Login button[type="submit"]:hover { background: var(--lumen-text-2) !important; }
