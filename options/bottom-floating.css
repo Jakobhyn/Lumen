@@ -142,8 +142,7 @@ div:has(> .BottomBar) {
 /* Steam's window resize grip stays reachable in the corner. */
 .window_resize_grip { z-index: 60; }
 
-/* Cinematic game page: leave room under "More" for the floating buttons and
-   keep the content starting right at the window's bottom edge. */
-.AppDetailsMain .Body.ScrollContainer { --lumen-below-art: 176px; }
-.AppDetailsMain .Body.ScrollContainer:has(.SharedLibrary) { --lumen-below-art: 199px; }
+/* Cinematic game page: the play bar stays clear of the floating buttons,
+   and "More" leaves room for them at the end of the page. */
+.AppDetailsMain .Body.ScrollContainer { --lumen-below-art: 40px; }
 .lumen-more { margin-bottom: 56px; }
