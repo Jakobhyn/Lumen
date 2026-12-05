@@ -4,6 +4,7 @@
 // - every relative @import / url() in theme CSS points at an existing file
 // - every theme script passes `node --check`
 // - root-colors.css only holds opaque #hex values (anything else breaks Steam's start)
+// - theme CSS stays on Lumen's type, spacing and motion scales (see tokens.css)
 // - with --tag, the tag matches the version in skin.json
 const fs = require("fs");
 const path = require("path");
@@ -101,6 +102,35 @@ for (const rel of files.filter(f => f.startsWith("options/") && f.endsWith(".css
         for (const b of base.filter(b => b.sel === opt.sel)) {
             const shared = opt.props.filter(p => b.props.some(q => sameProperty(p, q)));
             if (shared.length) fail(`${rel}: "${opt.sel}" is overridden by the same selector in ${b.rel} (loads later) for ${shared.join(", ")}; make it more specific`);
+        }
+    }
+}
+
+// Lumen's scales (tokens.css): type sizes come from --lumen-fs-*, spacing
+// stays on the 4px grid, durations come from --lumen-dur-*, and labels are
+// sentence case without tracking. Only the CSS that skin.json loads counts.
+const GRID = new Set([0, 1, 2, 4, 8, 12, 16, 24, 32]);
+const SPACING = /^(?:padding|margin|gap|row-gap|column-gap)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?$/;
+for (const rel of [...refs].filter(f => f.endsWith(".css") && f !== skin.RootColors && f !== "tokens.css")) {
+    if (!exists(rel)) continue;
+    const css = fs.readFileSync(path.join(root, rel), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, prop, raw] of css.matchAll(/(?:^|[;{\s])([a-z-]+)\s*:\s*([^;{}]*)/g)) {
+        const value = raw.replace(/!important/, "").trim();
+        const line = `${prop}: ${value}`;
+        if (prop === "font-size" || prop === "font") {
+            // in the font shorthand, a length after "/" is the line height
+            const sizes = [...value.matchAll(/(^|[^/\d.])(\d+(?:\.\d+)?)px/g)];
+            if (sizes.length) fail(`${rel}: "${line}" sets a font size outside the type scale; use var(--lumen-fs-*)`);
+        } else if (SPACING.test(prop) && !/\b(?:calc|min|max|clamp)\(/.test(value)) {
+            const off = [...value.matchAll(/(^|[\s])(\d+)px\b/g)].map(m => +m[2]).filter(n => n < 48 && !GRID.has(n));
+            if (off.length) fail(`${rel}: "${line}" is off the 4px spacing grid (${off.join(", ")}px)`);
+        } else if (/^(?:transition|transition-duration|animation|animation-duration)$/.test(prop)) {
+            const ms = [...value.matchAll(/(\d+(?:\.\d+)?)(ms|s)\b/g)].map(m => m[2] === "s" ? m[1] * 1000 : +m[1]).filter(n => n > 0 && n < 1000);
+            if (ms.length) fail(`${rel}: "${line}" uses a raw duration; use var(--lumen-dur-fast|--lumen-dur|--lumen-dur-slow)`);
+        } else if (prop === "letter-spacing" && !/^(?:0|0em|normal)$/.test(value)) {
+            fail(`${rel}: "${line}" tracks text out; Lumen labels are sentence case without tracking`);
+        } else if (prop === "text-transform" && value === "uppercase") {
+            fail(`${rel}: "${line}"; Lumen labels are sentence case`);
         }
     }
 }

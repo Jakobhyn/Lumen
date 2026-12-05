@@ -61,7 +61,8 @@ test("labels follow Steam's language, and a game that is not installed offers In
     load(w, "js/library-home.js");
     await tick(30);
     const banner = w.document.querySelector(".lumen-continue");
-    assert.strictEqual(banner.querySelector(".lumen-continue__label").textContent, "Weiterspielen");
+    assert.strictEqual(banner.getAttribute("aria-label"), "Weiterspielen");
+    assert.strictEqual(banner.querySelector(".lumen-continue__label"), null);
     assert.strictEqual(banner.querySelector(".lumen-continue__play").textContent, "Installieren");
     assert.match(banner.querySelector(".lumen-continue__meta").textContent, /^Zuletzt gespielt vor 2 Stunden · 34,3 Std\. gespielt$/);
 });

@@ -101,7 +101,9 @@
         page.onclick = () => shared().SteamUIStore?.Navigate(`/library/app/${app.appid}`);
         actions.append(play, page);
 
-        body.append(el("span", "lumen-continue__label", t.label), name, meta, actions);
+        body.append(name, meta, actions);
+        // The art and Play already say what this is; the label is for screen readers.
+        banner.setAttribute("aria-label", t.label);
         banner.append(art, el("div", "lumen-continue__shade"), body);
         return banner;
     }

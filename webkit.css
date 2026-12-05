@@ -71,7 +71,8 @@ body.v6 .game_page_background.game { background-image: none !important; }
 
 .community_home_search_apps:focus-within,
 .community_home_search_players:focus-within {
-    outline: 1px solid var(--lumen-accent);
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
 }
 
 .apphub_sectionTabs .apphub_sectionTab {
@@ -249,7 +250,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel {
     box-sizing: border-box;
     height: 50px;
-    padding: 0 6px;
+    padding: 0 8px;
     align-items: center;
     background: var(--lumen-glass) !important;
     backdrop-filter: blur(24px);
@@ -263,14 +264,14 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:last-child > a {
     height: 34px !important;
     margin: 0 1px;
-    padding: 0 10px !important;
+    padding: 0 12px !important;
     background: transparent !important;
     border: 0 !important;
     border-radius: var(--lumen-radius) !important;
     color: var(--lumen-text-2) !important;
-    font: 600 13px var(--lumen-font) !important;
+    font: 600 var(--lumen-fs-body) var(--lumen-font) !important;
     outline: none !important;
-    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+    transition: background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
 }
 
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button svg { opacity: 0.6; }
@@ -290,21 +291,21 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 }
 
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:last-child > a span {
-    padding: 1px 6px;
+    padding: 1px 8px;
     border-radius: var(--lumen-radius-control);
     background: var(--lumen-accent-soft);
     color: var(--lumen-accent) !important;
-    font: 600 11px/16px var(--lumen-font) !important;
+    font: 600 var(--lumen-fs-small)/16px var(--lumen-font) !important;
 }
 
 [data-featuretarget="store-menu-v7"] form {
     height: 34px !important;
-    margin: 0 6px;
+    margin: 0 8px;
     background: var(--lumen-well) !important;
     border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius);
     overflow: hidden;
-    transition: border-color var(--lumen-dur) ease, box-shadow var(--lumen-dur) ease;
+    transition: border-color var(--lumen-dur-fast) ease, box-shadow var(--lumen-dur-fast) ease;
 }
 
 [data-featuretarget="store-menu-v7"] form button[type="submit"] {
@@ -312,7 +313,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
     color: var(--lumen-text-2) !important;
 }
 
-[data-featuretarget="store-menu-v7"] form button[type="submit"]:hover { color: var(--lumen-accent) !important; }
+[data-featuretarget="store-menu-v7"] form button[type="submit"]:hover { color: var(--lumen-text) !important; }
 
 [data-featuretarget="store-menu-v7"] form:focus-within {
     border-color: var(--lumen-accent);
@@ -325,13 +326,13 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
     border-color: transparent !important;
 }
 
-[data-featuretarget="store-menu-v7"] form input { font: 14px var(--lumen-font) !important; color: var(--lumen-text) !important; }
+[data-featuretarget="store-menu-v7"] form input { font: var(--lumen-fs-body) var(--lumen-font) !important; color: var(--lumen-text) !important; }
 
 /* The open menu below the bar: one Lumen panel; Steam's inner panels and
    columns stay flat inside it. */
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) > div > .Panel {
     margin-top: 8px;
-    padding: 16px 18px !important;
+    padding: 16px 16px !important;
     box-sizing: border-box;
     background: var(--lumen-layer-2) !important;
     background-image: none !important;
@@ -343,7 +344,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) > div > .Panel .Panel { background: transparent !important; background-image: none !important; }
 
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a { border-radius: var(--lumen-radius); transition: background var(--lumen-dur) ease; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a { border-radius: var(--lumen-radius); transition: background var(--lumen-dur-fast) ease; }
 
 /* Inside the open menus: Steam's blue text links become Lumen grey,
    accent on hover. */
@@ -452,8 +453,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 /* Section titles ("Popular searches", "Recently viewed", ...) */
 [data-featuretarget="store-menu-v7"] form ~ div > div > div > div > div:first-child {
     color: var(--lumen-text-3) !important;
-    font: 600 12px/16px var(--lumen-font) !important;
-    letter-spacing: 0.02em;
+    font: 600 var(--lumen-fs-small)/16px var(--lumen-font) !important;
     text-transform: none !important;
 }
 
@@ -463,7 +463,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
     background-image: none !important;
     border-radius: var(--lumen-radius-sm) !important;
     overflow: hidden;
-    transition: background var(--lumen-dur) ease;
+    transition: background var(--lumen-dur-fast) ease;
 }
 
 [data-featuretarget="store-menu-v7"] form ~ div > div > div a:has(img):hover { background: var(--lumen-card-hover) !important; }
@@ -476,7 +476,6 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
     border-radius: var(--lumen-radius-control) !important;
     color: var(--lumen-text) !important;
     font-weight: 600;
-    letter-spacing: 0.04em;
 }
 
 /* Plain links ("Recently viewed") */
@@ -489,7 +488,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
     border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius-sm) !important;
     color: var(--lumen-text) !important;
-    transition: background var(--lumen-dur) ease;
+    transition: background var(--lumen-dur-fast) ease;
 }
 
 [data-featuretarget="store-menu-v7"] form ~ div > div > div > a:last-child:hover { background: var(--lumen-fill) !important; }
@@ -511,7 +510,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 .searchbox {
     background: var(--lumen-card) !important;
     border: 1px solid var(--lumen-stroke) !important;
-    border-radius: var(--lumen-radius-sm) !important;
+    border-radius: var(--lumen-radius-control) !important;
     color: var(--lumen-text) !important;
 }
 
@@ -562,11 +561,11 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 .queue_menu_arrow {
     background: var(--lumen-card-hover) !important;
     border: 1px solid var(--lumen-stroke) !important;
-    border-radius: var(--lumen-radius-sm) !important;
+    border-radius: var(--lumen-radius-control) !important;
     color: var(--lumen-text) !important;
     text-shadow: none !important;
     box-shadow: none !important;
-    transition: background var(--lumen-dur) ease;
+    transition: background var(--lumen-dur-fast) ease;
 }
 
 .btn_green_steamui > span,
@@ -663,11 +662,11 @@ div.early_access_header .heading {
 
 div.early_access_header .heading h2 {
     color: var(--lumen-text) !important;
-    font: 600 26px var(--lumen-font-display) !important;
+    font: 600 var(--lumen-fs-section) var(--lumen-font-display) !important;
 }
 
 div.early_access_header .heading p.subtitle { color: var(--lumen-text) !important; font-family: var(--lumen-font) !important; }
-div.early_access_header .heading p span { color: var(--lumen-accent) !important; }
+div.early_access_header .heading p span { color: var(--lumen-text) !important; }
 div.early_access_header .devnotes { padding: 4px 16px 16px !important; }
 div.early_access_header .devnotes > .devs_say { color: var(--lumen-text-3) !important; }
 
@@ -688,7 +687,7 @@ div.early_access_header .devnotes > .devs_say { color: var(--lumen-text-3) !impo
 
 a { color: inherit; }
 .game_page_autocollapse_ctn h2,
-.game_area_description h2 { color: var(--lumen-text-2) !important; border-color: var(--lumen-stroke) !important; letter-spacing: 0.02em; }
+.game_area_description h2 { color: var(--lumen-text-2) !important; border-color: var(--lumen-stroke) !important; }
 
 ::-webkit-scrollbar { width: 6px; background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--lumen-stroke-strong); border-radius: 3px; }
@@ -710,7 +709,7 @@ a { color: inherit; }
 .game_area_already_owned {
     height: auto !important;
     line-height: normal !important;
-    padding: 14px 20px !important;
+    padding: 16px 24px !important;
     background: var(--lumen-card) !important;
     background-image: none !important;
     border: 1px solid var(--lumen-stroke);
@@ -723,25 +722,24 @@ a { color: inherit; }
 
 .game_area_already_owned .ds_owned_flag {
     position: static !important;
-    padding: 2px 10px !important;
+    padding: 2px 12px !important;
     background: var(--lumen-accent) !important;
     background-image: none !important;
     border-radius: var(--lumen-radius-control);
     color: var(--lumen-on-accent) !important;
-    font: 600 11px/16px var(--lumen-font) !important;
-    letter-spacing: 0.04em;
+    font: 600 var(--lumen-fs-small)/16px var(--lumen-font) !important;
 }
 
 .game_area_already_owned .already_in_library {
     padding: 0 !important;
     color: var(--lumen-text) !important;
-    font: 600 18px/1.3 var(--lumen-font-display) !important;
+    font: 600 var(--lumen-fs-section)/1.3 var(--lumen-font-display) !important;
     text-shadow: none !important;
 }
 
 /* Steam sizes this box on its own (content-box, a few px off the banner). */
 .game_area_play_stats {
-    padding: 4px 20px 20px !important;
+    padding: 4px 24px 24px !important;
     background: var(--lumen-card) !important;
     background-image: none !important;
     border: 1px solid var(--lumen-stroke);
@@ -766,11 +764,11 @@ a { color: inherit; }
     background: var(--lumen-accent) !important;
     background-image: none !important;
     border: 0 !important;
-    border-radius: var(--lumen-radius-sm) !important;
+    border-radius: var(--lumen-radius-control) !important;
     color: var(--lumen-on-accent) !important;
     box-shadow: none !important;
     text-shadow: none !important;
-    transition: background var(--lumen-dur) ease;
+    transition: background var(--lumen-dur-fast) ease;
 }
 
 .btnv6_lightblue_blue > span {
@@ -785,7 +783,7 @@ a { color: inherit; }
 #review_create h2 {
     color: var(--lumen-text) !important;
     border-color: var(--lumen-stroke) !important;
-    font: 600 18px/1.3 var(--lumen-font-display) !important;
+    font: 600 var(--lumen-fs-section)/1.3 var(--lumen-font-display) !important;
     text-transform: none !important;
     letter-spacing: 0 !important;
 }
@@ -806,7 +804,7 @@ a { color: inherit; }
     color: var(--lumen-text) !important;
     font-family: var(--lumen-font);
     outline: none;
-    transition: border-color var(--lumen-dur) ease;
+    transition: border-color var(--lumen-dur-fast) ease;
 }
 
 #review_create textarea.input_box:focus { border-color: var(--lumen-accent) !important; }
@@ -846,8 +844,8 @@ a { color: inherit; }
     color: var(--lumen-accent) !important;
 }
 
-.package_in_library_flag { padding: 2px 10px !important; color: var(--lumen-on-accent) !important; }
-.package_in_library_flag span { color: inherit !important; font: 600 11px/16px var(--lumen-font) !important; letter-spacing: 0.04em; }
+.package_in_library_flag { padding: 2px 12px !important; color: var(--lumen-on-accent) !important; }
+.package_in_library_flag span { color: inherit !important; font: 600 var(--lumen-fs-small)/16px var(--lumen-font) !important; }
 
 /* ---- Price boxes: Steam's black price tag becomes a quiet layer ---- */
 
@@ -868,7 +866,7 @@ a { color: inherit; }
     border-bottom: 1px solid var(--lumen-stroke);
     padding-bottom: 8px !important;
     color: var(--lumen-text) !important;
-    font: 600 18px/1.3 var(--lumen-font-display) !important;
+    font: 600 var(--lumen-fs-section)/1.3 var(--lumen-font-display) !important;
     text-transform: none !important;
     letter-spacing: 0 !important;
 }
@@ -877,14 +875,14 @@ a { color: inherit; }
     display: inline-flex;
     align-items: center;
     height: 26px;
-    padding: 0 10px;
+    padding: 0 12px;
     border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius-sm);
     background: var(--lumen-card-hover);
     color: var(--lumen-text-2) !important;
-    font: 12px var(--lumen-font);
+    font: var(--lumen-fs-small) var(--lumen-font);
     text-decoration: none;
-    transition: background var(--lumen-dur) ease;
+    transition: background var(--lumen-dur-fast) ease;
 }
 
 .game_area_dlc_section h2.gradientbg .note a:hover { background: var(--lumen-fill); color: var(--lumen-text) !important; }
@@ -912,8 +910,8 @@ a { color: inherit; }
     background-image: none !important;
     border-bottom: 1px solid var(--lumen-stroke);
     color: var(--lumen-text-2) !important;
-    font: 13px var(--lumen-font);
-    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+    font: var(--lumen-fs-body) var(--lumen-font);
+    transition: background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
 }
 
 .game_area_dlc_section .game_area_dlc_row:hover { background: var(--lumen-card-hover) !important; color: var(--lumen-text) !important; }
@@ -923,7 +921,7 @@ a { color: inherit; }
 /* The "add all" row under the list */
 .game_area_dlc_section #dlc_purchase_action {
     background: transparent !important;
-    padding: 10px 16px !important;
+    padding: 12px 16px !important;
 }
 
 /* ---- Community pages ---- */
@@ -960,7 +958,7 @@ a { color: inherit; }
     background-image: none !important;
     border-radius: var(--lumen-radius);
     margin-bottom: 4px;
-    transition: background var(--lumen-dur) ease;
+    transition: background var(--lumen-dur-fast) ease;
 }
 
 .forum_topic:hover { background: var(--lumen-card-hover) !important; }
@@ -1017,14 +1015,13 @@ body.v6 .block h2:not([class]) {
 .game_page_autocollapse_readmore {
     width: max-content !important;
     margin: 8px auto 0 !important;
-    padding: 6px 16px !important;
+    padding: 8px 16px !important;
     background: var(--lumen-card) !important;
     border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius) !important;
     color: var(--lumen-text-2) !important;
-    font: 600 12px var(--lumen-font) !important;
-    letter-spacing: 0.02em;
-    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+    font: 600 var(--lumen-fs-small) var(--lumen-font) !important;
+    transition: background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
 }
 
 .game_page_autocollapse_readmore:hover { background: var(--lumen-card-hover) !important; color: var(--lumen-text) !important; }
@@ -1062,7 +1059,7 @@ body.v6 .block h2:not([class]) {
 
 .rightcol .heading + .recommendation_reasons {
     margin-top: 0 !important;
-    padding: 12px 18px !important;
+    padding: 12px 16px !important;
     border-top: 0 !important;
     border-radius: 0 0 var(--lumen-radius) var(--lumen-radius) !important;
 }
@@ -1089,7 +1086,7 @@ body.v6 .block h2:not([class]) {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 8px 20px;
+    gap: 8px 24px;
     padding-block: 0 12px;
 }
 
@@ -1130,7 +1127,7 @@ body.v6 .block h2:not([class]) {
 #app_reviews_hash .dXmWkYet5kI- > button {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     min-height: 28px;
     padding-inline: 8px;
     background: var(--lumen-frame) !important;

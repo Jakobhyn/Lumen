@@ -96,3 +96,24 @@ test("--tag must match the skin.json version", () => {
     assert.strictEqual(r.status, 1);
     assert.match(r.stderr, /does not match/);
 });
+
+const scaled = css => fixture({
+    "skin.json": skin({ Patches: [{ MatchRegexString: ".*", TargetCss: "a.css" }] }),
+    "root.css": ":root { --a: #112233; }",
+    "a.css": css,
+});
+
+test("values on Lumen's scales pass", () => {
+    const r = run(scaled(".a { font: 600 var(--lumen-fs-body)/20px x; padding: 4px 12px; gap: 2px 24px; margin: -6px 0 56px; transition: color var(--lumen-dur-fast) ease; animation: spin 1.8s linear infinite; letter-spacing: 0; }"));
+    assert.strictEqual(r.status, 0, r.stderr);
+});
+
+test("raw font sizes, off-grid spacing, raw durations and tracked caps fail", () => {
+    const r = run(scaled(".a { font-size: 13px; padding: 6px 10px; transition: opacity 250ms ease; letter-spacing: 0.04em; text-transform: uppercase; }"));
+    assert.strictEqual(r.status, 1);
+    assert.match(r.stderr, /font-size: 13px.*type scale/);
+    assert.match(r.stderr, /off the 4px spacing grid \(6, 10px\)/);
+    assert.match(r.stderr, /raw duration/);
+    assert.match(r.stderr, /without tracking/);
+    assert.match(r.stderr, /uppercase.*sentence case/);
+});
