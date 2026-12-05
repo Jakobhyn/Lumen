@@ -150,3 +150,12 @@ test("colors are cached under a versioned key", async () => {
     w.Image = class { set src(_) { setTimeout(() => this.onerror(), 0); } };
     assert.strictEqual(await w.LumenGameColor.fromImage("x.jpg", 620), null);
 });
+
+test("fromImage gives up after the timeout", async () => {
+    const w = setup();
+    // A picture that neither loads nor fails, like a stalled request.
+    w.Image = class { set src(_) {} };
+    const started = Date.now();
+    assert.strictEqual(await w.LumenGameColor.fromImage("https://never.test/x.jpg", "1", { timeout: 20 }), null);
+    assert.ok(Date.now() - started < 200);
+});

@@ -3,7 +3,7 @@
    follow below. */
 .AppDetailsMain .Body.ScrollContainer {
     container-type: size;
-    background: var(--lumen-bg) !important;
+    background: transparent !important;   /* the game's blurred art shows through (js/library-game.js) */
     background-image: none !important;
 }
 

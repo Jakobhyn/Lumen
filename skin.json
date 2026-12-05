@@ -227,6 +227,10 @@
         },
         {
             "MatchRegexString": "^(Steam|Steam Games List)$",
+            "TargetJs": "js/library-game.js"
+        },
+        {
+            "MatchRegexString": "^(Steam|Steam Games List)$",
             "TargetJs": "js/library-activity.js"
         },
         {

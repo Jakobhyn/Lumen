@@ -818,6 +818,47 @@ body {
 
 .AppDetailsMain .SectionHeader.HeaderStyles { background-image: none !important; }
 
+/* ---- Library: game backdrop ---- */
+
+/* js/library-game.js puts the game's hero art behind its page: blurred,
+   darkened, painted once. It sits in Steam's page frame, which does not
+   scroll, so the art stays put while the content moves over it. The blur
+   lives on a pseudo-element that bleeds past the edges; the element clips it. */
+.AppDetailsTransitionGroup:has(> .lumen-backdrop) { isolation: isolate; }
+
+.lumen-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--lumen-bg);
+}
+
+.lumen-backdrop::before,
+.lumen-backdrop::after {
+    content: "";
+    position: absolute;
+}
+
+.lumen-backdrop::before {
+    inset: -96px;
+    background: var(--lumen-backdrop) center / cover no-repeat;
+    filter: blur(48px) saturate(1.2);
+}
+
+.lumen-backdrop::after {
+    inset: 0;
+    background: color-mix(in srgb, var(--lumen-bg) 78%, transparent);
+}
+
+/* Grounds that would hide the backdrop step aside while it is there. */
+.AppDetailsMain.has-backdrop > .Container,
+.AppDetailsTransitionGroup:has(> .lumen-backdrop) {
+    background: transparent !important;
+    background-image: none !important;
+}
+
 /* Page grounds that Steam paints with blue-grey gradients */
 .AppDetailsTransitionGroup,
 .DownloadsPage {
