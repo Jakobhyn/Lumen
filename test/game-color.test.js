@@ -64,3 +64,72 @@ test("contrast follows the WCAG ratio", () => {
     assert.strictEqual(Math.round(w.LumenGameColor.contrast("#000000", "#ffffff") * 10) / 10, 21);
     assert.strictEqual(w.LumenGameColor.contrast("#777777", "#777777"), 1);
 });
+
+// ---- reading the art, caching, applying ----
+
+// A picture that loads (or fails) on the next tick, counting how often one was asked for.
+function fakeImage(w, outcome) {
+    const seen = { loads: 0 };
+    w.Image = class {
+        set src(_) {
+            seen.loads++;
+            setTimeout(() => (outcome === "error" ? this.onerror() : this.onload()), 0);
+        }
+    };
+    return seen;
+}
+
+test("a cached color comes back without loading the picture", async () => {
+    const w = setup();
+    w.localStorage.setItem("lumen.gameColor.620", JSON.stringify({ accent: "#54bcd4", ink: "#111111" }));
+    const seen = fakeImage(w, "load");
+    assert.deepStrictEqual({ ...await w.LumenGameColor.fromImage("x.jpg", 620) }, { accent: "#54bcd4", ink: "#111111" });
+    assert.strictEqual(seen.loads, 0);
+});
+
+test("a corrupt cache entry is ignored", async () => {
+    const w = setup();
+    w.localStorage.setItem("lumen.gameColor.1", "{oops");
+    const seen = fakeImage(w, "error");
+    assert.strictEqual(await w.LumenGameColor.fromImage("x.jpg", 1), null);
+    assert.strictEqual(seen.loads, 1);
+});
+
+test("a picture that fails to load gives null", async () => {
+    const w = setup();
+    fakeImage(w, "error");
+    assert.strictEqual(await w.LumenGameColor.fromImage("x.jpg", 2), null);
+    assert.strictEqual(w.localStorage.getItem("lumen.gameColor.2"), null);
+});
+
+test("an unreadable canvas gives null", async () => {
+    const w = setup();
+    fakeImage(w, "load");
+    w.HTMLCanvasElement.prototype.getContext = () => { throw new Error("tainted"); };
+    assert.strictEqual(await w.LumenGameColor.fromImage("x.jpg", 3), null);
+});
+
+test("a readable picture is picked and cached", async () => {
+    const w = setup();
+    fakeImage(w, "load");
+    const data = px(...Array(48 * 27).fill([253, 246, 0, 255]));
+    w.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {}, getImageData: () => ({ data }) });
+    const c = await w.LumenGameColor.fromImage("x.jpg", 1091500);
+    assert.strictEqual(c.ink, "#111111");
+    assert.deepStrictEqual(JSON.parse(w.localStorage.getItem("lumen.gameColor.1091500")), { ...c });
+});
+
+test("apply only acts in Game mode and clears on null", () => {
+    const w = setup();
+    const root = w.document.documentElement;
+    w.LumenGameColor.apply({ accent: "#d45e54", ink: "#111111" });
+    assert.strictEqual(root.style.getPropertyValue("--lumen-accent-preset"), "");
+    root.style.setProperty("--lumen-accent-mode", "game");
+    assert.strictEqual(w.LumenGameColor.enabled(), true);
+    w.LumenGameColor.apply({ accent: "#d45e54", ink: "#111111" });
+    assert.strictEqual(root.style.getPropertyValue("--lumen-accent-preset"), "#d45e54");
+    assert.strictEqual(root.style.getPropertyValue("--lumen-on-accent"), "#111111");
+    w.LumenGameColor.apply(null);
+    assert.strictEqual(root.style.getPropertyValue("--lumen-accent-preset"), "");
+    assert.strictEqual(root.style.getPropertyValue("--lumen-on-accent"), "");
+});

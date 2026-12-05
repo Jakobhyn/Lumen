@@ -66,5 +66,58 @@
         return { accent, ink };
     }
 
-    window.LumenGameColor = { pick, contrast };
+    // ---- reading a game's art, with a cache per app ----
+    const KEY = appId => `lumen.gameColor.${appId}`;
+    const VALID = /^#[0-9a-f]{6}$/i;
+
+    function cached(appId) {
+        try {
+            const c = JSON.parse(localStorage.getItem(KEY(appId)));
+            return c && VALID.test(c.accent) && VALID.test(c.ink) ? { accent: c.accent, ink: c.ink } : null;
+        } catch { return null; }
+    }
+
+    function sample(img) {
+        try {
+            const canvas = document.createElement("canvas");
+            canvas.width = 48;
+            canvas.height = 27;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return null;
+            ctx.drawImage(img, 0, 0, 48, 27);
+            return pick(ctx.getImageData(0, 0, 48, 27).data);
+        } catch { return null; }   // a picture from another origin without CORS can't be read
+    }
+
+    function fromImage(url, appId) {
+        const hit = cached(appId);
+        if (hit) return Promise.resolve(hit);
+        return new Promise(resolve => {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => {
+                const color = sample(img);
+                if (color) try { localStorage.setItem(KEY(appId), JSON.stringify(color)); } catch { /* storage full or off */ }
+                resolve(color);
+            };
+            img.onerror = () => resolve(null);
+            img.src = url;
+        });
+    }
+
+    // ---- applying it: only with the Game accent ----
+    const root = document.documentElement;
+    const enabled = () => getComputedStyle(root).getPropertyValue("--lumen-accent-mode").trim() === "game";
+
+    function apply(color) {
+        if (color && enabled()) {
+            root.style.setProperty("--lumen-accent-preset", color.accent);
+            root.style.setProperty("--lumen-on-accent", color.ink);
+        } else {
+            root.style.removeProperty("--lumen-accent-preset");
+            root.style.removeProperty("--lumen-on-accent");
+        }
+    }
+
+    window.LumenGameColor = { pick, contrast, fromImage, enabled, apply };
 })();

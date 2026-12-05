@@ -223,6 +223,10 @@
         },
         {
             "MatchRegexString": "^(Steam|Steam Games List)$",
+            "TargetJs": "shared/game-color.js"
+        },
+        {
+            "MatchRegexString": "^(Steam|Steam Games List)$",
             "TargetJs": "js/library-activity.js"
         },
         {
@@ -274,6 +278,10 @@
         {
             "MatchRegexString": "^https://store.steampowered.com/app/.*",
             "TargetJs": "shared/dash.js"
+        },
+        {
+            "MatchRegexString": "^https://store.steampowered.com/app/.*",
+            "TargetJs": "shared/game-color.js"
         },
         {
             "MatchRegexString": "^https://store\\.steampowered\\.com/app/.*",
