@@ -2,64 +2,12 @@
    Steam's React UI keeps readable class names next to the hashed ones
    (.TopBar, .BottomBar, .LibraryHome …), so this file only uses those. */
 
-/* ---- Steam's own palette, remapped to neutral greys and the Lumen accent ---- */
+/* ---- Steam's own menus ----
+   Steam's color ramps are mapped once, in tokens.css. */
 :root {
-    --font-family: var(--lumen-font) !important;
-
-    --color-greyneutral-1: #0f0f0f;
-    --color-greyneutral-2: #161616;
-    --color-greyneutral-3: #1a1a1a;
-    --color-greyneutral-4: #1e1e1e;
-    --color-greyneutral-5: #222222;
-    --color-greyneutral-6: #272727;
-    --color-greyneutral-7: #2e2e2e;
-    --color-greyneutral-8: #3a3a3a;
-    --color-greyneutral-9: #474747;
-    --color-greyneutral-10: #6b6b6b;
-    --color-greyneutral-11: #8f8f8f;
-    --color-greyneutral-12: #bdbdbd;
-
-    --color-dull-1: #0f0f0f;
-    --color-dull-2: #161616;
-    --color-dull-3: #1a1a1a;
-    --color-dull-4: #1e1e1e;
-    --color-dull-5: #222222;
-    --color-dull-6: #272727;
-    --color-dull-7: #2e2e2e;
-    --color-dull-8: #3a3a3a;
-    --color-dull-9: #474747;
-    --color-dull-10: #6b6b6b;
-    --color-dull-11: #8f8f8f;
-    --color-dull-12: #bdbdbd;
-
-    --color-accent-3: color-mix(in srgb, var(--lumen-accent) 18%, #1a1a1a);
-    --color-accent-4: color-mix(in srgb, var(--lumen-accent) 28%, #1a1a1a);
-    --color-accent-5: color-mix(in srgb, var(--lumen-accent) 38%, #1a1a1a);
-    --color-accent-6: color-mix(in srgb, var(--lumen-accent) 50%, #1a1a1a);
-    --color-accent-7: color-mix(in srgb, var(--lumen-accent) 70%, #1a1a1a);
-    --color-accent-8: var(--lumen-accent);
-    --color-accent-9: var(--lumen-accent);
-    --color-accent-10: var(--lumen-accent-hover);
-    --color-accent-11: var(--lumen-accent-hover);
-    --color-accent-contrast: var(--lumen-on-accent);
-
-    --color-text-light-title: #ffffff;
-    --color-text-light-subtitle: #e4e4e4;
-    --color-text-light-body: #c8c8c8;
-    --color-text-light-description: #a8a8a8;
-    --color-text-light-note: #707070;
-    --color-text-body-title: #ffffff;
-    --color-text-body-subtitle: #e4e4e4;
-    --color-text-body-body: #c8c8c8;
-    --color-text-body-description: #a8a8a8;
-    --color-text-body-note: #707070;
-
-    --radius-sm: 4px;
-    --radius-md: 6px;
-    --radius-lg: 8px;
-
     --virtualmenu-accent: var(--lumen-accent);
     --virtualmenu-bg-hover: var(--lumen-accent-soft);
+    --virtualmenupointer-color: var(--lumen-accent);
 }
 
 body {
@@ -68,7 +16,7 @@ body {
 
 ::-webkit-scrollbar { width: 6px !important; height: 6px !important; background: transparent !important; }
 ::-webkit-scrollbar-thumb { background: var(--lumen-stroke-strong) !important; border-radius: 3px !important; border: 0 !important; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24) !important; }
+::-webkit-scrollbar-thumb:hover { background: var(--lumen-fill-strong) !important; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent !important; }
 
 /* ---- Window frame ---- */
@@ -83,7 +31,8 @@ body {
 
 .TitleBar { color: var(--lumen-text-2); }
 .title-area-highlight,
-.singleWindowFocusBar { background: var(--lumen-accent-soft) !important; }
+.singleWindowFocusBar,
+.ModalPosition_TopBar { background: var(--lumen-accent-soft) !important; }
 
 /* Store, library, community and profile use the same selection tint as the rail. */
 .SuperNav { gap: 4px; }
@@ -202,7 +151,7 @@ body {
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
-    border-radius: 6px !important;
+    border-radius: var(--lumen-radius-control) !important;
     background: transparent !important;
     background-image: none !important;
     box-shadow: none !important;
@@ -256,7 +205,7 @@ body {
 .SearchBar .ScrollToTop { display: none !important; }
 
 .ViewFiltersBar { margin-right: 4px; flex-shrink: 0; }
-.ViewFiltersBar .CheckboxWithImage { border-radius: 6px; }
+.ViewFiltersBar .CheckboxWithImage { border-radius: var(--lumen-radius-control); }
 .ViewFiltersBar .CheckboxWithImage:hover { background: var(--lumen-card-hover); }
 
 /* The header search still uses Steam's input and filter popup. */
@@ -279,7 +228,7 @@ body {
     background: transparent !important;
     background-image: none !important;
     padding: 0 10px 0 8px !important;
-    border-radius: 6px;
+    border-radius: var(--lumen-radius-control);
 }
 
 .LeftListSizableContainer .CollapseIconParent:hover { background: var(--lumen-card) !important; }
@@ -354,7 +303,7 @@ body {
 .GameListEntryContainer {
     margin: 0 4px;
     padding-left: 6px;
-    border-radius: 6px;
+    border-radius: var(--lumen-radius-control);
     color: var(--lumen-text-2);
     font: 13px var(--lumen-font) !important;
 }
@@ -553,11 +502,11 @@ body {
     margin: 0 !important;
     padding: 0 !important;
     background: var(--lumen-card-hover) !important;
-    border-radius: 6px !important;
+    border-radius: var(--lumen-radius-control) !important;
     transition: background var(--lumen-dur) ease;
 }
 
-.AppDetailsMain .RightControls .MenuButton:hover { background: rgba(255, 255, 255, 0.12) !important; }
+.AppDetailsMain .RightControls .MenuButton:hover { background: var(--lumen-fill) !important; }
 .AppDetailsMain .RightControls .FavoriteButton svg { color: var(--lumen-accent) !important; }
 .AppDetailsMain .RightControls .MenuButton svg,
 .AppDetailsMain .RightControls .MenuButton > div { width: 16px !important; height: 16px !important; margin: 0 !important; }
@@ -579,7 +528,7 @@ body {
 }
 
 .AppDetailsMain .LinkInner .Anchor {
-    border-radius: 6px;
+    border-radius: var(--lumen-radius-control);
     cursor: pointer;
     color: var(--lumen-text-2) !important;
     transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
@@ -628,7 +577,7 @@ body {
 .AppDetailsMain .StickyHeader .PlayBar.Glassy {
     width: auto !important;
     margin: 8px 16px 0 !important;
-    background: rgba(32, 32, 32, 0.72) !important;
+    background: var(--lumen-glass) !important;
     background-image: none !important;
     backdrop-filter: blur(28px) saturate(1.4) !important;
     border: 1px solid var(--lumen-stroke-strong) !important;
@@ -651,7 +600,7 @@ body {
 .AppDetailsMain .StickyHeader .PlayBar .Row { min-height: 52px; }
 .AppDetailsMain .StickyHeader .RightControls .MenuButton { width: 30px !important; height: 30px !important; }
 .AppDetailsMain .StickyHeader .PlayBarGameName { color: var(--lumen-text) !important; font: 600 14px var(--lumen-font) !important; }
-.AppDetailsMain .StickyHeader .PlayBarGameIcon { border-radius: 6px; overflow: hidden; }
+.AppDetailsMain .StickyHeader .PlayBarGameIcon { border-radius: var(--lumen-radius-control); overflow: hidden; }
 /* Steam pins the icon and name to the top of a taller box; centre them. */
 .AppDetailsMain .StickyHeader .PlayBarIconAndGame { top: 0 !important; bottom: 0 !important; margin: auto 0 !important; }
 
@@ -761,7 +710,7 @@ body {
 .AppDetailsMain .AppActivityDay [data-lumen-date] .CommentButton,
 .AppDetailsMain .AppActivityDay [data-lumen-date] .LikeButton {
     padding: 0 6px 0 10px !important;
-    border-radius: 6px;
+    border-radius: var(--lumen-radius-control);
     color: var(--lumen-text-3);
     transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
 }
@@ -858,7 +807,7 @@ body {
     background-image: none !important;
 }
 
-.DownloadsPage .SectionItem.Active { background: var(--lumen-bg-deep) !important; border-bottom: 1px solid var(--lumen-stroke); }
+.DownloadsPage .SectionItem.Active { background: var(--lumen-frame) !important; border-bottom: 1px solid var(--lumen-stroke); }
 .DownloadsPage .SectionItem:not(.Active) { border-radius: var(--lumen-radius); }
 .DownloadsPage .SectionItem:not(.Active):hover { background: var(--lumen-card) !important; }
 .DownloadsPage .SectionTitle { font-family: var(--lumen-font-display) !important; }
@@ -935,7 +884,7 @@ body {
 .friendListHeaderContainer,
 .friendlistListContainer .groupHeader,
 .chatHeader {
-    background: var(--lumen-bg-deep) !important;
+    background: var(--lumen-frame) !important;
     background-image: none !important;
 }
 
@@ -970,12 +919,12 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     display: inline-flex !important;
     align-items: center;
     gap: 8px;
-    background: rgba(32, 32, 32, 0.72) !important;
+    background: var(--lumen-glass) !important;
     background-image: none !important;
     backdrop-filter: blur(24px) saturate(1.4);
     border: 1px solid var(--lumen-stroke-strong) !important;
     border-radius: 21px !important;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4) !important;
+    box-shadow: var(--lumen-shadow-pop) !important;
     color: var(--lumen-text-2) !important;
     text-transform: none !important;
     letter-spacing: 0 !important;
@@ -986,7 +935,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 }
 
 .ScrollToTopButton > div:hover {
-    background: rgba(58, 58, 58, 0.85) !important;
+    background: var(--lumen-glass-hover) !important;
     color: var(--lumen-text) !important;
 }
 
@@ -1064,7 +1013,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .PartnerEventRowCapsule.PartnerEventRowCapsule:hover {
     background: var(--lumen-card-hover);
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--lumen-shadow-pop);
 }
 
 /* "Today" / "Yesterday" as a chip at the bottom left of the picture (the
@@ -1076,7 +1025,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     z-index: 2;
     width: auto !important;
     padding: 2px 8px;
-    border-radius: 6px;
+    border-radius: var(--lumen-radius-control);
     background: var(--lumen-glass);
     backdrop-filter: blur(12px);
     color: var(--lumen-text) !important;
@@ -1141,8 +1090,8 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(to right, rgba(20, 20, 20, 0.9) 0%, rgba(20, 20, 20, 0.55) 40%, rgba(20, 20, 20, 0) 70%),
-        linear-gradient(to top, rgba(20, 20, 20, 0.6) 0%, rgba(20, 20, 20, 0) 50%);
+        linear-gradient(to right, color-mix(in srgb, var(--lumen-shade) 90%, transparent) 0%, color-mix(in srgb, var(--lumen-shade) 55%, transparent) 40%, transparent 70%),
+        linear-gradient(to top, color-mix(in srgb, var(--lumen-shade) 60%, transparent) 0%, transparent 50%);
 }
 
 .lumen-continue__body {
@@ -1158,7 +1107,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 .lumen-continue__label {
     padding: 2px 10px;
-    border-radius: 6px;
+    border-radius: var(--lumen-radius-control);
     background: var(--lumen-glass);
     backdrop-filter: blur(12px);
     color: var(--lumen-text-2);
@@ -1269,7 +1218,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     background: var(--lumen-layer) !important;
     border: 1px solid var(--lumen-stroke-strong) !important;
     border-radius: var(--lumen-radius) !important;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--lumen-shadow-lg);
     overflow: hidden;
 }
 
@@ -1314,7 +1263,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     background: var(--lumen-glass) !important;
     border: 1px solid var(--lumen-stroke-strong) !important;
     backdrop-filter: blur(16px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--lumen-shadow-pop);
     color: var(--lumen-text) !important;
     transition: background var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease);
 }
@@ -1322,7 +1271,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .AppPartnerEventsPage .ControlSectionRightSide .ScrollButton { border-radius: var(--lumen-radius-sm) !important; }
 
 .AppPartnerEventsPage .ControlSectionRightSide .CloseButton:hover,
-.AppPartnerEventsPage .ControlSectionRightSide .ScrollButton:hover { background: rgba(60, 60, 60, 0.95) !important; }
+.AppPartnerEventsPage .ControlSectionRightSide .ScrollButton:hover { background: var(--lumen-glass-hover) !important; }
 
 .AppPartnerEventsPage .ControlSectionRightSide .CloseButton:active,
 .AppPartnerEventsPage .ControlSectionRightSide .ScrollButton:active { transform: scale(0.95); }
@@ -1427,6 +1376,9 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     height: 60px !important;
     transform: translateY(-50%);
 }
+
+/* The bottom bar's download progress: Steam fills it with a fixed blue. */
+.DownloadStatus .ProgressBar::after { background-color: var(--lumen-accent) !important; }
 
 /* ---- Downloads page ----
    The current download is a rounded hero card with an accent graph and
@@ -1553,7 +1505,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .DownloadsPage .SectionTitle .Count {
     margin-left: 6px;
     padding: 0 8px;
-    border-radius: 6px;
+    border-radius: var(--lumen-radius-control);
     background: var(--lumen-card);
     color: var(--lumen-text-3) !important;
     font: 600 12px/20px var(--lumen-font) !important;
@@ -1599,7 +1551,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .DownloadsPage .ItemListWrapper .SectionItemStatus.Right > div:not(.State) {
     display: inline-block;
     padding: 3px 10px;
-    border-radius: 6px;
+    border-radius: var(--lumen-radius-control);
     background: var(--lumen-card);
     color: var(--lumen-text-2) !important;
     font: 600 11px/16px var(--lumen-font) !important;
@@ -1626,7 +1578,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     margin-left: 14px;
     padding: 0 14px 0 12px;
     border: 1px solid color-mix(in srgb, var(--lumen-accent) 40%, transparent);
-    border-radius: 6px;
+    border-radius: var(--lumen-radius-control);
     background: color-mix(in srgb, var(--lumen-accent) 12%, transparent);
     color: var(--lumen-text);
     font: 600 12px var(--lumen-font);
@@ -1651,7 +1603,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 .friendlist .title-area-highlight { display: none !important; }
 .friendlist .titleBarContainer {
-    background: var(--lumen-bg-deep) !important;
+    background: var(--lumen-frame) !important;
     box-shadow: none !important;
 }
 .friendlist .titleBarContainer .online { border-bottom: 0 !important; }
@@ -1700,7 +1652,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     bottom: 0;
     width: 12px;
     height: 12px;
-    border: 2px solid var(--lumen-bg-deep);
+    border: 2px solid var(--lumen-frame);
     border-radius: 50%;
     background: var(--lumen-status);
     opacity: var(--lumen-status-opacity, 1);
@@ -1708,7 +1660,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 /* "Friends" tab row with search and add buttons */
 .friendlist .socialTabContainer .friendTab {
-    background: var(--lumen-bg-deep) !important;
+    background: var(--lumen-frame) !important;
     background-image: none !important;
     border-bottom: 1px solid var(--lumen-stroke);
 }
@@ -1766,7 +1718,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 /* Group Chats bar and footer */
 .friendlist .chatSectionTitle {
-    background: var(--lumen-bg-deep) !important;
+    background: var(--lumen-frame) !important;
     background-image: none !important;
     border-top: 1px solid var(--lumen-stroke);
     color: var(--lumen-text) !important;
@@ -1782,7 +1734,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 }
 
 .friendlist .chatRoomListContainer { background: var(--lumen-bg) !important; background-image: none !important; }
-.friendlist .friendListFooter { background: var(--lumen-bg-deep) !important; }
+.friendlist .friendListFooter { background: var(--lumen-frame) !important; }
 
 .friendlist .ChatRoomGroupAvatar {
     border-color: transparent !important;
@@ -1825,7 +1777,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     border-radius: var(--lumen-radius) !important;
 }
 
-.friendlist .friend img.gameIcon { border-radius: 6px; }
+.friendlist .friend img.gameIcon { border-radius: var(--lumen-radius-control); }
 
 .friendlist .FriendsListChatSection { padding: 4px 8px 8px; background: var(--lumen-bg) !important; }
 
@@ -1912,7 +1864,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 /* Title bar: Lumen's dark frame instead of Steam's teal-to-blue gradient */
 .multiChatDialog .chatTitleBar > div:first-child:empty {
-    background: var(--lumen-bg-deep) !important;
+    background: var(--lumen-frame) !important;
     background-image: none !important;
 }
 
@@ -1939,7 +1891,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     transition: background var(--lumen-dur) ease;
 }
 
-.NotificationsMenu .AllNotificationsButton:hover { background: rgba(255, 255, 255, 0.12) !important; }
+.NotificationsMenu .AllNotificationsButton:hover { background: var(--lumen-fill) !important; }
 
 .NotificationsMenu .NotificationMenuItem { padding: 2px 6px; }
 
@@ -1994,7 +1946,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 }
 
 .PagedSettingsDialog .DriveUsageGames { background-color: var(--lumen-accent) !important; }
-.PagedSettingsDialog .DriveUsageDLC { background-color: var(--lumen-control) !important; }
+.PagedSettingsDialog .DriveUsageDLC { background-color: var(--lumen-text-3) !important; }
 
 .PagedSettingsDialog .DriveSettingsButton,
 .PagedSettingDialog_ContentColumn:has(.DriveUsageIndicator) .DialogCheckbox {
@@ -2002,7 +1954,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 }
 
 .PagedSettingsDialog_PageListColumn {
-    background: var(--lumen-bg-deep) !important;
+    background: var(--lumen-frame) !important;
     border-right: 1px solid var(--lumen-stroke);
 }
 
@@ -2059,13 +2011,13 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 /* Toggles, dropdowns, sliders and inputs */
 .ModalDialogPopup .Toggle .ToggleRail,
-.ModalDialogPopup .DialogToggle .ToggleRail { background: rgba(255, 255, 255, 0.14) !important; }
+.ModalDialogPopup .DialogToggle .ToggleRail { background: var(--lumen-fill) !important; }
 
 .ModalDialogPopup .Toggle.On .ToggleRail,
 .ModalDialogPopup .DialogToggle.On .ToggleRail { background: var(--lumen-accent) !important; }
 
 .ModalDialogPopup .ToggleRail::before { background: var(--lumen-accent) !important; }
-.ModalDialogPopup .ToggleSwitch { background: #fff !important; }
+.ModalDialogPopup .ToggleSwitch { background: var(--lumen-text) !important; }
 
 /* Grouped settings (e.g. game update timing) on a Lumen card */
 .ModalDialogPopup .FakeContainer {
@@ -2088,7 +2040,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .ModalDialogPopup .DialogInput,
 .ModalDialogPopup input.DialogInput,
 .ModalDialogPopup .DialogTextInputBase {
-    background: rgba(0, 0, 0, 0.22) !important;
+    background: var(--lumen-well) !important;
     border: 1px solid var(--lumen-stroke) !important;
     border-radius: var(--lumen-radius) !important;
     color: var(--lumen-text) !important;
@@ -2097,7 +2049,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .ModalDialogPopup .DialogInput:focus,
 .ModalDialogPopup .DialogTextInputBase:focus { border-color: var(--lumen-accent) !important; }
 
-.ModalDialogPopup .SliderTrack { background: rgba(255, 255, 255, 0.14) !important; }
+.ModalDialogPopup .SliderTrack { background: var(--lumen-fill) !important; }
 .ModalDialogPopup .SliderHasNotches .SliderTrack,
 .ModalDialogPopup .SliderControl .SliderTrack { border-radius: 4px; }
 .ModalDialogPopup .SliderHandle { background: var(--lumen-accent) !important; }
@@ -2261,13 +2213,13 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     gap: 2px;
     border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius);
-    background: rgba(0, 0, 0, 0.22);
+    background: var(--lumen-well);
 }
 
 .lumen-settings__seg {
     padding: 5px 12px;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--lumen-radius-control);
     background: transparent;
     color: var(--lumen-text-2);
     font: 600 12px var(--lumen-font);
@@ -2292,7 +2244,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     padding: 0;
     border: 0;
     border-radius: 11px;
-    background: rgba(255, 255, 255, 0.14);
+    background: var(--lumen-fill);
     cursor: pointer;
     transition: background var(--lumen-dur) ease;
 }
@@ -2304,7 +2256,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--lumen-text);
     transition: transform 200ms var(--lumen-ease);
 }
 
@@ -2344,7 +2296,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     gap: 8px;
     padding: 12px 14px;
     border: 1px solid var(--lumen-stroke);
-    border-radius: 12px;
+    border-radius: var(--lumen-radius-panel);
     background: var(--lumen-layer-2);
 }
 
