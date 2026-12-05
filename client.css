@@ -421,7 +421,17 @@ body {
 
 .AppDetailsMain .PlayBar.Glassy { background-image: none !important; }
 
+/* Achievements: a thin line, no box around the values. */
+.AppDetailsMain .PlayBar :is(.GameStat, .StatusAndStats) {
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
 .AppDetailsMain .DetailsProgressContainer {
+    height: 4px !important;
+    border-radius: var(--lumen-radius-pill);
+    overflow: hidden;
     background-color: var(--lumen-accent-track) !important;
 }
 
@@ -493,7 +503,7 @@ body {
 .AppDetailsMain .PlayBar .Row.SharedLibrary [class*="Link"] { color: var(--lumen-accent) !important; }
 
 /* Remote Play device picker next to Play: joined to the button in the accent. */
-.AppDetailsMain .Green .PlayButton:has(+ .StreamingSelector) { border-radius: var(--lumen-radius) 0 0 var(--lumen-radius) !important; }
+.AppDetailsMain .Green .PlayButton:has(+ .StreamingSelector) { border-radius: var(--lumen-radius-pill) 0 0 var(--lumen-radius-pill) !important; }
 
 .AppDetailsMain .StreamingSelector {
     align-self: stretch !important;
@@ -505,7 +515,7 @@ body {
     justify-content: center;
     background: var(--lumen-accent) !important;
     background-image: none !important;
-    border-radius: 0 var(--lumen-radius) var(--lumen-radius) 0 !important;
+    border-radius: 0 var(--lumen-radius-pill) var(--lumen-radius-pill) 0 !important;
     color: var(--lumen-on-accent) !important;
 }
 
@@ -597,15 +607,15 @@ body {
 .AppDetailsMain .StickyHeader .PlayBar.Glassy {
     width: auto !important;
     margin: 8px 16px 0 !important;
-    background: var(--lumen-glass) !important;
+    background: var(--lumen-float) !important;
     background-image: none !important;
-    backdrop-filter: blur(28px) saturate(1.4) !important;
-    border: 1px solid var(--lumen-stroke-strong) !important;
-    border-radius: var(--lumen-radius) !important;
-    box-shadow: var(--lumen-shadow) !important;
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4) !important;
+    border: 1px solid var(--lumen-float-edge) !important;
+    border-radius: var(--lumen-radius-pill) !important;
+    box-shadow: var(--lumen-shadow-pop) !important;
 }
 
-.AppDetailsMain .StickyHeader .PlayBar .InnerContainer { padding: 0 12px !important; }
+.AppDetailsMain .StickyHeader .PlayBar .InnerContainer { padding: 0 24px 0 8px !important; }
 .AppDetailsMain .StickyHeader .PlayBar .Row { align-items: center !important; }
 .AppDetailsMain .StickyHeader > :not(.PlayBar) { display: none !important; } /* Steam's shadow strip */
 
