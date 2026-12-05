@@ -11,10 +11,18 @@
     "RootColors": "root-colors.css",
     "Conditions": {
         "Accent": {
-            "description": "The accent color for buttons, selection and links. Custom uses the color from the Colors page.",
+            "description": "The accent color for buttons, selection and links. Game takes it from each game's art and stays light elsewhere. Custom uses the color from the Colors page.",
             "tab": "Colors",
-            "default": "Windows",
+            "default": "Game",
             "values": {
+                "Game": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/accent-game.css"
+                    }
+                },
                 "Windows": {
                     "TargetCss": {
                         "affects": [

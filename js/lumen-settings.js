@@ -30,7 +30,7 @@
         open: "Lumen-Einstellungen",
         intro: "Mach Lumen zu deinem. Änderungen gelten sofort, nur wenige brauchen ein Neuladen der Oberfläche.",
         tabs: { Colors: "Akzentfarbe", Window: "Fenster", Library: "Bibliothek", Store: "Store" },
-        accentNote: "Auswahl, Links, Fortschritt und die wichtigsten Knöpfe.",
+        accentNote: "Auswahl, Links, Fortschritt und die wichtigsten Knöpfe. „Game“ nimmt die Farbe aus dem jeweiligen Spiel.",
         customNote: "Die eigene Farbe stellst du in Millennium unter Themes → Lumen → Colors ein.",
         pending: "Eine Änderung wird erst nach dem Neuladen ganz aktiv.",
         idle: "Alles ist übernommen.",
@@ -46,7 +46,7 @@
         open: "Lumen settings",
         intro: "Make Lumen yours. Changes apply right away; only a few need the UI reloaded.",
         tabs: { Colors: "Accent color", Window: "Window", Library: "Library", Store: "Store" },
-        accentNote: "Selection, links, progress and the main buttons.",
+        accentNote: "Selection, links, progress and the main buttons. Game takes the color from each game.",
         customNote: "Pick your own color in Millennium under Themes → Lumen → Colors.",
         pending: "A change finishes applying after reloading the UI.",
         idle: "Everything is applied.",
@@ -62,6 +62,7 @@
 
     // Swatch colors for the accent presets (the option files hold the same values).
     const SWATCH = {
+        Game: "#ececec",
         Windows: "var(--SystemAccentColorLight2, #60CDFF)",
         Sky: "#60CDFF",
         Violet: "#A78BFA",
@@ -248,6 +249,7 @@
             b.setAttribute("aria-checked", String(value === current));
             b.style.setProperty("--swatch", SWATCH[value] || "var(--lumen-accent)");
             if (value === "Custom") b.classList.add("is-custom");
+            if (value === "Game") b.classList.add("is-game");
             b.addEventListener("click", () => {
                 previewAccent(value);
                 save("Accent", value, ok => {

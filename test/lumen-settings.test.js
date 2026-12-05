@@ -4,7 +4,7 @@ const assert = require("node:assert");
 const { page, load, tick } = require("./helpers");
 
 const CONDITIONS = {
-    Accent: { tab: "Colors", default: "Windows", values: { Windows: {}, Sky: {}, Violet: {}, Custom: {} } },
+    Accent: { tab: "Colors", default: "Game", values: { Game: {}, Windows: {}, Sky: {}, Violet: {}, Custom: {} } },
     Header: { tab: "Window", description: "Compact or Classic.", default: "Compact", values: { Compact: {}, Classic: {} } },
     "Startup screen": { tab: "Window", default: "On", values: { On: {}, Off: {} } },
     "Store trailer": { tab: "Store", default: "Cinematic", values: { Cinematic: {}, Still: {}, Classic: {} } },
@@ -60,7 +60,7 @@ test("adds a header button that opens the page with every option", async () => {
     assert.ok($(w, ".lumen-settings"));
     assert.ok($(w, ".lumen-settings .lumen-settings__panel"));
     assert.deepStrictEqual($$(w, ".lumen-settings__card > .lumen-settings__title").map(e => e.textContent), ["Accent color", "Window", "Store", "Library"]);
-    assert.strictEqual($$(w, ".lumen-settings__swatch").length, 4);
+    assert.strictEqual($$(w, ".lumen-settings__swatch").length, 5);
     assert.strictEqual($(w, '.lumen-settings__swatch[aria-checked="true"]').title, "Violet");
     // Saved values win over defaults; two-state On/Off options are switches.
     assert.strictEqual($(w, '.lumen-settings__seg[aria-checked="true"]').textContent, "Classic");
@@ -151,3 +151,15 @@ test("opened from a store page, it switches to the library first", async () => {
     assert.deepStrictEqual(went, ["/library/home"]);
 });
 
+test("the Game accent has its own swatch and previews the light accent", async () => {
+    const { w } = client({ Accent: "Game" });
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    w.LumenSettings.open();
+    await tick(30);
+    const game = $(w, '.lumen-settings__swatch[aria-label="Game"]');
+    assert.ok(game.classList.contains("is-game"));
+    assert.strictEqual(game.getAttribute("aria-checked"), "true");
+    game.click();
+    assert.strictEqual(w.document.documentElement.style.getPropertyValue("--lumen-accent-preset"), "#ececec");
+});
