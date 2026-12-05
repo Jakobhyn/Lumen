@@ -421,7 +421,17 @@ body {
 
 .AppDetailsMain .PlayBar.Glassy { background-image: none !important; }
 
+/* Achievements: a thin line, no box around the values. */
+.AppDetailsMain .PlayBar :is(.GameStat, .StatusAndStats) {
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
 .AppDetailsMain .DetailsProgressContainer {
+    height: 4px !important;
+    border-radius: var(--lumen-radius-pill);
+    overflow: hidden;
     background-color: var(--lumen-accent-track) !important;
 }
 
@@ -456,14 +466,23 @@ body {
 
 .AchievementsOverlayContainer .ControlBox { border-radius: var(--lumen-radius-control); }
 
-/* Optional HowLongToBeat panel injected by the Millennium plugin. */
+/* Optional HowLongToBeat panel injected by the Millennium plugin. It floats
+   over the art, so it takes the floating glass, in sentence case. */
 .AppDetailsMain .hltb-info {
-    background: var(--lumen-glass) !important;
-    border: 1px solid var(--lumen-stroke);
+    background: var(--lumen-float) !important;
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
+    border: 1px solid var(--lumen-float-edge);
     border-radius: var(--lumen-radius);
 }
 
-.AppDetailsMain .hltb-info .hltb-details-btn { color: var(--lumen-accent) !important; }
+.AppDetailsMain .hltb-info :is(.hltb-label, .hltb-gametime, .hltb-details-btn) {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    font-size: var(--lumen-fs-small) !important;
+}
+
+.AppDetailsMain .hltb-info .hltb-label { color: var(--lumen-text-2) !important; }
+.AppDetailsMain .hltb-info .hltb-details-btn { color: var(--lumen-link) !important; }
 
 .AppDetailsMain .PlayBar .Row,
 .AppDetailsMain .PlayBar .ActionSection,
@@ -490,10 +509,10 @@ body {
 }
 
 .AppDetailsMain .PlayBar .Row.SharedLibrary a,
-.AppDetailsMain .PlayBar .Row.SharedLibrary [class*="Link"] { color: var(--lumen-accent) !important; }
+.AppDetailsMain .PlayBar .Row.SharedLibrary [class*="Link"] { color: var(--lumen-link) !important; }
 
 /* Remote Play device picker next to Play: joined to the button in the accent. */
-.AppDetailsMain .Green .PlayButton:has(+ .StreamingSelector) { border-radius: var(--lumen-radius) 0 0 var(--lumen-radius) !important; }
+.AppDetailsMain .Green .PlayButton:has(+ .StreamingSelector) { border-radius: var(--lumen-radius-pill) 0 0 var(--lumen-radius-pill) !important; }
 
 .AppDetailsMain .StreamingSelector {
     align-self: stretch !important;
@@ -505,7 +524,7 @@ body {
     justify-content: center;
     background: var(--lumen-accent) !important;
     background-image: none !important;
-    border-radius: 0 var(--lumen-radius) var(--lumen-radius) 0 !important;
+    border-radius: 0 var(--lumen-radius-pill) var(--lumen-radius-pill) 0 !important;
     color: var(--lumen-on-accent) !important;
 }
 
@@ -522,7 +541,7 @@ body {
     margin: 0 !important;
     padding: 0 !important;
     background: var(--lumen-card-hover) !important;
-    border-radius: var(--lumen-radius-control) !important;
+    border-radius: var(--lumen-radius-pill) !important;   /* round icon buttons next to Play */
     transition: background var(--lumen-dur-fast) ease;
 }
 
@@ -561,17 +580,25 @@ body {
     color: inherit !important;
 }
 
+/* Steam greys the label span itself (2.9:1); let it follow the link. */
+.AppDetailsMain .LinkInner span.Text { color: inherit !important; }
+
 .AppDetailsMain .LinkInner .Anchor:hover,
 .AppDetailsMain .LinkInner .Anchor:focus-visible { background: var(--lumen-card-hover) !important; color: var(--lumen-text) !important; }
 
+/* Sections stand on the game's backdrop without boxes: a hairline above,
+   space around, and the title. */
 .AppDetailsMain .AppDetailsSection:not(.LinksSection) {
-    background: var(--lumen-card) !important;
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius);
-    padding: 16px 8px 8px !important;
-    margin-bottom: 16px !important;
+    background: none !important;
+    border: 0;
+    border-top: 1px solid var(--lumen-stroke);
+    border-radius: 0;
+    padding: 24px 0 0 !important;
+    margin-bottom: 32px !important;
     box-sizing: border-box;
 }
+
+.AppDetailsMain .AppDetailsSection:not(.LinksSection):first-child { border-top: 0; padding-top: 0 !important; }
 
 .AppDetailsMain .AppDetailsSection .SectionHeader {
     text-transform: none !important;
@@ -582,7 +609,7 @@ body {
     margin-bottom: 8px !important;
 }
 
-/* Steam paints its own gradient box inside every section; the card is enough. */
+/* Steam paints its own gradient box inside every section. */
 .AppDetailsMain .AppDetailsSection:not(.LinksSection) > .Panel {
     background: transparent !important;
     background-image: none !important;
@@ -592,20 +619,20 @@ body {
 
 .AppDetailsMain .AppDetailsSection .SectionHeader .LabelText { text-transform: none !important; color: var(--lumen-text) !important; }
 
-/* The play bar that floats at the top once you scroll down: a rounded
-   glass strip with the game's icon and name, like the cards below it. */
+/* The play bar that floats at the top once you scroll down: a glass pill
+   with the game's icon and name. */
 .AppDetailsMain .StickyHeader .PlayBar.Glassy {
     width: auto !important;
     margin: 8px 16px 0 !important;
-    background: var(--lumen-glass) !important;
+    background: var(--lumen-float) !important;
     background-image: none !important;
-    backdrop-filter: blur(28px) saturate(1.4) !important;
-    border: 1px solid var(--lumen-stroke-strong) !important;
-    border-radius: var(--lumen-radius) !important;
-    box-shadow: var(--lumen-shadow) !important;
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4) !important;
+    border: 1px solid var(--lumen-float-edge) !important;
+    border-radius: var(--lumen-radius-pill) !important;
+    box-shadow: var(--lumen-shadow-pop) !important;
 }
 
-.AppDetailsMain .StickyHeader .PlayBar .InnerContainer { padding: 0 12px !important; }
+.AppDetailsMain .StickyHeader .PlayBar .InnerContainer { padding: 0 24px 0 8px !important; }
 .AppDetailsMain .StickyHeader .PlayBar .Row { align-items: center !important; }
 .AppDetailsMain .StickyHeader > :not(.PlayBar) { display: none !important; } /* Steam's shadow strip */
 
@@ -624,9 +651,10 @@ body {
 /* Steam pins the icon and name to the top of a taller box; centre them. */
 .AppDetailsMain .StickyHeader .PlayBarIconAndGame { top: 0 !important; bottom: 0 !important; margin: auto 0 !important; }
 
-/* Activity: the post box joins the "Activity" title as one card, and every
-   feed entry is its own card with its date on the right (the date comes from
-   Steam's day heading via js/library-activity.js; the heading is hidden). */
+/* Activity: the title, the post box and the feed entries stand without
+   boxes; a hairline separates the entries, each with its date on the right
+   (the date comes from Steam's day heading via js/library-activity.js; the
+   heading is hidden). */
 .AppDetailsMain .AppDetailsSection:has(.AppActivityDay) {
     background: transparent !important;
     border: 0 !important;
@@ -635,11 +663,9 @@ body {
 
 .AppDetailsMain .AppDetailsSection:has(.AppActivityDay) > .SectionHeader {
     margin: 0 !important;
-    padding: 16px 16px 8px !important;
-    background: var(--lumen-card) !important;
-    border: 1px solid var(--lumen-stroke);
-    border-bottom: 0;
-    border-radius: var(--lumen-radius) var(--lumen-radius) 0 0;
+    padding: 0 0 8px !important;
+    background: none !important;
+    border: 0;
 }
 
 /* Line the post box up with the title: drop the inner margins and padding. */
@@ -648,11 +674,9 @@ body {
 
 .AppDetailsMain .AppDetailsSection:has(.AppActivityDay) .PostTextEntry {
     margin: 0 0 24px !important;
-    padding: 4px 16px 16px !important;
-    background: var(--lumen-card) !important;
-    border: 1px solid var(--lumen-stroke);
-    border-top: 0;
-    border-radius: 0 0 var(--lumen-radius) var(--lumen-radius);
+    padding: 0 !important;
+    background: none !important;
+    border: 0;
 }
 
 .AppDetailsMain .AppActivityDay > .AppActivityDate { display: none !important; }
@@ -660,18 +684,19 @@ body {
 
 .AppDetailsMain .AppActivityDay [data-lumen-date] {
     position: relative;
-    margin: 0 0 16px !important;
-    background: var(--lumen-card) !important;
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius);
-    overflow: hidden;
+    margin: 0 !important;
+    padding: 16px 0 !important;
+    background: none !important;
+    border: 0;
+    border-top: 1px solid var(--lumen-stroke);
+    border-radius: 0;
 }
 
 .AppDetailsMain .AppActivityDay [data-lumen-date]::after {
     content: attr(data-lumen-date);
     position: absolute;
-    top: 14px;
-    right: 16px;
+    top: 24px;
+    right: 0;
     padding-right: 24px;
     color: var(--lumen-text-3);
     font: var(--lumen-fs-small)/16px var(--lumen-font);
@@ -679,16 +704,13 @@ body {
     pointer-events: none;
 }
 
-/* Inside a card everything keeps 20px from the sides: Steam only indents
-   the achievement grid on the left, which pushed it off centre. */
-.AppDetailsMain .AppActivityDay [data-lumen-date] .EventHeadline {
-    padding: 8px 24px !important;
-    border-bottom: 1px solid var(--lumen-stroke);
-}
+/* Entries line up with the section edge: Steam only indents the
+   achievement grid on the left, which pushed it off centre. */
+.AppDetailsMain .AppActivityDay [data-lumen-date] .EventHeadline { padding: 8px 0 !important; }
 
 .AppDetailsMain .AppActivityDay [data-lumen-date] .EventBody {
     margin: 0 !important;
-    padding: 8px 24px !important;
+    padding: 8px 0 !important;
 }
 
 .AppDetailsMain .AppActivityDay [data-lumen-date] .EventBody > .Panel {
@@ -698,8 +720,7 @@ body {
 
 .AppDetailsMain .AppActivityDay [data-lumen-date] .PartnerEventMediumImage_Contents { padding: 24px !important; }
 
-/* Comment and like counts: a footer strip under each card, mirroring the
-   headline strip on top, so the buttons and their hover stay inside it.
+/* Comment and like counts: a footer row under each entry.
    News posts have the row directly in the card, other entries inside the
    comment thread (its class changes once shown, so go by structure), which
    nests a second rating bar that must not get the strip. */
@@ -709,11 +730,11 @@ body {
     width: 100% !important;
     min-height: 44px !important;
     margin: 0 !important;
-    padding: 8px 24px !important;
+    padding: 8px 0 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: flex-end !important;
-    border-top: 1px solid var(--lumen-stroke) !important;
+    border-top: 0 !important;
 }
 
 .AppDetailsMain .AppActivityDay [data-lumen-date] .RatingContainer {
@@ -749,41 +770,45 @@ body {
     border-radius: 0 !important;
 }
 
-/* Panels inside the cards */
+/* Steam's panels inside sections: no surfaces of their own. */
 .AppDetailsMain .BoxCarousel,
 .AppDetailsMain .PartnerEvent,
 .AppDetailsMain .PartnerEventMediumImage_Container,
 .AppDetailsMain .EventBody {
-    background: var(--lumen-card) !important;
+    background: none !important;
     background-image: none !important;
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius) !important;
+    border: 0;
 }
 
-/* "Featured" over a pinned event: a quiet accent label instead of Steam's
-   blue gradient band. */
+/* "Featured" over a pinned event: plain quiet text instead of Steam's blue
+   band; event types and guide titles in sentence case. */
 .PartnerEventFeaturedHeader {
-    background: var(--lumen-selection) !important;
+    background: none !important;
     background-image: none !important;
-    color: var(--lumen-selection-ink) !important;
-    border-bottom: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius) var(--lumen-radius) 0 0;
+    color: var(--lumen-text-2) !important;
+    font: 600 var(--lumen-fs-small) var(--lumen-font) !important;
+    border: 0;
 }
 
-/* "Would you recommend this game?" prompt: Steam nests
-   ReviewContainer > Inner > RatingContainer; only the outer box is the card,
-   so the content does not draw a second, narrower box inside it.
-   (RatingContainer on its own is the rating row in the activity feed.) */
-.AppDetailsMain .RatingContainer {
-    background: var(--lumen-card-hover) !important;
-    border-radius: var(--lumen-radius);
+.PartnerEventFeaturedHeader,
+.AppDetailsMain .PartnerEventType,
+.AppDetailsMain .PartnerEventType *,
+.AppDetailsMain .GuideTitle {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
 }
+
+/* Friends' names in the feed: text, not Steam's blue. */
+.AppDetailsMain .playerName { color: var(--lumen-text) !important; font-weight: 600; }
+
+/* "Would you recommend this game?" prompt (ReviewContainer > Inner >
+   RatingContainer) and the feed's rating rows: no boxes, only the buttons. */
+.AppDetailsMain .RatingContainer { background: none !important; }
 
 .AppDetailsMain .ReviewContainer {
-    background: var(--lumen-card) !important;
+    background: none !important;
     background-image: none !important;
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius) !important;
+    border: 0;
 }
 
 .AppDetailsMain .ReviewContainer .Inner,
@@ -795,8 +820,8 @@ body {
 
 .AppDetailsMain .ReviewThumbButton {
     background: var(--lumen-card-hover) !important;
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius-sm) !important;
+    border: 0;
+    border-radius: var(--lumen-radius-pill) !important;
     color: var(--lumen-text) !important;
 }
 
@@ -805,7 +830,7 @@ body {
 .AppDetailsMain .Highlight,
 .AppDetailsMain .HiddenLabel,
 .AppDetailsMain .AdditionalItem {
-    background: var(--lumen-layer) !important;
+    background: none !important;
     background-image: none !important;
 }
 
@@ -817,6 +842,87 @@ body {
 }
 
 .AppDetailsMain .SectionHeader.HeaderStyles { background-image: none !important; }
+
+/* Pause and play for the trailer (js/library-trailer.js): a round floating
+   button at the art's bottom right, level with the cinematic play pill.
+   Here and not in the option file: the trailer plays with either library page. */
+.AppDetailsMain .lumen-trailer-toggle {
+    position: absolute;
+    right: var(--lumen-gutter);
+    bottom: 48px;
+    z-index: 101;   /* above Steam's own header controls (z-index 100) */
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: var(--lumen-float);
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
+    border: 1px solid var(--lumen-float-edge);
+    border-radius: var(--lumen-radius-pill);
+    box-shadow: var(--lumen-shadow-pop);
+    color: var(--lumen-text);
+    cursor: pointer;
+    transition: background var(--lumen-dur-fast) ease;
+}
+
+.AppDetailsMain .lumen-trailer-toggle:hover { background: var(--lumen-float-hover); }
+
+.AppDetailsMain .lumen-trailer-toggle:focus-visible {
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
+}
+
+.AppDetailsMain .lumen-trailer-toggle svg { width: 16px; height: 16px; }
+
+/* Steam's window buttons at the bottom: js/control-names.js makes them
+   reachable by Tab, with either bottom bar. */
+.BottomBar :is(.AddGameButton, .FriendsButton, .DownloadStatus > div):focus-visible {
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
+}
+
+/* ---- Library: game backdrop ---- */
+
+/* js/library-game.js puts the game's hero art behind its page: blurred,
+   darkened, painted once. It sits in Steam's page frame, which does not
+   scroll, so the art stays put while the content moves over it. The blur
+   lives on a pseudo-element that bleeds past the edges; the element clips it. */
+.AppDetailsTransitionGroup:has(> .lumen-backdrop) { isolation: isolate; }
+
+.lumen-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--lumen-bg);
+}
+
+.lumen-backdrop::before,
+.lumen-backdrop::after {
+    content: "";
+    position: absolute;
+}
+
+.lumen-backdrop::before {
+    inset: -96px;
+    background: var(--lumen-backdrop) center / cover no-repeat;
+    filter: blur(48px) saturate(1.2);
+}
+
+.lumen-backdrop::after {
+    inset: 0;
+    background: color-mix(in srgb, var(--lumen-bg) 78%, transparent);
+}
+
+/* Grounds that would hide the backdrop step aside while it is there. */
+.AppDetailsMain.has-backdrop > .Container,
+.AppDetailsTransitionGroup:has(> .lumen-backdrop) {
+    background: transparent !important;
+    background-image: none !important;
+}
 
 /* Page grounds that Steam paints with blue-grey gradients */
 .AppDetailsTransitionGroup,

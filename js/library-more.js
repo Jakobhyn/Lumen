@@ -1,5 +1,5 @@
 // Lumen: the two jump buttons of a game page (Library page: Cinematic).
-// "More" under the links glides down to activity and achievements, since the
+// "More" at the end of the links glides down to activity and achievements, since the
 // art fills the first screen; "Top" floats at the bottom centre of the page
 // once you have scrolled down and glides back up. Both are centred on the
 // game page itself, and Top replaces Steam's own scroll-to-top bar there.
@@ -50,10 +50,14 @@
         const scroller = page?.querySelector(".Body.ScrollContainer");
         if (!scroller) return;
 
+        // More is the last item of the links row, so it is on the first
+        // screen with the links instead of a band of its own below them.
         const links = scroller.querySelector(".LinksSection");
-        if (links && !links.nextElementSibling?.classList.contains("lumen-more")) {
-            scroller.querySelectorAll(".lumen-more").forEach(b => b.remove());
-            links.after(buildMore(scroller));
+        const row = links && (links.querySelector(".LinksSectionBody") ?? links);
+        if (row && !row.lastElementChild?.classList.contains("lumen-more")) {
+            const more = scroller.querySelector(".lumen-more") ?? buildMore(scroller);
+            scroller.querySelectorAll(".lumen-more").forEach(m => m !== more && m.remove());
+            row.append(more);
         }
         // Docked as the scroller's last child with position: sticky, so it stays
         // at the bottom centre of the page while scrolling (the page frame
