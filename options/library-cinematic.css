@@ -1,5 +1,6 @@
-/* Size the hero to the library scroll area so the trailer, play bar,
-   links and "More" fill the first screen. */
+/* The hero fills the library scroll area: the trailer takes the whole
+   first screen and the play bar sits on its bottom edge. Links and "More"
+   follow below. */
 .AppDetailsMain .Body.ScrollContainer {
     container-type: size;
     background: var(--lumen-bg) !important;
@@ -13,10 +14,9 @@
     max-height: none !important;
 }
 
-/* Space kept below the art for the links and "More". Shared copies of a
-   game add a "From your Steam library" line, so the art gives up room for it. */
-.AppDetailsMain .Body.ScrollContainer { --lumen-below-art: 110px; }
-.AppDetailsMain .Body.ScrollContainer:has(.SharedLibrary) { --lumen-below-art: 133px; }
+/* Room kept below the art; the play bar floats 31px above the art's
+   bottom edge. The floating bottom bar asks for more (bottom-floating.css). */
+.AppDetailsMain .Body.ScrollContainer { --lumen-below-art: 0px; }
 
 .AppDetailsMain .TopCapsule { overflow: hidden; }
 
