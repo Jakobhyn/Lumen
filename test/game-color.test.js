@@ -81,7 +81,7 @@ function fakeImage(w, outcome) {
 
 test("a cached color comes back without loading the picture", async () => {
     const w = setup();
-    w.localStorage.setItem("lumen.gameColor.620", JSON.stringify({ accent: "#54bcd4", ink: "#111111" }));
+    w.localStorage.setItem("lumen.gameColor.v1.620", JSON.stringify({ accent: "#54bcd4", ink: "#111111" }));
     const seen = fakeImage(w, "load");
     assert.deepStrictEqual({ ...await w.LumenGameColor.fromImage("x.jpg", 620) }, { accent: "#54bcd4", ink: "#111111" });
     assert.strictEqual(seen.loads, 0);
@@ -89,7 +89,7 @@ test("a cached color comes back without loading the picture", async () => {
 
 test("a corrupt cache entry is ignored", async () => {
     const w = setup();
-    w.localStorage.setItem("lumen.gameColor.1", "{oops");
+    w.localStorage.setItem("lumen.gameColor.v1.1", "{oops");
     const seen = fakeImage(w, "error");
     assert.strictEqual(await w.LumenGameColor.fromImage("x.jpg", 1), null);
     assert.strictEqual(seen.loads, 1);
@@ -99,7 +99,7 @@ test("a picture that fails to load gives null", async () => {
     const w = setup();
     fakeImage(w, "error");
     assert.strictEqual(await w.LumenGameColor.fromImage("x.jpg", 2), null);
-    assert.strictEqual(w.localStorage.getItem("lumen.gameColor.2"), null);
+    assert.strictEqual(w.localStorage.getItem("lumen.gameColor.v1.2"), null);
 });
 
 test("an unreadable canvas gives null", async () => {
@@ -116,7 +116,7 @@ test("a readable picture is picked and cached", async () => {
     w.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {}, getImageData: () => ({ data }) });
     const c = await w.LumenGameColor.fromImage("x.jpg", 1091500);
     assert.strictEqual(c.ink, "#111111");
-    assert.deepStrictEqual(JSON.parse(w.localStorage.getItem("lumen.gameColor.1091500")), { ...c });
+    assert.deepStrictEqual(JSON.parse(w.localStorage.getItem("lumen.gameColor.v1.1091500")), { ...c });
 });
 
 test("apply only acts in Game mode and clears on null", () => {
@@ -132,4 +132,21 @@ test("apply only acts in Game mode and clears on null", () => {
     w.LumenGameColor.apply(null);
     assert.strictEqual(root.style.getPropertyValue("--lumen-accent-preset"), "");
     assert.strictEqual(root.style.getPropertyValue("--lumen-on-accent"), "");
+});
+
+// ---- final review: dark and noisy art ----
+
+test("shadow noise in black-and-white art gives no color", () => {
+    assert.strictEqual(w.LumenGameColor.pick(px([0, 0, 0, 255], [128, 128, 128, 255], [250, 250, 250, 255], [6, 3, 4, 255], [3, 0, 1, 255])), null);
+});
+
+test("very dark art gives no color", () => {
+    assert.strictEqual(w.LumenGameColor.pick(px([8, 10, 30, 255], [12, 4, 6, 255])), null);
+});
+
+test("colors are cached under a versioned key", async () => {
+    const w = setup();
+    w.localStorage.setItem("lumen.gameColor.620", JSON.stringify({ accent: "#ff2970", ink: "#111111" }));
+    w.Image = class { set src(_) { setTimeout(() => this.onerror(), 0); } };
+    assert.strictEqual(await w.LumenGameColor.fromImage("x.jpg", 620), null);
 });

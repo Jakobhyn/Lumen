@@ -46,6 +46,8 @@
             if (data[i + 3] < 128) continue;
             const r = data[i], g = data[i + 1], b = data[i + 2];
             const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            // Shadows and near-greys: JPEG noise there is no color of the game.
+            if (max - min < 26 || max < 51) continue;
             const s = max ? (max - min) / max : 0, v = max / 255;
             const sc = s * s * (v > 0.45 ? 1 : v);
             if (sc > score) { score = sc; best = { rgb: [r, g, b], s }; }
@@ -67,7 +69,8 @@
     }
 
     // ---- reading a game's art, with a cache per app ----
-    const KEY = appId => `lumen.gameColor.${appId}`;
+    // Versioned: a change to pick() bumps it, so stored colors are picked again.
+    const KEY = appId => `lumen.gameColor.v1.${appId}`;
     const VALID = /^#[0-9a-f]{6}$/i;
 
     function cached(appId) {

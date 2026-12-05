@@ -212,3 +212,16 @@ test("Windows waits while Millennium does not know Game yet", async () => {
         CONDITIONS.Accent.values = { Game: saved, ...CONDITIONS.Accent.values };
     }
 });
+
+test("the switch tries again in the same session when Millennium comes up late", async () => {
+    const { w, calls } = client({ Accent: "Windows" });
+    const ready = w.opener.Millennium;
+    delete w.opener.Millennium;
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    assert.strictEqual(w.localStorage.getItem("lumen.accentMigrated"), null);
+    w.opener.Millennium = ready;
+    await tick(2100);
+    assert.ok(calls.some(c => c[0] === "Core_ChangeCondition" && c[1].newData === "Game"));
+    assert.strictEqual(w.localStorage.getItem("lumen.accentMigrated"), "1");
+});
