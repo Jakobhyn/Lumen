@@ -78,7 +78,7 @@ html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
 }
 
 .lumen-rail__btn {
@@ -93,7 +93,7 @@ html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important
     background: transparent;
     color: var(--lumen-text-3);
     cursor: pointer;
-    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease, transform 160ms var(--lumen-ease);
+    transition: background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease, transform var(--lumen-dur) var(--lumen-ease);
 }
 
 .lumen-rail__btn svg { width: 16px; height: 16px; }
@@ -104,7 +104,7 @@ html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important
     color: var(--lumen-text);
 }
 
-.lumen-rail__btn:focus-visible { outline: 2px solid var(--lumen-accent); outline-offset: 2px; }
+.lumen-rail__btn:focus-visible { outline: var(--lumen-focus-ring); outline-offset: var(--lumen-focus-offset); }
 
 .lumen-rail__btn.is-active {
     background: color-mix(in srgb, var(--lumen-accent) 9%, var(--lumen-frame));

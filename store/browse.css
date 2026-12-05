@@ -131,22 +131,22 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
 }
 
 .home_gift_card_link {
-    background: rgba(255, 255, 255, 0.06) !important;
+    background: var(--lumen-card-hover) !important;
     background-image: none !important;
     border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius-sm) !important;
-    transition: background var(--lumen-dur) ease;
+    transition: background var(--lumen-dur-fast) ease;
 }
 
-.home_gift_card_link:hover { background: rgba(255, 255, 255, 0.1) !important; }
-.home_gift_card_link .home_gift_card_text { color: var(--lumen-text) !important; font: 600 13px var(--lumen-font); }
+.home_gift_card_link:hover { background: var(--lumen-fill) !important; }
+.home_gift_card_link .home_gift_card_text { color: var(--lumen-text) !important; font: 600 var(--lumen-fs-body) var(--lumen-font); }
 
 /* ---- Featured & Recommended ---- */
 
 .maincap .store_main_capsule.focus {
     border-radius: var(--lumen-radius);
     overflow: hidden;
-    border: 1px solid var(--lumen-border);
+    border: 1px solid var(--lumen-stroke-strong);
 }
 
 .maincap .store_main_capsule .info {
@@ -165,22 +165,19 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
 
 .maincap .store_main_capsule .screenshots > div {
     border-radius: var(--lumen-radius-sm);
-    transition: filter var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease);
+    transition: filter var(--lumen-dur-fast) ease, transform var(--lumen-dur) var(--lumen-ease);
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .maincap .store_main_capsule .screenshots > div:hover { transform: scale(1.02); }
-}
 
 .maincap .store_main_capsule .reason { color: var(--lumen-text-2) !important; }
 .maincap .store_main_capsule .topseller_title,
-.maincap .store_main_capsule .reason .highlight { color: var(--lumen-accent) !important; }
+.maincap .store_main_capsule .reason .highlight { color: var(--lumen-text) !important; }
 .maincap .store_main_capsule .topseller_subtext { color: var(--lumen-text) !important; }
 
 .maincap .store_main_capsule .reason .additional > * {
     background: var(--lumen-card) !important;
     border: 1px solid var(--lumen-stroke);
-    border-radius: 6px !important;
+    border-radius: var(--lumen-radius-control) !important;
     color: var(--lumen-text-2) !important;
 }
 
@@ -196,7 +193,7 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
 .carousel_thumbs > div {
     background: var(--lumen-stroke-strong) !important;
     border-radius: 999px !important;
-    transition: width var(--lumen-dur) var(--lumen-ease), background var(--lumen-dur) ease;
+    transition: width var(--lumen-dur) var(--lumen-ease), background var(--lumen-dur-fast) ease;
 }
 
 .carousel_thumbs > div:hover { background: var(--lumen-text-3) !important; }
@@ -207,8 +204,8 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
 }
 
 .store_main_capsule:focus-visible {
-    outline: 2px solid var(--lumen-accent);
-    outline-offset: 2px;
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
 }
 
 /* ---- Game hover box (built by Steam, widened and enriched by store/hover.js) ---- */
@@ -220,7 +217,7 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
     background-image: none !important;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55) !important;
+    box-shadow: var(--lumen-shadow-lg) !important;
     overflow: hidden;
     font-family: var(--lumen-font);
     color: var(--lumen-text-2);
@@ -245,28 +242,28 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
 #global_hover .hover_title {
     margin: 12px 0 2px;
     color: var(--lumen-text) !important;
-    font: 600 18px/1.3 var(--lumen-font-display) !important;
+    font: 600 var(--lumen-fs-section)/1.3 var(--lumen-font-display) !important;
 }
 
 .lumen-hover__art ~ .hover_title { margin-top: 0; }
 
-#global_hover .hover_release { color: var(--lumen-text-3) !important; font-size: 12px; }
+#global_hover .hover_release { color: var(--lumen-text-3) !important; font-size: var(--lumen-fs-small); }
 
 #global_hover #hover_desc {
-    margin: 10px 0;
+    margin: 12px 0;
     color: var(--lumen-text-2) !important;
-    font-size: 13px;
+    font-size: var(--lumen-fs-body);
     line-height: 1.5;
 }
 
-#global_hover .hover_body { margin-top: 10px; }
+#global_hover .hover_body { margin-top: 12px; }
 
 #global_hover .hover_review_summary {
     margin-block: 8px;
     padding: 0 !important;
     background: none !important;
     border: 0;
-    color: var(--lumen-muted) !important;
+    color: var(--lumen-text-2) !important;
     font: 400 var(--lumen-fs-small)/1.4 var(--lumen-font);
 }
 
@@ -275,7 +272,7 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
     font: inherit !important;
 }
 
-#global_hover .tags_title { color: var(--lumen-text-3) !important; font-size: 11px; }
+#global_hover .tags_title { color: var(--lumen-text-3) !important; font-size: var(--lumen-fs-small); }
 
 #global_hover .hover_tag_row {
     display: flex;
@@ -292,9 +289,9 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
     padding: 2px 8px !important;
     background: var(--lumen-card) !important;
     border: 1px solid var(--lumen-stroke);
-    border-radius: 6px !important;
+    border-radius: var(--lumen-radius-control) !important;
     color: var(--lumen-text-2) !important;
-    font-size: 11px !important;
+    font-size: var(--lumen-fs-small) !important;
     line-height: 16px !important;
 }
 
@@ -322,17 +319,17 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
 .DiscountsAndEventsReady > div > div > a,
 .home_section_button a,
 a.btnv6_white_transparent {
-    background: rgba(255, 255, 255, 0.06) !important;
+    background: var(--lumen-card-hover) !important;
     background-image: none !important;
     border: 1px solid var(--lumen-stroke) !important;
     border-radius: var(--lumen-radius-sm) !important;
     color: var(--lumen-text) !important;
-    transition: background var(--lumen-dur) ease;
+    transition: background var(--lumen-dur-fast) ease;
 }
 
 .DiscountsAndEventsReady > div > div > a:hover,
 .home_section_button a:hover,
-a.btnv6_white_transparent:hover { background: rgba(255, 255, 255, 0.1) !important; }
+a.btnv6_white_transparent:hover { background: var(--lumen-fill) !important; }
 
 .btnv6_white_transparent > span { background: transparent !important; color: inherit !important; }
 
@@ -344,7 +341,7 @@ a.btnv6_white_transparent:hover { background: rgba(255, 255, 255, 0.1) !importan
     background-image: none !important;
     border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius);
-    padding-bottom: 36px !important;
+    padding-bottom: 32px !important;
 }
 
 /* "+1 More" under a day */
@@ -368,9 +365,9 @@ a.btnv6_white_transparent:hover { background: rgba(255, 255, 255, 0.1) !importan
 
 /* Browse by Category: Steam's white label becomes a dark glass chip. */
 .content_hub_capsule_ctn .label_ctn .label {
-    background: rgba(16, 16, 16, 0.72) !important;
+    background: var(--lumen-scrim) !important;
     backdrop-filter: blur(12px);
-    border-radius: 6px !important;
+    border-radius: var(--lumen-radius-control) !important;
     color: var(--lumen-text) !important;
     font-family: var(--lumen-font) !important;
 }
@@ -384,5 +381,5 @@ a.btnv6_white_transparent:hover { background: rgba(255, 255, 255, 0.1) !importan
     background: var(--lumen-card) !important;
     background-image: none !important;
     border: 1px solid var(--lumen-stroke);
-    border-radius: 12px !important;
+    border-radius: var(--lumen-radius-panel) !important;
 }

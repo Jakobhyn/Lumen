@@ -18,11 +18,11 @@
     bottom: 14px;
     height: 42px !important;
     min-height: 0 !important;
-    padding: 0 28px 0 0 !important;
+    padding: 0 32px 0 0 !important;
     display: flex !important;
     justify-content: flex-end !important;
     align-items: flex-end !important;
-    gap: 10px;
+    gap: 12px;
     background: none !important;
     border: 0 !important;
     box-shadow: none !important;
@@ -49,22 +49,22 @@ div:has(> .BottomBar) {
     display: flex !important;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
     padding: 0 !important;
-    background: rgba(32, 32, 32, 0.72) !important;
+    background: var(--lumen-glass) !important;
     backdrop-filter: blur(24px) saturate(1.4);
     border: 1px solid var(--lumen-stroke-strong) !important;
     border-radius: 21px !important;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4) !important;
+    box-shadow: var(--lumen-shadow-pop) !important;
     color: var(--lumen-text) !important;
     pointer-events: auto;
     cursor: pointer;
-    transition: background var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease);
+    transition: background var(--lumen-dur-fast) ease, transform var(--lumen-dur) var(--lumen-ease);
 }
 
 .BottomBar .AddGameButton:hover,
 .BottomBar .FriendsButton:hover,
-.BottomBar .DownloadStatus > div:hover { background: rgba(58, 58, 58, 0.85) !important; }
+.BottomBar .DownloadStatus > div:hover { background: var(--lumen-glass-hover) !important; }
 
 .BottomBar .AddGameButton:active,
 .BottomBar .FriendsButton:active,
@@ -113,7 +113,7 @@ div:has(> .BottomBar) {
 /* Downloading: a pill with the game, Steam's progress bar and percentage. */
 .BottomBar .DownloadStatus > div:not(:has(.Queue)) {
     width: min(360px, 40vw) !important;
-    padding: 0 16px 0 6px !important;
+    padding: 0 16px 0 8px !important;
     justify-content: flex-start;
 }
 
@@ -132,12 +132,12 @@ div:has(> .BottomBar) {
 
 .BottomBar .DownloadStatus > div:not(:has(.Queue)) .IconBevel { display: none !important; }
 .BottomBar .DownloadStatus > div:not(:has(.Queue)) .tool-tip-source { display: flex; align-items: center; }
-.BottomBar .DownloadStatus > div:not(:has(.Queue)) > div { display: flex !important; align-items: center; gap: 10px; width: 100%; }
+.BottomBar .DownloadStatus > div:not(:has(.Queue)) > div { display: flex !important; align-items: center; gap: 12px; width: 100%; }
 
 /* Steam's black progress track becomes a faint line. */
 .BottomBar .DownloadStatus .ProgressBar { background: var(--lumen-stroke-strong) !important; border-radius: 2px; }
 
-.BottomBar .DownloadStatus > div:not(:has(.Queue)) > * { font: 12px var(--lumen-font) !important; }
+.BottomBar .DownloadStatus > div:not(:has(.Queue)) > * { font: var(--lumen-fs-small) var(--lumen-font) !important; }
 
 /* Steam's window resize grip stays reachable in the corner. */
 .window_resize_grip { z-index: 60; }
