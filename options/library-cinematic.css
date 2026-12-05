@@ -109,15 +109,15 @@
     height: 56px !important;
 }
 
-.AppDetailsMain .InPage .PlayBar .PlayButton .ButtonText { font-size: 18px !important; }
-.AppDetailsMain .InPage .PlayBar .PlayBarLabel { font-size: 16px !important; line-height: 20px !important; }
-.AppDetailsMain .InPage .PlayBar .GameStatRight > div:not(.PlayBarLabel) { font-size: 14px !important; }
+.AppDetailsMain .InPage .PlayBar .PlayButton .ButtonText { font-size: var(--lumen-fs-section) !important; }
+.AppDetailsMain .InPage .PlayBar .PlayBarLabel { font-size: var(--lumen-fs-body) !important; line-height: 20px !important; }
+.AppDetailsMain .InPage .PlayBar .GameStatRight > div:not(.PlayBarLabel) { font-size: var(--lumen-fs-body) !important; }
 .AppDetailsMain .InPage .PlayBar .GameStatIcon svg { width: 30px !important; height: 30px !important; }
 .AppDetailsMain .InPage .PlayBar .Row { min-height: 72px; }
 .AppDetailsMain .InPage .PlayBar .RightControls .MenuButton { width: 34px !important; height: 34px !important; }
 
 .AppDetailsMain .LinksSection { padding: 0 32px !important; }
-.AppDetailsMain .LinkInner .Link.Link { font-size: 15px !important; padding: 10px 18px !important; }   /* doubled: beats client.css, which loads after */
+.AppDetailsMain .LinkInner .Link.Link { font-size: var(--lumen-fs-body) !important; padding: 12px 16px !important; }   /* doubled: beats client.css, which loads after */
 
 /* "More" under the links leads to activity and achievements. */
 .lumen-more {
@@ -126,14 +126,14 @@
     align-items: center;
     gap: 2px;
     margin: 4px auto var(--lumen-gutter);
-    padding: 6px 18px 8px;
+    padding: 8px 16px 8px;
     border: 0;
     border-radius: var(--lumen-radius);
     background: transparent;
     color: var(--lumen-text-2);
-    font: 600 13px var(--lumen-font);
+    font: 600 var(--lumen-fs-body) var(--lumen-font);
     cursor: pointer;
-    transition: opacity 300ms ease, background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+    transition: opacity var(--lumen-dur) ease, background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
 }
 
 .lumen-more:hover { background: var(--lumen-card-hover); color: var(--lumen-text); }
@@ -161,17 +161,17 @@
     flex-direction: column;
     align-items: center;
     gap: 1px;
-    padding: 7px 18px 8px;
+    padding: 8px 16px 8px;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius);
     background: var(--lumen-bg);
     color: var(--lumen-text-2);
-    font: 600 13px var(--lumen-font);
+    font: 600 var(--lumen-fs-body) var(--lumen-font);
     cursor: pointer;
     opacity: 0;
     pointer-events: none;
     transform: translateY(10px);
-    transition: opacity 250ms ease, transform 250ms var(--lumen-ease), background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+    transition: opacity var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease), background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
 }
 
 .lumen-top.is-shown { opacity: 1; pointer-events: auto; transform: none; }

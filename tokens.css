@@ -60,26 +60,40 @@
     --lumen-radius-panel: 12px;
     --lumen-radius-sm: 4px;
     --lumen-radius-control: 6px;
+    /* Spacing: padding, margin and gap stay on the 4px grid
+       (4, 8, 12, 16, 24, 32, 48); tools/check.js enforces it. */
     --lumen-gutter: 24px;
     --lumen-hit: 44px;
-    --lumen-fs-body: 14px;
-    --lumen-fs-small: 12px;
-    --lumen-fs-title: 32px;
-    --lumen-fs-section: 18px;
+
+    /* Type scale: five sizes, two weights (400 and 600), sentence case. */
+    --lumen-fs-small: 12px;   /* meta, counts, badges */
+    --lumen-fs-body: 14px;    /* text, lists, buttons */
+    --lumen-fs-section: 18px; /* section and card titles, the play button */
+    --lumen-fs-title: 32px;   /* page titles */
+    --lumen-fs-display: 44px; /* the store hero */
+
     /* Elevation: resting cards, popovers and menus, large overlays */
     --lumen-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     --lumen-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.42);
     --lumen-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+
+    /* Motion: hover changes color only; movement is for what opens,
+       expands or arrives. */
     --lumen-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
-    --lumen-dur: 167ms;
+    --lumen-dur-fast: 120ms;  /* hover, color */
+    --lumen-dur: 200ms;       /* open, close, move */
+    --lumen-dur-slow: 400ms;  /* the trailer arriving */
+
+    /* Keyboard focus: one ring everywhere */
+    --lumen-focus-ring: 2px solid var(--lumen-accent);
+    --lumen-focus-offset: 2px;
+
     --lumen-button-transition:
-        background-color var(--lumen-dur) ease,
-        border-color var(--lumen-dur) ease,
-        color var(--lumen-dur) ease,
-        box-shadow var(--lumen-dur) ease,
-        opacity var(--lumen-dur) ease,
-        translate var(--lumen-dur) var(--lumen-ease),
-        transform var(--lumen-dur) var(--lumen-ease);
+        background-color var(--lumen-dur-fast) ease,
+        border-color var(--lumen-dur-fast) ease,
+        color var(--lumen-dur-fast) ease,
+        box-shadow var(--lumen-dur-fast) ease,
+        opacity var(--lumen-dur-fast) ease;
 }
 
 /* Steam's own design system, in the client and on the web.
@@ -191,7 +205,8 @@
     --color-accent-12: var(--color-blue-12) !important;
 }
 
-/* Shared feedback for native Steam buttons and Lumen's custom controls. */
+/* Shared feedback for native Steam buttons and Lumen's custom controls:
+   hover only changes color; a press sinks the button by a pixel. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     :root :is(button, .DialogButton, .PlayButton, .windowControlButton, .lumen-btn,
         .lumen-rail__btn, .lumen-settings__btn, .lumen-continue__play, .lumen-continue__page,
@@ -199,7 +214,6 @@
         a.btn_medium, a.btn_small, a.btn_large):not(:disabled, [aria-disabled="true"], [role="switch"], .Disabled) {
         transition: var(--lumen-button-transition);
 
-        &:hover { translate: 0 -1px; }
         &:active { translate: 0 1px; }
     }
 }

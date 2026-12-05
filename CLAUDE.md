@@ -33,7 +33,13 @@ Two load-order rules that cause real bugs:
 
 ## Layout of the code
 
-- **`tokens.css`**: design tokens (`--lumen-*` colors, fonts, radii, easing), injected everywhere. Use these tokens rather than raw colors.
+- **`tokens.css`**: design tokens, injected everywhere. Use them rather than raw values:
+  - **Colors:** five base colors (`frame`, `bg`, `layer`, `layer-2`, `text`) plus the accent; every other color is mixed from them. Steam's own color ramps are mapped here too.
+  - **Type:** five sizes `--lumen-fs-small|body|section|title|display` (12/14/18/32/44), weights 400 and 600, sentence case, no tracking.
+  - **Spacing:** padding, margin and gap on the 4px grid (4, 8, 12, 16, 24, 32, 48).
+  - **Motion:** `--lumen-dur-fast` for hover and color, `--lumen-dur` for opening and moving, `--lumen-dur-slow` for the trailer. Hover changes color only.
+  - **Focus:** `--lumen-focus-ring` and `--lumen-focus-offset`.
+  - **Accent:** reserved for Play and primary actions, selection and progress.
 - **`client.css`**: all client windows (main window, friends, menus, dialogs). Organized in `/* ---- Section ---- */` blocks per area.
 - **`webkit.css`**: store and community pages.
 - **`signin.css`**: the sign-in / account-chooser window.
@@ -68,6 +74,7 @@ Fixtures are trimmed copies of real Steam markup.
 - CSS `url()`s resolve.
 - Scripts pass `node --check`.
 - RootColors values are `#rrggbb`.
+- Theme CSS stays on the type, spacing and motion scales.
 - Option rules collide with no base rules.
 - With `--tag vX.Y.Z`, the tag matches `skin.json`'s `version`.
 

@@ -15,9 +15,9 @@ html.lumen-hero-on {
     --lumen-hero-edge: clamp(16px, calc(5vw - 16px), 48px);
     --lumen-hero-panel: 400px;
     --lumen-hero-gap: 12px;
-    --lumen-hero-title-size: 44px;
+    --lumen-hero-title-size: var(--lumen-fs-display);
     --lumen-hero-mobile-title-size: 24px;
-    --lumen-hero-price-size: 30px;
+    --lumen-hero-price-size: var(--lumen-fs-title);
     --lumen-review-row: 48px;
     --lumen-review-heading-size: 16px;
     overflow-x: clip;
@@ -96,7 +96,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
 .lumen-hero__box {
     display: grid;
     gap: var(--lumen-hero-gap);
-    padding: 20px;
+    padding: 24px;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius);
     background: var(--lumen-glass);
@@ -107,15 +107,15 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
 .lumen-chip {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     height: 26px;
-    padding: 0 10px;
+    padding: 0 12px;
     box-sizing: border-box;
     border: 0;
     border-radius: var(--lumen-radius-control);
     background: var(--lumen-card-hover);
     color: var(--lumen-text-2);
-    font: 500 12px/16px var(--lumen-font);
+    font: 500 var(--lumen-fs-small)/16px var(--lumen-font);
 }
 
 .lumen-hero__badges .lumen-chip--deal { background: var(--lumen-accent-soft); color: var(--lumen-accent); }
@@ -126,7 +126,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     color: var(--lumen-on-accent);
     background: var(--lumen-accent);
     border-radius: var(--lumen-radius-control);
-    padding: 0 6px;
+    padding: 0 8px;
     font-weight: 600;
 }
 
@@ -151,7 +151,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     text-align: start;
     overflow-wrap: anywhere;
     cursor: pointer;
-    transition: color var(--lumen-dur) var(--lumen-ease);
+    transition: color var(--lumen-dur-fast) var(--lumen-ease);
 }
 
 :is(.lumen-review__action:not([aria-disabled="true"]), .lumen-review__details):is(:hover, :focus-visible, :active, [aria-expanded="true"]) {
@@ -196,7 +196,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     align-content: center;
     gap: 2px var(--lumen-hero-gap);
     min-block-size: var(--lumen-review-row);
-    padding-block: 6px;
+    padding-block: 8px;
     box-sizing: border-box;
 }
 
@@ -248,10 +248,10 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     border-block-start: 1px solid var(--lumen-stroke-strong);
     padding-block-start: var(--lumen-hero-gap);
 }
-.lumen-hero__price { display: flex; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; }
+.lumen-hero__price { display: flex; align-items: baseline; gap: 12px; font-variant-numeric: tabular-nums; }
 .lumen-hero__price:empty { display: none; }
 .lumen-hero__final { font: 600 var(--lumen-hero-price-size)/1 var(--lumen-font-display); color: var(--lumen-text); }
-.lumen-hero__price s { color: var(--lumen-text-3); font-size: 14px; }
+.lumen-hero__price s { color: var(--lumen-text-3); font-size: var(--lumen-fs-body); }
 
 .lumen-hero__actions { display: grid; gap: 8px; }
 .lumen-hero__more { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -266,14 +266,14 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     gap: 8px;
     min-height: var(--lumen-hit);
     min-width: var(--lumen-hit);
-    padding: 0 20px;
+    padding: 0 24px;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius-control);
     background: var(--lumen-card);
     color: var(--lumen-text);
-    font: 600 14px var(--lumen-font);
+    font: 600 var(--lumen-fs-body) var(--lumen-font);
     cursor: pointer;
-    transition: background var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease);
+    transition: background var(--lumen-dur-fast) ease, transform var(--lumen-dur) var(--lumen-ease);
 }
 
 .lumen-btn:hover { background: var(--lumen-card-hover); }
@@ -287,7 +287,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     stroke: currentColor;
     stroke-width: 1.4;
     stroke-linejoin: round;
-    transition: fill var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease);
+    transition: fill var(--lumen-dur-fast) ease, transform var(--lumen-dur) var(--lumen-ease);
 }
 
 .lumen-wish.is-on svg { fill: currentColor; }
@@ -304,7 +304,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
 
 .lumen-btn--subtle {
     height: 32px;
-    padding: 0 14px;
+    padding: 0 16px;
     background: var(--lumen-card);
     backdrop-filter: none;
     font-weight: 500;
@@ -349,17 +349,17 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
 .lumen-facts__item dd {
     margin: 0;
     color: var(--lumen-text);
-    font-size: 14px;
+    font-size: var(--lumen-fs-body);
 }
 
 .lumen-facts__item dd a { color: inherit; text-decoration: none; }
-.lumen-facts__item dd a:hover { color: var(--lumen-accent); }
+.lumen-facts__item dd a:hover { color: var(--lumen-text); }
 
 .lumen-facts__tags {
     display: flex;
     flex: 1;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
 }
 
 .lumen-tag {
@@ -371,10 +371,10 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     border-radius: var(--lumen-radius-control);
     background: var(--lumen-card);
     color: var(--lumen-text-2);
-    font: 11px var(--lumen-font);
+    font: var(--lumen-fs-small) var(--lumen-font);
     text-decoration: none;
     cursor: pointer;
-    transition: background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+    transition: background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
 }
 
 .lumen-tag:hover { background: var(--lumen-card-hover); color: var(--lumen-text); }
@@ -383,7 +383,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
 /* ---- media strip ---- */
 
 .lumen-media {
-    margin-bottom: 40px;
+    margin-bottom: 48px;
     scroll-margin-top: 80px;
 }
 
@@ -391,7 +391,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
 .lumen-media .lumen-media__title {
     display: flex;
     align-items: baseline;
-    gap: 10px;
+    gap: 12px;
     margin: 0 0 16px !important;
     color: var(--lumen-text) !important;
     font: 600 var(--lumen-fs-section)/1.2 var(--lumen-font-display) !important;
@@ -399,7 +399,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     letter-spacing: 0 !important;
 }
 
-.lumen-media__title small { color: var(--lumen-text-3); font: 12px var(--lumen-font); }
+.lumen-media__title small { color: var(--lumen-text-3); font: var(--lumen-fs-small) var(--lumen-font); }
 
 .lumen-media__rail { position: relative; }
 
@@ -432,12 +432,9 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 400ms var(--lumen-ease), filter var(--lumen-dur) ease;
+    transition: transform var(--lumen-dur-slow) var(--lumen-ease), filter var(--lumen-dur-fast) ease;
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .lumen-media__item:hover img { transform: scale(1.03); }
-}
 
 .lumen-media__play {
     position: absolute;
@@ -472,7 +469,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     background: var(--lumen-bg);
     color: var(--lumen-text);
     cursor: pointer;
-    transition: background var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease);
+    transition: background var(--lumen-dur-fast) ease, transform var(--lumen-dur) var(--lumen-ease);
 }
 
 .lumen-media__nav:hover,
@@ -533,7 +530,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     left: 0;
     right: 0;
     color: var(--lumen-text-2);
-    font-size: 13px;
+    font-size: var(--lumen-fs-body);
     text-align: center;
 }
 
@@ -543,13 +540,13 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
 .lumen-viewer__btn.is-next { right: 28px; top: 50%; margin-top: -20px; }
 
 :is(.lumen-btn, .lumen-tag, .lumen-media__item, .lumen-media__nav, .lumen-viewer__btn):focus-visible {
-    outline: 2px solid var(--lumen-accent);
-    outline-offset: 2px;
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
 }
 
 :is(.lumen-review__action, .lumen-review__details):focus-visible {
-    outline: 2px solid var(--lumen-text-2);
-    outline-offset: 2px;
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
     border-radius: var(--lumen-radius-control);
 }
 
