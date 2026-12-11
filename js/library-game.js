@@ -1,6 +1,8 @@
 // Lumen: a library game page belongs to its game.
 // With the Game accent, the page takes its colour from the game's hero art
-// (shared/game-color.js) and gives it back when you leave the page.
+// (shared/game-color.js) and gives it back when you leave the page. The same
+// goes for a store game page, which is a browser view above the client: the
+// rail, header and buttons around it wear the game's colour too.
 (() => {
     if (window.__lumenLibraryGame) return;
     window.__lumenLibraryGame = true;
@@ -14,7 +16,7 @@
     const LEFT_PAGE = 300, NO_ART = 2000;
     let clearing = null, clearingAfter;
 
-    function color(appid, url, onPage) {
+    function color(appid, url, onPage, fromStore) {
         const lib = window.LumenGameColor;
         if (!appid) {
             const after = onPage ? NO_ART : LEFT_PAGE;
@@ -32,12 +34,25 @@
         clearing = null;
         if (appid === current) return;
         current = appid;
-        lib?.fromImage(url, appid).then(c => {
+        (fromStore ? lib?.forApp(appid) : lib?.fromImage(url, appid))?.then(c => {
             if (current === appid) lib.apply(c);
         });
     }
 
+    // The store view is in front when the client's own content is hidden;
+    // Millennium's browser manager knows its address.
+    const STORE_APP = /^https:\/\/store\.steampowered\.com\/app\/(\d+)/;
+    function storeView() {
+        const local = document.querySelector(".LocalContentContainer");
+        if (!local || getComputedStyle(local).display !== "none") return null;
+        const url = (window.opener || window).MainWindowBrowserManager?.m_URL;
+        return { appid: STORE_APP.exec(typeof url === "string" ? url : "")?.[1] || null };
+    }
+
     function update() {
+        // In front of the client's own pages, the store view decides.
+        const store = storeView();
+        if (store) return color(store.appid, null, false, true);
         const main = document.querySelector(".AppDetailsMain");
         const img = main?.querySelector(".HeaderBackgroundImage .ImgContainer img:not(.ImgBlur)");
         const appid = img && APP_ID.exec(img.src)?.[1];
@@ -51,4 +66,6 @@
         requestAnimationFrame(() => { queued = false; update(); });
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
     update();
+    // Going to another store page changes nothing in the client's own DOM.
+    setInterval(update, 750);
 })();
