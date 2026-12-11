@@ -72,6 +72,16 @@
         return e;
     };
 
+    // With the "Game" accent, the banner's Play takes the game's colour, like
+    // its page does.
+    function tint(banner) {
+        const color = window.LumenGameColor?.enabled() ? banner.lumenColor : null;
+        for (const [name, value] of [["--lumen-accent", color?.accent], ["--lumen-on-accent", color?.ink]]) {
+            if (value) banner.style.setProperty(name, value);
+            else banner.style.removeProperty(name);
+        }
+    }
+
     function build(app) {
         const banner = el("section", "lumen-continue");
         banner.dataset.appid = app.appid;
@@ -79,6 +89,9 @@
         try { shared().appDetailsStore?.RequestAppDetails?.(app.appid); } catch { /* best effort */ }
         const art = el("img", "lumen-continue__art");
         art.alt = "";
+        art.addEventListener("load", () => {
+            window.LumenGameColor?.fromImage(art.src, app.appid).then(color => { banner.lumenColor = color; tint(banner); });
+        });
         load(art, app.appid, "hero", () => { art.src = `${CDN}/${app.appid}/header.jpg`; });
 
         const body = el("div", "lumen-continue__body");
@@ -114,7 +127,7 @@
         const app = lastPlayed();
         const current = updates.parentElement.querySelector(":scope > .lumen-continue");
         if (!app) { current?.remove(); return; }
-        if (current && current.dataset.appid === String(app.appid)) return;
+        if (current && current.dataset.appid === String(app.appid)) { tint(current); return; }
         const banner = build(app);
         if (current) current.replaceWith(banner);
         else updates.before(banner);

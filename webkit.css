@@ -19,6 +19,28 @@ body.v6 .game_page_background,
 
 body.v6 .game_page_background.game { background-image: none !important; }
 
+/* No italic hints in the store either. */
+input::placeholder,
+textarea::placeholder,
+input:placeholder-shown,
+textarea:placeholder-shown { font-style: normal !important; }
+
+/* Front page sale art: it fades into the page instead of ending in hard
+   edges and black bars (Steam's art is 1850px wide, centred). */
+.home_page_body_ctn.has_takeover .page_background_holder {
+    -webkit-mask-image:
+        linear-gradient(to right, transparent calc(50% - 925px), #000 calc(50% - 725px), #000 calc(50% + 725px), transparent calc(50% + 925px)),
+        linear-gradient(to top, transparent, #000 96px);
+    -webkit-mask-composite: source-in;
+}
+
+.menu_takeover_background img {
+    -webkit-mask-image:
+        linear-gradient(to right, transparent calc(50% - 925px), #000 calc(50% - 725px), #000 calc(50% + 725px), transparent calc(50% + 925px)),
+        linear-gradient(to bottom, transparent, #000 24px);
+    -webkit-mask-composite: source-in;
+}
+
 /* Steam Support uses an arrow image on its wizard navigation buttons. */
 #wizard_contents .help_wizard_button {
     background-color: var(--lumen-layer) !important;

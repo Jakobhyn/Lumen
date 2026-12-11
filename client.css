@@ -40,6 +40,43 @@ body {
 ::-webkit-scrollbar-thumb:hover { background: var(--lumen-fill-strong) !important; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent !important; }
 
+/* ---- Type ---- */
+
+/* Lumen never tracks text out or sets hints in italics; Steam does both in
+   list headers, download stats and empty fields. */
+* { letter-spacing: normal !important; }
+
+input::placeholder,
+textarea::placeholder,
+input:placeholder-shown,
+textarea:placeholder-shown { font-style: normal !important; }
+
+/* ---- Icons ---- */
+
+/* Steam's solid arrows and bottom-bar glyphs become the same line icons as
+   the rail. */
+.SuperNav > svg.Arrow {
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m13 6 6 6-6 6'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+
+.SuperNav > svg.Arrow > * { display: none; }
+.SuperNav > svg.Arrow.Disabled { opacity: 0.35; }
+
+.BottomBar .AddGameButton .Icon,
+.BottomBar .FriendsButton .Icon,
+.BottomBar .DownloadStatus > div:has(.Queue) .Icon { background: currentColor; }
+
+.BottomBar .AddGameButton .Icon > svg,
+.BottomBar .FriendsButton .Icon > svg,
+.BottomBar .DownloadStatus > div:has(.Queue) .Icon > svg { visibility: hidden; }
+
+.BottomBar .AddGameButton .Icon { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14'/%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+.BottomBar .FriendsButton .Icon { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V15h0a2 2 0 0 1-2-2Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+.BottomBar .DownloadStatus > div:has(.Queue) .Icon { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11'/%3E%3Cpath d='m7.5 10.5 4.5 4.5 4.5-4.5'/%3E%3Cpath d='M5 19.5h14'/%3E%3C/svg%3E") center / contain no-repeat; }
+
 /* ---- Window frame ---- */
 
 .ForceOpaqueBackground,
@@ -1034,21 +1071,23 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     box-shadow: var(--lumen-shadow-pop);
 }
 
-/* "Today" / "Yesterday" as a chip at the bottom left of the picture (the
-   top left holds some events' own icon). */
-.PartnerEventRowCapsule .EventTime {
-    position: absolute;
-    top: 148px;
-    left: 8px;
-    z-index: 2;
+/* "This week", "Yesterday" or an event's dates sit under the picture, where
+   they cover none of its lettering. */
+.PartnerEventRowCapsule .EventTime,
+.PartnerEventRowCapsule .EventTimeSpan {
+    position: static !important;
     width: auto !important;
-    padding: 2px 8px;
-    border-radius: var(--lumen-radius-control);
-    background: var(--lumen-glass);
-    backdrop-filter: blur(12px);
-    color: var(--lumen-text) !important;
-    font: 600 var(--lumen-fs-small)/14px var(--lumen-font);
+    padding: 0 !important;
+    background: none !important;
+    backdrop-filter: none !important;
+    color: var(--lumen-text-3) !important;
+    font: var(--lumen-fs-small)/16px var(--lumen-font);
+    text-align: start;
 }
+
+.PartnerEventRowCapsule .EventTime { order: 1; margin: 8px 12px 0; }
+.PartnerEventRowCapsule .EventTimeSpan { margin: 8px 12px 0; }
+.PartnerEventRowCapsule:has(.EventTimeSpan) .EventTime { display: none; }
 
 /* Steam rings the picture of a hovered or focused item (orange); the whole
    card shows that instead, in the accent. */
@@ -1063,7 +1102,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .PartnerEventRowCapsule.PartnerEventRowCapsule:focus-within,
 .PartnerEventRowCapsule.PartnerEventRowCapsule:has(.gpfocus) { border-color: var(--lumen-accent); }
 
-.PartnerEventRowCapsule .PartnerEventRowCapsule_TextCtn { padding: 12px 12px 2px; }
+.PartnerEventRowCapsule .PartnerEventRowCapsule_TextCtn { order: 2; padding: 4px 12px 2px; }
 
 .PartnerEventRowCapsule .PartnerEventRowCapsule_TextTitle {
     color: var(--lumen-text) !important;
@@ -1073,6 +1112,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 /* The game line (icon and name) sits at the bottom of the card, without
    Steam's grey box. */
 .PartnerEventRowCapsule .PartnerEventRowCapsule_TextCtn ~ * {
+    order: 3;
     margin: auto 12px 0 !important;
     padding: 0 !important;
     background: none !important;
@@ -1149,10 +1189,10 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 .lumen-continue__play,
 .lumen-continue__page {
-    height: 40px;
+    height: 48px;
     padding: 0 24px;
     border: 1px solid var(--lumen-stroke-strong);
-    border-radius: var(--lumen-radius-sm);
+    border-radius: var(--lumen-radius-pill);
     background: var(--lumen-glass);
     backdrop-filter: blur(16px);
     color: var(--lumen-text);
@@ -1162,13 +1202,14 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 }
 
 .lumen-continue__play {
-    min-width: 120px;
+    min-width: 160px;
+    font-size: var(--lumen-fs-section);
     border-color: transparent;
     background: var(--lumen-accent);
     color: var(--lumen-on-accent);
 }
 
-.lumen-continue__play:hover { background: var(--lumen-accent-hover); }
+.lumen-continue__play:hover { background: color-mix(in srgb, var(--lumen-accent) 86%, var(--lumen-on-accent)); }
 .lumen-continue__page:hover { background: var(--lumen-layer-2); }
 .lumen-continue__play:active,
 .lumen-continue__page:active { transform: scale(0.97); box-shadow: none; }
@@ -1567,11 +1608,16 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 /* Empty queue */
 .DownloadsPage .EmptyTransfers {
-    padding: 16px 24px;
-    border: 1px dashed var(--lumen-stroke-strong);
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 12px 16px;
+    border: 0;
     border-radius: var(--lumen-radius);
+    background: var(--lumen-card);
     color: var(--lumen-text-3) !important;
 }
+
+.DownloadsPage .TopSection .EmptyTransfers { background: none; }
 
 /* "Smallest first" in the Up Next header (js/downloads-sort.js): a small
    accent-tinted pill at the far right of the header. */
