@@ -75,7 +75,7 @@
             }
         },
         "Layout": {
-            "description": "Classic: one row on top with the Lumen logo (opens the Steam menu), back/forward, the Store/Library/Community/profile tabs and a search. Sidebar: the tabs move into a slim column on the left edge, with Downloads, Friends & Chat and Settings at its bottom.",
+            "description": "Sidebar moves the tabs, Downloads, Friends and Settings into a slim column on the left. Classic keeps one row on top",
             "tab": "Window",
             "default": "Classic",
             "values": {
@@ -98,7 +98,7 @@
             }
         },
         "Bottom bar": {
-            "description": "Floating: the bar at the bottom of the window goes away; Add a Game, Downloads and Friends & Chat float as round buttons (downloads widen into a progress pill). Classic: Steam's bar.",
+            "description": "Floating swaps Steam's bottom bar for three round buttons in the corner",
             "tab": "Window",
             "default": "Floating",
             "values": {
@@ -114,7 +114,7 @@
             }
         },
         "Startup screen": {
-            "description": "On: a Lumen status screen stays visible until Steam is ready. Off: Steam's own start.",
+            "description": "Show Lumen's status screen until Steam is ready",
             "tab": "Window",
             "default": "On",
             "values": {
@@ -130,7 +130,7 @@
             }
         },
         "Library page": {
-            "description": "Cinematic: the game fills the first screen (trailer or art), with a large logo, a bigger play bar and links, and a More button that glides down to activity and achievements. Classic: Steam's header.",
+            "description": "Cinematic fills the first screen with the game, its logo and a larger play bar",
             "tab": "Library",
             "default": "Cinematic",
             "values": {
@@ -152,7 +152,7 @@
             }
         },
         "Library trailer": {
-            "description": "On: the game page plays the store trailer muted behind the logo and play bar, with the art as poster until it starts. Off: only the art.",
+            "description": "Play the store trailer, muted, behind the logo on game pages",
             "tab": "Library",
             "default": "On",
             "values": {
@@ -168,7 +168,7 @@
             }
         },
         "Continue banner": {
-            "description": "On: the library home starts with a large banner of the game you played last, with its art, logo, playtime and a Play button. Off: Steam's home as it is.",
+            "description": "Start the library home with the game you played last",
             "tab": "Library",
             "default": "On",
             "values": {
@@ -184,7 +184,7 @@
             }
         },
         "Store trailer": {
-            "description": "Cinematic: a game's store page plays its trailer muted across the window. Still: a screenshot instead of the video. Classic: Steam's own layout.",
+            "description": "Cinematic plays the trailer muted, Still shows a screenshot, Classic keeps Steam's layout",
             "tab": "Store",
             "default": "Cinematic",
             "values": {
