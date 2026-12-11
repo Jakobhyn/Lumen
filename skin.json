@@ -129,6 +129,22 @@
                 "Off": {}
             }
         },
+        "Trailer autoplay": {
+            "description": "On plays trailers on library and store game pages, Off keeps the picture still until you press play",
+            "tab": "Window",
+            "default": "On",
+            "values": {
+                "On": {},
+                "Off": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/autoplay-off.css"
+                    }
+                }
+            }
+        },
         "Library page": {
             "description": "Cinematic fills the first screen with the game, its logo and a larger play bar",
             "tab": "Library",

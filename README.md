@@ -31,6 +31,7 @@ The palette button in the header (or in the left rail) opens **Lumen's accent co
 | Window | Layout | Classic (default), Sidebar |
 | Window | Bottom bar | Floating (default), Classic |
 | Window | Startup screen | On (default), Off |
+| Window | Trailer autoplay | On (default), Off: the picture stays still and a round button starts the trailer |
 | Library | Library page | Cinematic (default), Classic |
 | Library | Library trailer | On (default), Off |
 | Library | Continue banner | On (default), Off |

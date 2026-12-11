@@ -10,6 +10,10 @@ const CONDITIONS = {
         Custom: {} } },
     Header: { tab: "Window", description: "Compact or Classic.", default: "Compact", values: { Compact: {}, Classic: {} } },
     "Startup screen": { tab: "Window", default: "On", values: { On: {}, Off: {} } },
+    "Trailer autoplay": { tab: "Window", default: "On", values: {
+        On: {},
+        Off: { TargetCss: { affects: [".*"], src: "options/autoplay-off.css" } },
+    } },
     "Store trailer": { tab: "Store", default: "Cinematic", values: { Cinematic: {}, Still: {}, Classic: {} } },
     "Bottom bar": { tab: "Window", default: "Floating", values: {
         Floating: { TargetCss: { affects: ["^(Steam|Steam Games List)$"], src: "options/bottom-floating.css" } },
@@ -67,7 +71,7 @@ test("adds a header button that opens the page with the accent colors only", asy
     assert.strictEqual($(w, ".lumen-settings__name").textContent, "Violet");
     // The saved color wins over the default.
     assert.strictEqual($(w, '.lumen-settings__swatch[aria-checked="true"]').getAttribute("aria-label"), "Violet");
-    assert.deepStrictEqual($$(w, ".lumen-settings button").map(b => b.className).filter(c => !/swatch|close|well/.test(c)), []);
+    assert.deepStrictEqual($$(w, ".lumen-settings button").map(b => b.className).filter(c => !/swatch|close|well|switch/.test(c)), []);
 });
 
 test("a color is saved and its stylesheet swapped right away", async () => {
@@ -291,4 +295,54 @@ test("the switch tries again in the same session when Millennium comes up late",
     await tick(2100);
     assert.ok(calls.some(c => c[0] === "Core_ChangeCondition" && c[1].newData === "Game"));
     assert.strictEqual(w.localStorage.getItem("lumen.accentMigrated"), "1");
+});
+
+test("the page has a switch for trailer autoplay, on by default", async () => {
+    const { w } = client();
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    w.LumenSettings.open();
+    await tick(30);
+    const sw = $(w, ".lumen-settings__switch");
+    assert.strictEqual(sw.getAttribute("role"), "switch");
+    assert.strictEqual(sw.getAttribute("aria-checked"), "true");
+    assert.match($(w, ".lumen-settings__row").textContent, /Autoplay trailers/);
+});
+
+test("the switch saves Off, applies it here at once and switches back", async () => {
+    const { w, calls } = client({ Accent: "Violet" });
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    w.LumenSettings.open();
+    await tick(30);
+    $(w, ".lumen-settings__switch").click();
+    await tick(10);
+    const save = calls.filter(c => c[0] === "Core_ChangeCondition").at(-1)[1];
+    assert.deepStrictEqual({ ...save }, { theme: "Lumen", newData: "Off", condition: "Trailer autoplay" });
+    assert.ok($(w, 'link[href$="options/autoplay-off.css"]'), "stylesheet added");
+    assert.strictEqual($(w, ".lumen-settings__switch").getAttribute("aria-checked"), "false");
+    $(w, ".lumen-settings__switch").click();
+    await tick(10);
+    const back = calls.filter(c => c[0] === "Core_ChangeCondition").at(-1)[1];
+    assert.strictEqual(back.newData, "On");
+    assert.strictEqual($(w, ".lumen-settings__switch").getAttribute("aria-checked"), "true");
+});
+
+test("a saved Off shows the switch off", async () => {
+    const { w } = client({ Accent: "Violet", "Trailer autoplay": "Off" });
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    w.LumenSettings.open();
+    await tick(30);
+    assert.strictEqual($(w, ".lumen-settings__switch").getAttribute("aria-checked"), "false");
+});
+
+test("the switch speaks German", async () => {
+    const { w } = client();
+    w.history.replaceState(null, "", "/index.html?LANGUAGE=german");
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    w.LumenSettings.open();
+    await tick(30);
+    assert.match($(w, ".lumen-settings__row").textContent, /Trailer automatisch abspielen/);
 });

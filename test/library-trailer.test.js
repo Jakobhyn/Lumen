@@ -211,3 +211,48 @@ test("the button sits in the header capsule, outside the moving picture", async 
     assert.ok(toggle(w).parentElement.classList.contains("TopCapsule"));
     assert.strictEqual(w.document.querySelectorAll(".lumen-trailer-toggle").length, 1);
 });
+
+// ---- Trailer autoplay: Off ----
+
+function clientManual(appid, extra = {}) {
+    return client(appid, { ...extra, before: w => {
+        w.document.documentElement.style.setProperty("--lumen-autoplay", "off");
+        extra.before?.(w);
+    } });
+}
+
+test("autoplay off: the art stays still and the button offers to play", async () => {
+    const { w, played, requests } = clientManual(1942280);
+    await tick(50);
+    assert.deepStrictEqual(played, []);
+    assert.strictEqual(videos(w).length, 0);
+    assert.strictEqual(requests.length, 1, "the trailer is still looked up so the button can start it");
+    assert.strictEqual(toggle(w).getAttribute("aria-label"), "Play trailer");
+});
+
+test("autoplay off: the button starts the trailer, and a second click stops it again", async () => {
+    const { w, played } = clientManual(1942280);
+    await tick(50);
+    toggle(w).click();
+    await tick(50);
+    assert.deepStrictEqual(played, ["https://video.test/1942280/main/dash_h264.mpd"]);
+    assert.strictEqual(w.localStorage.getItem("lumen.trailerPaused"), "0");
+    assert.strictEqual(toggle(w).getAttribute("aria-label"), "Pause trailer");
+    toggle(w).click();
+    assert.strictEqual(w.localStorage.getItem("lumen.trailerPaused"), null, "back to the default, nothing to remember");
+    assert.strictEqual(toggle(w).getAttribute("aria-label"), "Play trailer");
+});
+
+test("autoplay off: a trailer the viewer started keeps playing on the next game", async () => {
+    const { w, played } = clientManual(1942280, { before: w => w.localStorage.setItem("lumen.trailerPaused", "0") });
+    await tick(50);
+    assert.strictEqual(played.length, 1);
+    assert.strictEqual(toggle(w).getAttribute("aria-label"), "Pause trailer");
+});
+
+test("autoplay on stays the default: no variable, the trailer plays", async () => {
+    const { w, played } = client(1942280);
+    await tick(50);
+    assert.strictEqual(played.length, 1);
+    assert.strictEqual(w.localStorage.getItem("lumen.trailerPaused"), null);
+});

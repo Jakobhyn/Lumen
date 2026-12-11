@@ -2418,6 +2418,44 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 }
 
 .lumen-settings__picker { margin-top: 16px; }
+
+/* Trailer autoplay: a label and hint with a switch at the end. */
+.lumen-settings__row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.lumen-settings__rowtext { min-width: 0; }
+.lumen-settings__hint { margin: 4px 0 0; color: var(--lumen-text-2); font-size: var(--lumen-fs-small); line-height: 1.5; }
+
+.lumen-settings__switch {
+    flex: none;
+    position: relative;
+    width: 44px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius-pill);
+    background: var(--lumen-well);
+    cursor: pointer;
+    transition: background var(--lumen-dur-fast) ease;
+}
+
+.lumen-settings__switch[aria-checked="true"] { background: var(--lumen-accent); border-color: transparent; }
+
+.lumen-settings__knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--lumen-radius-pill);
+    background: var(--lumen-text);
+    transition: transform var(--lumen-dur-fast) ease;
+}
+
+.lumen-settings__switch[aria-checked="true"] .lumen-settings__knob { transform: translateX(20px); background: var(--lumen-on-accent); }
+
+.lumen-settings__switch:focus-visible {
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
+}
 .lumen-settings__picker[hidden] { display: none; }
 
 /* Saturation left to right, brightness bottom to top, in the chosen hue. */
