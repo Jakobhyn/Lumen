@@ -4,7 +4,10 @@ const assert = require("node:assert");
 const { page, load, tick } = require("./helpers");
 
 const CONDITIONS = {
-    Accent: { tab: "Colors", default: "Game", values: { Game: {}, Windows: {}, Sky: {}, Violet: {}, Custom: {} } },
+    Accent: { tab: "Colors", default: "Game", values: { Game: {}, Windows: {},
+        Sky: { TargetCss: { affects: ["^Steam$"], src: "options/accent-sky.css" } },
+        Violet: { TargetCss: { affects: ["^Steam$"], src: "options/accent-violet.css" } },
+        Custom: {} } },
     Header: { tab: "Window", description: "Compact or Classic.", default: "Compact", values: { Compact: {}, Classic: {} } },
     "Startup screen": { tab: "Window", default: "On", values: { On: {}, Off: {} } },
     "Store trailer": { tab: "Store", default: "Cinematic", values: { Cinematic: {}, Still: {}, Classic: {} } },
@@ -22,7 +25,7 @@ function client(chosen = { Accent: "Violet", Header: "Classic" }) {
     const w = page(`<div class="TopBar"><div class="TitleBarControls"><div class="bell"></div></div></div>`,
         { url: "https://steamloopback.host/index.html?LANGUAGE=english" });
     w.document.title = "Steam";
-    for (const src of ["options/bottom-floating.css", "tokens.css", "client.css"]) {
+    for (const src of ["options/accent-violet.css", "tokens.css", "client.css"]) {
         const l = w.document.createElement("link");
         l.rel = "stylesheet";
         l.href = "https://millennium.host/v1/themes/Lumen/" + src;
@@ -36,6 +39,7 @@ function client(chosen = { Accent: "Violet", Header: "Classic" }) {
                     calls.push([method, args]);
                     if (method === "Core_GetActiveTheme") return JSON.stringify({ data: { Conditions: CONDITIONS } });
                     if (method === "Core_GetStartConfig") return JSON.stringify({ conditions: { Lumen: chosen } });
+                    if (method === "Core_GetThemeColorOptions") return JSON.stringify([{ color: "--lumen-user-accent", hex: "#112233", type: 5 }]);
                     return JSON.stringify({ success: true });
                 },
             },
@@ -49,7 +53,7 @@ function client(chosen = { Accent: "Violet", Header: "Classic" }) {
 const $ = (w, s) => w.document.querySelector(s);
 const $$ = (w, s) => [...w.document.querySelectorAll(s)];
 
-test("adds a header button that opens the page with every option", async () => {
+test("adds a header button that opens the page with the accent colors only", async () => {
     const { w } = client();
     load(w, "js/lumen-settings.js");
     await tick(30);
@@ -57,52 +61,29 @@ test("adds a header button that opens the page with every option", async () => {
     assert.ok(btn);
     btn.click();
     await tick(30);
-    assert.ok($(w, ".lumen-settings"));
     assert.ok($(w, ".lumen-settings .lumen-settings__panel"));
-    assert.deepStrictEqual($$(w, ".lumen-settings__card > .lumen-settings__title").map(e => e.textContent), ["Accent color", "Window", "Store", "Library"]);
-    assert.strictEqual($$(w, ".lumen-settings__swatch").length, 5);
-    assert.strictEqual($(w, '.lumen-settings__swatch[aria-checked="true"]').title, "Violet");
-    // Saved values win over defaults; two-state On/Off options are switches.
-    assert.strictEqual($(w, '.lumen-settings__seg[aria-checked="true"]').textContent, "Classic");
-    assert.strictEqual($(w, ".lumen-settings__toggle").getAttribute("aria-checked"), "true");
+    assert.strictEqual($(w, ".lumen-settings__heading").textContent, "Accent color");
+    assert.deepStrictEqual($$(w, ".lumen-settings__swatch").map(e => e.title), ["Game", "Windows", "Sky", "Violet", "Custom"]);
+    assert.strictEqual($(w, ".lumen-settings__name").textContent, "Violet");
+    // The saved color wins over the default.
+    assert.strictEqual($(w, '.lumen-settings__swatch[aria-checked="true"]').getAttribute("aria-label"), "Violet");
+    assert.deepStrictEqual($$(w, ".lumen-settings button").map(b => b.className).filter(c => !/swatch|close|well/.test(c)), []);
 });
 
-test("a CSS option applies right away in this window", async () => {
-    const { w } = client();
-    load(w, "js/lumen-settings.js");
-    await tick(30);
-    w.LumenSettings.open();
-    await tick(30);
-    const seg = v => $$(w, ".lumen-settings__row[data-name='Bottom bar'] .lumen-settings__seg").find(b => b.textContent === v);
-    seg("Classic").click();
-    await tick(10);
-    assert.strictEqual($(w, 'link[href$="options/bottom-floating.css"]'), null, "stylesheet removed");
-    seg("Floating").click();
-    await tick(10);
-    const link = $(w, 'link[href$="options/bottom-floating.css"]');
-    link.dispatchEvent(new w.Event("load"));
-    assert.ok(link, "stylesheet back");
-    assert.ok(link.nextElementSibling.href.endsWith("tokens.css"), "before the base CSS");
-    assert.ok(!$(w, ".lumen-settings").classList.contains("has-pending"), "no reload needed");
-});
-
-test("a choice is saved through Millennium and asks for a reload", async () => {
+test("a color is saved and its stylesheet swapped right away", async () => {
     const { w, calls } = client();
     load(w, "js/lumen-settings.js");
     await tick(30);
     w.LumenSettings.open();
     await tick(30);
-    $$(w, ".lumen-settings__seg").find(b => b.textContent === "Still").click();
+    $(w, '.lumen-settings__swatch[aria-label="Sky"]').click();
     await tick(10);
-    assert.deepStrictEqual({ ...calls.find(c => c[0] === "Core_ChangeCondition")[1] }, { theme: "Lumen", newData: "Still", condition: "Store trailer" });
-    assert.strictEqual($$(w, ".lumen-settings__seg").find(b => b.textContent === "Still").getAttribute("aria-checked"), "true");
-    assert.ok(!$(w, ".lumen-settings").classList.contains("has-pending"));
-    // Turning off a script that can't switch itself off needs a reload.
-    $(w, ".lumen-settings__row[data-name='Continue banner'] .lumen-settings__toggle").click();
-    await tick(10);
-    assert.ok($(w, ".lumen-settings").classList.contains("has-pending"));
-    $(w, ".lumen-settings__btn--accent").click();
-    assert.ok(calls.some(c => c[0] === "reload"));
+    assert.deepStrictEqual({ ...calls.find(c => c[0] === "Core_ChangeCondition")[1] }, { theme: "Lumen", newData: "Sky", condition: "Accent" });
+    const link = $(w, 'link[href$="options/accent-sky.css"]');
+    assert.ok(link, "new stylesheet");
+    link.dispatchEvent(new w.Event("load"));
+    assert.strictEqual($(w, 'link[href$="options/accent-violet.css"]'), null, "old one gone once the new one is in");
+    assert.ok(link.nextElementSibling.href.endsWith("tokens.css"), "before the base CSS");
 });
 
 test("the accent previews right away", async () => {
@@ -111,7 +92,7 @@ test("the accent previews right away", async () => {
     await tick(30);
     w.LumenSettings.open();
     await tick(30);
-    $$(w, ".lumen-settings__swatch").find(b => b.title === "Sky").click();
+    $(w, '.lumen-settings__swatch[aria-label="Sky"]').click();
     await tick(10);
     assert.strictEqual(w.document.documentElement.style.getPropertyValue("--lumen-accent-preset"), "#60CDFF");
     assert.ok(calls.some(c => c[0] === "Core_ChangeCondition" && c[1].condition === "Accent" && c[1].newData === "Sky"));
@@ -162,6 +143,92 @@ test("the Game accent has its own swatch and previews the light accent", async (
     assert.strictEqual(game.getAttribute("aria-checked"), "true");
     game.click();
     assert.strictEqual(w.document.documentElement.style.getPropertyValue("--lumen-accent-preset"), "#ececec");
+});
+
+// ---- the own color ----
+
+async function opened(chosen) {
+    const c = client(chosen);
+    load(c.w, "js/lumen-settings.js");
+    await tick(30);
+    c.w.LumenSettings.open();
+    await tick(30);
+    return c;
+}
+const colorCalls = calls => calls.filter(c => c[0] === "Core_ChangeColor").map(c => ({ ...c[1] }));
+const type = (w, text, event = "input") => {
+    const field = $(w, ".lumen-settings__hex");
+    field.value = text;
+    field.dispatchEvent(new w.Event(event));
+    return field;
+};
+
+test("the hex field shows the saved color", async () => {
+    const { w } = await opened();
+    assert.strictEqual($(w, ".lumen-settings__hex").value, "#112233");
+    assert.ok($(w, ".lumen-settings__picker").hidden);
+    $(w, ".lumen-settings__well").click();
+    assert.ok(!$(w, ".lumen-settings__picker").hidden);
+});
+
+test("a typed hex value is saved and selects Custom", async () => {
+    const { w, calls } = await opened();
+    type(w, "#FF8800");
+    assert.strictEqual(w.document.documentElement.style.getPropertyValue("--lumen-user-accent"), "#ff8800");
+    await tick(500);
+    assert.deepStrictEqual(colorCalls(calls), [{ theme: "Lumen", color_name: "--lumen-user-accent", new_color: "#ff8800", color_type: 5 }]);
+    assert.ok(calls.some(c => c[0] === "Core_ChangeCondition" && c[1].newData === "Custom"));
+    assert.strictEqual($(w, '.lumen-settings__swatch[aria-checked="true"]').title, "Custom");
+});
+
+test("only a full hex color is saved; a short one is completed on enter", async () => {
+    const { w, calls } = await opened();
+    // RootColors accepts opaque #rrggbb only; anything else breaks Steam's start.
+    for (const bad of ["#12", "#12345", "red", "#12345678", "#ggg"]) type(w, bad);
+    type(w, "#abc");
+    await tick(500);
+    assert.deepStrictEqual(colorCalls(calls), []);
+    type(w, "abc", "change");
+    await tick(500);
+    assert.deepStrictEqual(colorCalls(calls).map(c => c.new_color), ["#aabbcc"]);
+    assert.strictEqual($(w, ".lumen-settings__hex").value, "#aabbcc");
+    assert.strictEqual(type(w, "nonsense", "change").value, "#aabbcc", "back to the last color");
+});
+
+test("the hue slider and the keyboard pick a color, saved once when it settles", async () => {
+    const { w, calls } = await opened();
+    type(w, "#ff0000");
+    await tick(500);
+    calls.length = 0;
+    const hue = $(w, ".lumen-settings__hue");
+    for (const v of ["60", "120"]) { hue.value = v; hue.dispatchEvent(new w.Event("input")); }
+    assert.strictEqual($(w, ".lumen-settings__hex").value, "#00ff00");
+    $(w, ".lumen-settings__area").dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    await tick(500);
+    assert.deepStrictEqual(colorCalls(calls).map(c => c.new_color), ["#00f200"]);
+});
+
+test("the own color shows only while Custom is chosen", async () => {
+    const { w } = await opened();
+    const own = $(w, ".lumen-settings__custom");
+    const dot = title => $(w, `.lumen-settings__swatch[title="${title}"]`);
+    assert.ok(own.hidden);
+    dot("Custom").click();
+    await tick(10);
+    assert.ok(!own.hidden && !$(w, ".lumen-settings__picker").hidden);
+    dot("Game").click();
+    await tick(10);
+    assert.ok(own.hidden);
+});
+
+test("a preset picked right after an own color stays", async () => {
+    const { w, calls } = await opened();
+    type(w, "#ff8800");
+    $(w, '.lumen-settings__swatch[title="Sky"]').click();
+    await tick(500);
+    assert.strictEqual($(w, '.lumen-settings__swatch[aria-checked="true"]').title, "Sky");
+    assert.strictEqual(calls.filter(c => c[0] === "Core_ChangeCondition").at(-1)[1].newData, "Sky");
+    assert.strictEqual(colorCalls(calls).length, 1, "the own color is still saved");
 });
 
 // ---- the old "Windows" default moves to "Game" once ----

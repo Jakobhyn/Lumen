@@ -1,1 +1,4 @@
 :root { --lumen-accent-preset: var(--lumen-user-accent); }
+/* An own color can be dark: text on it turns light or dark with its lightness.
+   Doubled :root, as tokens.css loads after this file. */
+:root:root { --lumen-on-accent: oklch(from var(--lumen-user-accent) clamp(0, (0.65 - l) * 1000, 1) 0 0); }
