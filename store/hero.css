@@ -577,3 +577,44 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     .lumen-viewer { animation: none; }
     :is(.lumen-hero__video, .lumen-btn, .lumen-media__item img, .lumen-review__panel, .lumen-review__action, .lumen-review__details) { transition: none; }
 }
+
+/* ---- Game color on the page below the hero: accents only ---- */
+
+/* The game's own Add to Cart is the page's primary action; bundles stay calm. */
+html.lumen-hero-on #game_area_purchase .game_area_purchase_game_wrapper:not(.dynamic_bundle_description) .game_area_purchase_game:not(.demo_above_purchase) .btn_addtocart:not(.btn_packageinfo) .btn_green_steamui {
+    background: var(--lumen-accent) !important;
+    border-color: transparent !important;
+    color: var(--lumen-on-accent) !important;
+}
+
+html.lumen-hero-on #game_area_purchase .game_area_purchase_game_wrapper:not(.dynamic_bundle_description) .game_area_purchase_game:not(.demo_above_purchase) .btn_addtocart:not(.btn_packageinfo) .btn_green_steamui:hover {
+    background: var(--lumen-accent-hover) !important;
+}
+
+/* The "in library" tag sits inset on the card's top edge, not past its corner. */
+html.lumen-hero-on .package_in_library_flag {
+    left: 16px !important;
+    top: -11px !important;
+}
+
+/* A bundle's pictures sit on a soft strip, with room around them. */
+html.lumen-hero-on .bundle_contents_preview {
+    margin: 12px 0 0;
+    padding: 8px;
+    background: var(--lumen-card-hover);
+    border-radius: var(--lumen-radius-control);
+}
+
+/* The small struck-through bundle discount only crowds the real one. */
+html.lumen-hero-on .bundle_base_discount { display: none !important; }
+
+/* Relevance panel: check marks sit inside the card. */
+html.lumen-hero-on .recommendation_reasons .reason {
+    position: relative;
+    padding-inline-start: 24px;
+}
+
+html.lumen-hero-on .recommendation_reasons .reason::before {
+    left: 0;
+    margin-inline-start: 0;
+}

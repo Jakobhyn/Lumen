@@ -66,6 +66,12 @@
         if (el.nodeType !== 1 || el.matches(SKIP)) return;
         const s = getComputedStyle(el);
 
+        // Lumen writes in sentence case; Steam's React blocks shout in tracked capitals.
+        if (s.textTransform === "uppercase") {
+            el.style.setProperty("text-transform", "none", "important");
+            el.style.setProperty("letter-spacing", "normal", "important");
+        }
+
         const mappedSurface = mapSurface(parse(s.backgroundColor));
         // A table heading is a surface, even when Steam fills it with link blue.
         const surface = mappedSurface === "accent" && el.matches("th") ? "var(--lumen-layer-2)" : mappedSurface;
@@ -86,6 +92,18 @@
                 el.style.setProperty("background-image", "none", "important");
                 const fill = mapSurface(first);
                 el.style.setProperty("background-color", fill === "accent" ? "var(--lumen-accent)" : fill || "var(--lumen-card)", "important");
+            }
+        }
+
+        // Steam darkens some panels of the right column with a black gradient
+        // (Deck compatibility, achievements); they become cards like their neighbours.
+        if (el.children.length && el.closest(".rightcol") && s.backgroundImage.includes("gradient") && !s.backgroundImage.includes("url(")) {
+            const stops = (s.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(parse);
+            if (stops.length && stops.every(c => c && c.r + c.g + c.b < 30 && c.a <= 0.7)) {
+                el.style.setProperty("background-image", "none", "important");
+                el.style.setProperty("background-color", "var(--lumen-card)", "important");
+                el.style.setProperty("border", "1px solid var(--lumen-stroke)", "important");
+                el.style.setProperty("border-radius", "var(--lumen-radius)", "important");
             }
         }
 

@@ -44,3 +44,23 @@ test("recolors parts Steam adds later", async () => {
     await tick(60);
     assert.strictEqual(w.document.getElementById("late").style.getPropertyValue("color"), "var(--lumen-accent)");
 });
+
+test("Steam's uppercase, tracked labels become sentence case", async () => {
+    const w = page(`<div id="deck" style="text-transform: uppercase; letter-spacing: 0.4px">Steam Deck compatibility</div><div id="plain">Plain</div>`, { url: "https://store.steampowered.com/app/1/" });
+    load(w, "store/recolor.js");
+    await tick(30);
+    const deck = w.document.getElementById("deck").style;
+    assert.strictEqual(deck.getPropertyValue("text-transform"), "none");
+    assert.strictEqual(deck.getPropertyValue("letter-spacing"), "normal");
+    assert.strictEqual(w.document.getElementById("plain").style.getPropertyValue("text-transform"), "");
+});
+
+test("Steam's black gradient panels in the right column become cards", async () => {
+    const w = page(`<div class="rightcol"><div id="deck" style="background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.2) 100%); padding: 16px"><span>Playable</span></div></div><div id="elsewhere" style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.2)); padding: 16px"><span>x</span></div>`, { url: "https://store.steampowered.com/app/1/" });
+    load(w, "store/recolor.js");
+    await tick(30);
+    const deck = w.document.getElementById("deck").style;
+    assert.strictEqual(deck.getPropertyValue("background-image"), "none");
+    assert.strictEqual(deck.getPropertyValue("background-color"), "var(--lumen-card)");
+    assert.strictEqual(w.document.getElementById("elsewhere").style.getPropertyValue("background-color"), "");
+});

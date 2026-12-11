@@ -315,3 +315,31 @@ test("loading the script twice builds one hero", async () => {
     await tick();
     assert.strictEqual(w.document.querySelectorAll(".lumen-hero").length, 1);
 });
+
+test("with the Game accent the page takes its colour from the game's art", async () => {
+    const w = page(store, { url: "https://store.steampowered.com/app/1942280/Brotato/" });
+    const seen = {};
+    Object.defineProperty(w, "LumenGameColor", {
+        value: {
+            enabled: () => true,
+            fromImage: (url, appid) => { seen.url = url; seen.appid = appid; return Promise.resolve({ accent: "#d0503c", ink: "#111111" }); },
+            apply: color => { seen.applied = color; },
+        },
+    });
+    load(w, "store/hero.js");
+    await tick();
+    assert.strictEqual(seen.url, "https://example.test/ss1.jpg");
+    assert.strictEqual(seen.appid, "1942280");
+    assert.deepStrictEqual(seen.applied, { accent: "#d0503c", ink: "#111111" });
+});
+
+test("without the Game accent the page's colour is left alone", async () => {
+    const w = page(store, { url: "https://store.steampowered.com/app/1942280/Brotato/" });
+    let asked = false;
+    Object.defineProperty(w, "LumenGameColor", {
+        value: { enabled: () => false, fromImage: () => { asked = true; return Promise.resolve(null); }, apply: () => { asked = true; } },
+    });
+    load(w, "store/hero.js");
+    await tick();
+    assert.strictEqual(asked, false);
+});
