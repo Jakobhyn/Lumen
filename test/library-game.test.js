@@ -13,11 +13,22 @@ const gamePage = appid => `
 
 const color = (accent, ink = "#111111") => ({ accent, ink });
 
-function client(appid, { withLibrary = true } = {}) {
-    const w = page(`<div class="AppDetailsTransitionGroup">${gamePage(appid)}</div>`, { url: "https://steamloopback.host/index.html" });
+function client(appid, { withLibrary = true, store } = {}) {
+    const w = page(`<div class="LocalContentContainer"><div class="AppDetailsTransitionGroup">${gamePage(appid)}</div></div>`, { url: "https://steamloopback.host/index.html" });
     const asked = [], applied = [], pending = {};
+    // The script polls the store view's address; the tests run that poll by hand.
+    const timer = { run: () => {} };
+    w.setInterval = fn => { timer.run = fn; return 0; };
+    if (store) {
+        // The store is a browser view above the window's own content.
+        Object.defineProperty(w, "opener", { value: { MainWindowBrowserManager: store } });
+    }
     if (withLibrary) {
         w.LumenGameColor = {
+            forApp: id => {
+                asked.push(["store", id]);
+                return new Promise(resolve => { pending[id] = resolve; });
+            },
             fromImage: (url, id) => {
                 asked.push([url, id]);
                 return new Promise(resolve => { pending[id] = resolve; });
@@ -26,7 +37,7 @@ function client(appid, { withLibrary = true } = {}) {
         };
     }
     load(w, "js/library-game.js");
-    return { w, asked, applied, pending };
+    return { w, asked, applied, pending, poll: () => timer.run() };
 }
 
 const main = w => w.document.querySelector(".AppDetailsMain");
@@ -101,4 +112,59 @@ test("works without LumenGameColor", async () => {
     const { w } = client(620, { withLibrary: false });
     await tick(30);
     assert.ok(main(w));
+});
+
+// ---- the store view: the same game colour for the whole client ----
+
+const storeView = (w, on) => { w.document.querySelector(".LocalContentContainer").style.display = on ? "none" : ""; };
+
+test("a store game page gives the client the game's colour", async () => {
+    const store = { m_URL: "https://store.steampowered.com/app/1091500/Cyberpunk_2077/" };
+    const { w, asked, applied, pending, poll } = client(null, { store });
+    storeView(w, true);
+    poll();
+    await tick(0);
+    assert.deepStrictEqual(asked.at(-1), ["store", "1091500"]);
+    pending["1091500"](color("#f58a2a"));
+    await tick(0);
+    assert.deepStrictEqual(applied.at(-1), color("#f58a2a"));
+});
+
+test("a store page that is not a game gives the colour back", async () => {
+    const store = { m_URL: "https://store.steampowered.com/app/1091500/Cyberpunk_2077/" };
+    const { w, applied, pending, poll } = client(null, { store });
+    storeView(w, true);
+    poll();
+    await tick(0);
+    pending["1091500"](color("#f58a2a"));
+    await tick(0);
+    store.m_URL = "https://store.steampowered.com/";
+    poll();
+    await tick(400);
+    assert.strictEqual(applied.at(-1), null);
+});
+
+test("the store's last page does not colour the library", async () => {
+    const store = { m_URL: "https://store.steampowered.com/app/1091500/Cyberpunk_2077/" };
+    const { w, asked, poll } = client(null, { store });
+    storeView(w, false);
+    poll();
+    await tick(0);
+    assert.deepStrictEqual(asked, []);
+});
+
+test("switching store games swaps the colour", async () => {
+    const store = { m_URL: "https://store.steampowered.com/app/1091500/Cyberpunk_2077/" };
+    const { w, asked, applied, pending, poll } = client(null, { store });
+    storeView(w, true);
+    poll();
+    await tick(0);
+    pending["1091500"](color("#f58a2a"));
+    store.m_URL = "https://store.steampowered.com/app/620/Portal_2/";
+    poll();
+    await tick(0);
+    pending["620"](color("#54bcd4"));
+    await tick(0);
+    assert.deepStrictEqual(asked.map(a => a[1]), ["1091500", "620"]);
+    assert.deepStrictEqual(applied.at(-1), color("#54bcd4"));
 });

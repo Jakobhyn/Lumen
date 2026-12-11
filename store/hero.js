@@ -146,7 +146,7 @@
         // With the Game accent the page wears the game's own color.
         const art = still || trailer?.poster;
         const lib = window.LumenGameColor;
-        if (art && appid && lib?.enabled()) lib.fromImage(art, appid).then(color => lib.apply(color));
+        if (appid && lib?.enabled()) lib.forApp(appid, art).then(color => lib.apply(color));
 
         // Only spend bandwidth on the video when the trailer is actually wanted.
         const manifest = trailer?.dashManifests?.find(u => u.includes("h264"));

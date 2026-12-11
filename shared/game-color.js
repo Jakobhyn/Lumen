@@ -69,8 +69,8 @@
     }
 
     // ---- reading a game's art, with a cache per app ----
-    // Versioned: a change to pick() bumps it, so stored colors are picked again.
-    const KEY = appId => `lumen.gameColor.v1.${appId}`;
+    // Versioned: a change to pick() or to where the art comes from bumps it, so stored colors are picked again.
+    const KEY = appId => `lumen.gameColor.v2.${appId}`;
     const VALID = /^#[0-9a-f]{6}$/i;
 
     function cached(appId) {
@@ -118,6 +118,21 @@
         });
     }
 
+    // The same color for a game wherever it is shown (library, store page, the
+    // client around it): from the store's art for the game, not from whichever
+    // picture a page happens to have. `extra` is a last picture to try.
+    const STORE_ART = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/";
+    async function forApp(appId, extra) {
+        const hit = cached(appId);
+        if (hit) return hit;
+        for (const url of [`${STORE_ART}${appId}/library_hero.jpg`, `${STORE_ART}${appId}/header.jpg`, extra]) {
+            if (!url) continue;
+            const color = await fromImage(url, appId);
+            if (color) return color;
+        }
+        return null;
+    }
+
     // ---- applying it: only with the Game accent ----
     const root = document.documentElement;
     const enabled = () => getComputedStyle(root).getPropertyValue("--lumen-accent-mode").trim() === "game";
@@ -132,5 +147,5 @@
         }
     }
 
-    window.LumenGameColor = { pick, contrast, fromImage, enabled, apply };
+    window.LumenGameColor = { pick, contrast, fromImage, forApp, enabled, apply };
 })();
