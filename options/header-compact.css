@@ -143,8 +143,9 @@
 
 .TopBar .windowControlButton svg { width: 16px !important; height: 16px !important; }
 
-.TopBar .windowControlButton:is(.minimizeButton, .maximizeButton, .restoreButton, .closeButton):has(svg) svg {
-    display: none;
+/* Steam's own icon sits in a wrapper that would push ours off centre. */
+.TopBar .windowControlButton:is(.minimizeButton, .maximizeButton, .restoreButton, .closeButton):has(svg) :is(svg, .title-area-icon-inner) {
+    display: none !important;
 }
 
 .TopBar .windowControlButton:is(.minimizeButton, .maximizeButton, .restoreButton, .closeButton):has(svg)::before {

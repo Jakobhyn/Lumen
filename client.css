@@ -2194,13 +2194,16 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     letter-spacing: 0 !important;
 }
 
-/* Game list: download / update status is quiet text; the accent stays for
-   Play, selection and progress bars. */
-.Container.Updating .DownloadProgress,
+/* Game list: a game that is downloading or waiting for an update reads quieter. */
 .Container.Updating { color: var(--lumen-text-3) !important; }
 
-/* Keep the active filters legible with a neutral surface and intact outlines. */
-.ViewFiltersBar .CheckboxWithImage.Active { background: var(--lumen-card-hover) !important; }
+/* "Update Queued" and "Update Paused" stand out in the accent, like the page's
+   Update button. */
+.Container.Updating .DownloadProgress { color: var(--lumen-accent) !important; }
+
+/* An active filter shows in its brighter icon, without a surface behind it;
+   its outlines stay intact. */
+.ViewFiltersBar .CheckboxWithImage.Active { background: transparent !important; }
 .ViewFiltersBar .CheckboxWithImage.Active svg { fill: var(--lumen-text) !important; }
 .ViewFiltersBar .CheckboxWithImage.Active svg [fill="none"] { fill: none !important; }
 .ViewFiltersBar .CheckboxWithImage.Active svg :is(path, line, polyline, circle):not([stroke="none"]) {

@@ -30,6 +30,22 @@
         return input;
     }
 
+    // Steam's game list takes the focus when its filter changes, after the
+    // first letter. Right after a keystroke, a focus move you didn't make
+    // (no click, no Tab) is undone.
+    const TYPING_FOR = 1500;
+    let typedAt = -Infinity;
+    const letGo = () => { typedAt = -Infinity; };
+    document.addEventListener("pointerdown", letGo, true);
+
+    function keepFocus(input) {
+        input.addEventListener("input", () => { typedAt = performance.now(); });
+        input.addEventListener("keydown", e => { if (e.key === "Tab" || e.key === "Enter" || e.key === "Escape") letGo(); });
+        input.addEventListener("focusout", () => setTimeout(() => {
+            if (performance.now() - typedAt < TYPING_FOR && document.activeElement !== input) input.focus({ preventScroll: true });
+        }, 0));
+    }
+
     function build() {
         const box = document.createElement("div");
         box.className = "lumen-search";
@@ -48,8 +64,9 @@
             lib.dispatchEvent(new Event("input", { bubbles: true }));
         });
         input.addEventListener("keydown", e => {
-            if (e.key === "Escape") { input.value = ""; input.dispatchEvent(new Event("input")); input.blur(); }
+            if (e.key === "Escape") { input.value = ""; input.dispatchEvent(new Event("input")); letGo(); input.blur(); }
         });
+        keepFocus(input);
         box.querySelector(".lumen-search__filter").addEventListener("click", async () => {
             const lib = await target();
             lib?.closest(".SearchInput")?.nextElementSibling?.querySelector(".tool-tip-source, [class*=Focusable]")?.click();
