@@ -24,6 +24,14 @@ Quiet surfaces, soft rounded shapes and one accent color. The game is what carri
 
 ![Library game page](docs/screenshots/library-game.jpg)
 
+**In motion.** The accent follows the game. Click through your library and the play button, the selection and the rail change color with each game.
+
+![Switching between four games, each with its own accent color](docs/animations/game-color.webp)
+
+Scroll down and the play bar slides up into a slim bar, the cards of the page come into view, and *Top* brings you back.
+
+![Scrolling down a game page and back up](docs/animations/game-page.webp)
+
 | **Library home** | **Downloads** |
 | --- | --- |
 | ![Library home with a Continue playing banner](docs/screenshots/library-home.jpg) | ![Downloads page with the current download as a hero card](docs/screenshots/downloads.jpg) |
