@@ -3,8 +3,7 @@ const { test } = require("node:test");
 const assert = require("node:assert");
 const { page, load, tick } = require("./helpers");
 
-// Steam's page frame is .AppDetailsTransitionGroup; .AppDetailsMain inside it is
-// only 1px high, so the backdrop lives in the frame.
+// Steam's page frame is .AppDetailsTransitionGroup with .AppDetailsMain inside.
 const gamePage = appid => `
 <div class="AppDetailsMain">
   <div class="TopCapsule"><div class="HeaderBackgroundImage">
@@ -54,52 +53,46 @@ test("a late colour from the game before is ignored", async () => {
     assert.deepStrictEqual(applied.at(-1), color("#d45e54"));
 });
 
+// While Steam swaps pages, the next game's art is missing for a moment.
+for (const [name, gap] of [["art still loading", gamePage(null)], ["no page yet", "<div></div>"]]) {
+    test(`switching games keeps the colour until the next one is known (${name})`, async () => {
+        const { w, applied, pending } = client(620);
+        await tick(30);
+        pending["620"](color("#54bcd4"));
+        await tick(0);
+        frame(w).innerHTML = gap;
+        await tick(50);
+        assert.deepStrictEqual(applied.at(-1), color("#54bcd4"));
+        frame(w).innerHTML = gamePage(1030300);
+        await tick(400);
+        pending["1030300"](color("#d45e54"));
+        await tick(0);
+        assert.ok(!applied.includes(null), "never fell back to the light accent");
+        assert.deepStrictEqual(applied.at(-1), color("#d45e54"));
+    });
+}
+
 test("leaving the game page takes the colour back", async () => {
     const { w, applied, pending } = client(620);
     await tick(30);
     pending["620"](color("#54bcd4"));
     await tick(0);
     main(w).remove();
-    await tick(30);
+    await tick(400);
     assert.strictEqual(applied.at(-1), null);
 });
 
-test("draws one blurred backdrop of the hero art", async () => {
+// The page below the art is opaque, like the rest of the client.
+test("adds nothing behind the page", async () => {
     const { w } = client(620);
     await tick(30);
-    const backdrops = w.document.querySelectorAll(".lumen-backdrop");
-    assert.strictEqual(backdrops.length, 1);
-    assert.strictEqual(frame(w).firstElementChild, backdrops[0]);
-    assert.strictEqual(backdrops[0].getAttribute("aria-hidden"), "true");
-    assert.match(backdrops[0].style.getPropertyValue("--lumen-backdrop"), /\/assets\/620\/abc\/library_hero\.jpg/);
-    assert.ok(main(w).classList.contains("has-backdrop"));
-    main(w).querySelector(".TopCapsule").append(w.document.createElement("span"));
-    await tick(30);
-    assert.strictEqual(w.document.querySelectorAll(".lumen-backdrop").length, 1);
+    assert.strictEqual(frame(w).children.length, 1);
+    assert.strictEqual(main(w).className, "AppDetailsMain");
 });
 
-test("switching games swaps the backdrop", async () => {
-    const { w } = client(620);
-    await tick(30);
-    main(w).outerHTML = gamePage(1030300);
-    await tick(30);
-    assert.strictEqual(w.document.querySelectorAll(".lumen-backdrop").length, 1);
-    assert.match(w.document.querySelector(".lumen-backdrop").style.getPropertyValue("--lumen-backdrop"), /1030300/);
-});
-
-test("leaving the game page removes the backdrop", async () => {
-    const { w } = client(620);
-    await tick(30);
-    main(w).remove();
-    await tick(30);
-    assert.strictEqual(w.document.querySelector(".lumen-backdrop"), null);
-});
-
-test("a game without hero art gets no backdrop and the light accent", async () => {
-    const { w, asked, applied } = client(null);
-    await tick(30);
-    assert.strictEqual(w.document.querySelector('.lumen-backdrop[style*="url"]'), null);
-    assert.ok(!main(w).classList.contains("has-backdrop"));
+test("a game without hero art gets the light accent", async () => {
+    const { asked, applied } = client(null);
+    await tick(2100);
     assert.strictEqual(asked.length, 0);
     assert.strictEqual(applied.at(-1), null);
 });
@@ -107,5 +100,5 @@ test("a game without hero art gets no backdrop and the light accent", async () =
 test("works without LumenGameColor", async () => {
     const { w } = client(620, { withLibrary: false });
     await tick(30);
-    assert.strictEqual(w.document.querySelectorAll(".lumen-backdrop").length, 1);
+    assert.ok(main(w));
 });

@@ -14,11 +14,15 @@
     max-height: none !important;
 }
 
-/* Room kept below the art for the links row with More, so both stay on
+/* Room kept below the art for the links row and More, so both stay on
    the first screen. */
-.AppDetailsMain .Body.ScrollContainer { --lumen-below-art: 72px; }
+.AppDetailsMain .Body.ScrollContainer { --lumen-below-art: 128px; }
 
 .AppDetailsMain .TopCapsule { overflow: hidden; }
+
+/* Activity, Friends who play and the rest start below the fold: the first
+   screen belongs to the game, and More or scrolling brings them in. */
+.AppDetailsMain .Body.ScrollContainer .ColumnContainer { margin-top: 48px; }
 
 /* The art itself. Steam's scroll parallax (translateZ + scale(2)) is
    switched off; with the taller header it blew the art up to twice its size. */
@@ -122,35 +126,39 @@
 .AppDetailsMain .LinksSection { padding: 0 32px !important; }
 .AppDetailsMain .LinkInner .Link.Link { font-size: var(--lumen-fs-body) !important; padding: 12px 16px !important; }   /* doubled: beats client.css, which loads after */
 
-/* The links row stays inside the room the floating window buttons leave;
-   "More" closes it on the right and leads to activity and achievements.
-   Steam places the links itself across the panel's width and folds the rest
-   into its own menu, so the panel takes the width More leaves. */
+/* "More" has its own line, centred under the links, and leads to activity and
+   achievements. */
 .AppDetailsMain .LinksSectionBody {
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    max-width: calc(100% - var(--lumen-float-cluster));
+    row-gap: 8px;
 }
 
-.AppDetailsMain .LinksSectionBody > .Links { flex: 1 1 0; min-width: 0; }
+.AppDetailsMain .LinksSectionBody > .Links { flex: 1 1 100%; min-width: 0; }
 
 .AppDetailsMain .LinksSectionBody > .lumen-more { flex: none; }
+
+.AppDetailsMain .LinksSection > .lumen-more { margin: 8px auto 0; }
 
 .lumen-more {
     display: flex;
     align-items: center;
     gap: 4px;
     margin: 0;
-    padding: 12px 16px;
-    border: 0;
+    padding: 12px 16px 12px 24px;
+    border: 1px solid var(--lumen-float-edge);
     border-radius: var(--lumen-radius-pill);
-    background: transparent;
-    color: var(--lumen-text-2);
+    background: var(--lumen-float);
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
+    box-shadow: var(--lumen-shadow-pop);
+    color: var(--lumen-text);
     font: 600 var(--lumen-fs-body) var(--lumen-font);
     cursor: pointer;
-    transition: opacity var(--lumen-dur) ease, background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
+    transition: opacity var(--lumen-dur) ease, background var(--lumen-dur-fast) ease;
 }
 
-.lumen-more:hover { background: var(--lumen-card-hover); color: var(--lumen-text); }
+.lumen-more:hover { background: var(--lumen-float-hover); }
 .lumen-more.is-away { opacity: 0; pointer-events: none; }
 
 .lumen-more svg { width: 16px; height: 16px; }
@@ -165,7 +173,7 @@
     z-index: 40;
     height: 0;
     display: flex;
-    justify-content: flex-end;   /* beside the floating window buttons, not over the content */
+    justify-content: center;
     align-items: flex-end;
     pointer-events: none;
 }
@@ -175,7 +183,6 @@
     flex-direction: column;
     align-items: center;
     gap: 1px;
-    margin-right: calc(var(--lumen-float-cluster) + var(--lumen-gutter));
     padding: 8px 16px 8px;
     border: 1px solid var(--lumen-float-edge);
     border-radius: var(--lumen-radius-pill);
@@ -227,6 +234,16 @@
     box-shadow: none !important;
     transition: var(--lumen-button-transition) !important;
 }
+
+/* With a device or action picker beside it (Install, Update, Stream), the two
+   halves make one pill. */
+.AppDetailsMain .PlayBar .PlayButton.PlayButton:has(+ .StreamingSelector) {
+    border-radius: var(--lumen-radius-pill) 0 0 var(--lumen-radius-pill) !important;
+}
+
+/* A shared game's second line needs a rounded panel instead of a pill, or the
+   curve would cut into it. The radius still follows the Play button's. */
+.AppDetailsMain .InPage .PlayBar.Glassy:has(.Row.SharedLibrary) { border-radius: 36px; }
 
 /* The ring must not vanish into a button of the same colour. */
 .AppDetailsMain .PlayBar .PlayButton.PlayButton:focus-visible {
