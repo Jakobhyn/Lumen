@@ -81,7 +81,7 @@ function fakeImage(w, outcome) {
 
 test("a cached color comes back without loading the picture", async () => {
     const w = setup();
-    w.localStorage.setItem("lumen.gameColor.v1.620", JSON.stringify({ accent: "#54bcd4", ink: "#111111" }));
+    w.localStorage.setItem("lumen.gameColor.v2.620", JSON.stringify({ accent: "#54bcd4", ink: "#111111" }));
     const seen = fakeImage(w, "load");
     assert.deepStrictEqual({ ...await w.LumenGameColor.fromImage("x.jpg", 620) }, { accent: "#54bcd4", ink: "#111111" });
     assert.strictEqual(seen.loads, 0);
@@ -89,7 +89,7 @@ test("a cached color comes back without loading the picture", async () => {
 
 test("a corrupt cache entry is ignored", async () => {
     const w = setup();
-    w.localStorage.setItem("lumen.gameColor.v1.1", "{oops");
+    w.localStorage.setItem("lumen.gameColor.v2.1", "{oops");
     const seen = fakeImage(w, "error");
     assert.strictEqual(await w.LumenGameColor.fromImage("x.jpg", 1), null);
     assert.strictEqual(seen.loads, 1);
@@ -99,7 +99,7 @@ test("a picture that fails to load gives null", async () => {
     const w = setup();
     fakeImage(w, "error");
     assert.strictEqual(await w.LumenGameColor.fromImage("x.jpg", 2), null);
-    assert.strictEqual(w.localStorage.getItem("lumen.gameColor.v1.2"), null);
+    assert.strictEqual(w.localStorage.getItem("lumen.gameColor.v2.2"), null);
 });
 
 test("an unreadable canvas gives null", async () => {
@@ -116,7 +116,7 @@ test("a readable picture is picked and cached", async () => {
     w.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {}, getImageData: () => ({ data }) });
     const c = await w.LumenGameColor.fromImage("x.jpg", 1091500);
     assert.strictEqual(c.ink, "#111111");
-    assert.deepStrictEqual(JSON.parse(w.localStorage.getItem("lumen.gameColor.v1.1091500")), { ...c });
+    assert.deepStrictEqual(JSON.parse(w.localStorage.getItem("lumen.gameColor.v2.1091500")), { ...c });
 });
 
 test("apply only acts in Game mode and clears on null", () => {
@@ -158,4 +158,48 @@ test("fromImage gives up after the timeout", async () => {
     const started = Date.now();
     assert.strictEqual(await w.LumenGameColor.fromImage("https://never.test/x.jpg", "1", { timeout: 20 }), null);
     assert.ok(Date.now() - started < 200);
+});
+
+// ---- one color for a game wherever it is shown ----
+
+function urlImage(w, ok) {
+    const urls = [];
+    w.Image = class {
+        set src(u) {
+            urls.push(u);
+            setTimeout(() => (ok(u) ? this.onload() : this.onerror()), 0);
+        }
+    };
+    return urls;
+}
+
+test("forApp reads the store's hero art first, then the header, then a given picture", async () => {
+    const w = setup();
+    const urls = urlImage(w, u => u.endsWith("/extra.jpg"));
+    const data = px(...Array(48 * 27).fill([253, 246, 0, 255]));
+    w.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {}, getImageData: () => ({ data }) });
+    const c = await w.LumenGameColor.forApp(1091500, "https://example.test/extra.jpg");
+    assert.ok(c);
+    assert.deepStrictEqual(urls, [
+        "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1091500/library_hero.jpg",
+        "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg",
+        "https://example.test/extra.jpg",
+    ]);
+});
+
+test("forApp stops at the first picture that gives a color and caches it for the app", async () => {
+    const w = setup();
+    const urls = urlImage(w, () => true);
+    const data = px(...Array(48 * 27).fill([253, 246, 0, 255]));
+    w.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {}, getImageData: () => ({ data }) });
+    await w.LumenGameColor.forApp(5);
+    assert.strictEqual(urls.length, 1);
+    await w.LumenGameColor.forApp(5);
+    assert.strictEqual(urls.length, 1, "the second time comes from the cache");
+});
+
+test("forApp gives null when no picture works", async () => {
+    const w = setup();
+    urlImage(w, () => false);
+    assert.strictEqual(await w.LumenGameColor.forApp(6), null);
 });

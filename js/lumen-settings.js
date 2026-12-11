@@ -3,7 +3,8 @@
 // color: the presets from skin.json as dots, and an own color picked from a
 // field or typed as hex. Both are saved with Millennium's own calls (the same
 // ones its theme settings use) and applied to this window right away.
-// The theme's other options live in Millennium's theme settings.
+// Below it a switch for trailer autoplay. The theme's other options live in
+// Millennium's theme settings.
 (() => {
     if (window.__lumenSettings) return;
     window.__lumenSettings = true;
@@ -32,6 +33,8 @@
         hex: "Hex-Wert",
         area: "Sättigung und Helligkeit, mit den Pfeiltasten",
         hue: "Farbton",
+        autoplay: "Trailer automatisch abspielen",
+        autoplayHint: "Aus lässt das Bild auf Spielseiten stehen, bis du Play drückst.",
         close: "Schließen",
         error: "Konnte nicht gespeichert werden.",
         loading: "Lädt …",
@@ -45,6 +48,8 @@
         hex: "Hex value",
         area: "Saturation and brightness, use the arrow keys",
         hue: "Hue",
+        autoplay: "Autoplay trailers",
+        autoplayHint: "Off keeps the picture still on game pages until you press play.",
         close: "Close",
         error: "Couldn't save.",
         loading: "Loading …",
@@ -298,6 +303,36 @@
         return wrap;
     }
 
+    // A switch for the trailers: On plays them, Off keeps the game's picture
+    // still until the round button on the page starts one.
+    function autoplayRow(cond, current) {
+        let now = current;
+        const row = el("section", "lumen-settings__card lumen-settings__row");
+        const text = el("div", "lumen-settings__rowtext");
+        text.append(el("span", "lumen-settings__label", T.autoplay), el("p", "lumen-settings__hint", T.autoplayHint));
+        const status = el("p", "lumen-settings__status");
+        const sw = el("button", "lumen-settings__switch");
+        sw.type = "button";
+        sw.setAttribute("role", "switch");
+        sw.setAttribute("aria-label", T.autoplay);
+        sw.append(el("span", "lumen-settings__knob"));
+        const mark = () => sw.setAttribute("aria-checked", String(now === "On"));
+        sw.addEventListener("click", () => {
+            const next = now === "On" ? "Off" : "On";
+            save("Trailer autoplay", next, ok => {
+                status.textContent = ok ? "" : T.error;
+                if (!ok) return;
+                liveApply(cond, now, next);
+                now = next;
+                mark();
+            });
+        });
+        mark();
+        text.append(status);
+        row.append(text, sw);
+        return row;
+    }
+
     async function build() {
         const [active, config, colors] = await Promise.all([
             call("Core_GetActiveTheme"), call("Core_GetStartConfig"),
@@ -327,6 +362,8 @@
         const accent = conditions.Accent;
         const own = Array.isArray(colors) ? colors.find(c => c.color === OWN) : null;
         if (accent) panel.append(picker(accent, chosen.Accent ?? accent.default, own));
+        const autoplay = conditions["Trailer autoplay"];
+        if (autoplay) panel.append(autoplayRow(autoplay, chosen["Trailer autoplay"] ?? autoplay.default));
         return panel;
     }
 

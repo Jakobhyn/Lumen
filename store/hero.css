@@ -64,6 +64,38 @@ html.lumen-hero-on .game_page_background.game { padding-top: 0 !important; }
 
 .lumen-hero.is-playing .lumen-hero__video { opacity: 1; }
 
+/* Pause and play for the trailer, at the stage's bottom left like the round
+   button on the library page. */
+.lumen-hero__toggle {
+    position: absolute;
+    inset-inline-start: var(--lumen-hero-edge);
+    bottom: 56px;
+    z-index: 2;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: var(--lumen-float);
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
+    border: 1px solid var(--lumen-float-edge);
+    border-radius: var(--lumen-radius-pill);
+    box-shadow: var(--lumen-shadow-pop);
+    color: var(--lumen-text);
+    cursor: pointer;
+    transition: background var(--lumen-dur-fast) ease;
+}
+
+.lumen-hero__toggle:hover { background: var(--lumen-float-hover); }
+
+.lumen-hero__toggle:focus-visible {
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
+}
+
+.lumen-hero__toggle svg { width: 16px; height: 16px; }
+
 /* Keep the title legible on bright footage and blend into the store page. */
 .lumen-hero__shade {
     position: absolute;

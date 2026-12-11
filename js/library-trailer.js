@@ -3,7 +3,8 @@
 // plays it muted over the hero art with shared/dash.js. The art stays as the
 // poster until the video runs, and comes back if a game has no trailer.
 // A round button pauses it; the pause is remembered for every game until
-// the button plays it again.
+// the button plays it again. With Trailer autoplay: Off the art stays still
+// and the same button starts the trailer instead.
 (() => {
     if (window.__lumenLibraryTrailer) return;
     window.__lumenLibraryTrailer = true;
@@ -13,10 +14,21 @@
     let shownFor = null;
 
     // ---- the pause button ----
+    // Trailer autoplay: Off sets --lumen-autoplay, and every game starts still.
+    // Only a choice that differs from that default is remembered: "1" paused,
+    // "0" playing.
     const KEY = "lumen.trailerPaused";
-    const paused = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } };
+    const stillByDefault = () => getComputedStyle(document.documentElement).getPropertyValue("--lumen-autoplay").trim() === "off";
+    const paused = () => {
+        let stored = null;
+        try { stored = localStorage.getItem(KEY); } catch { /* storage off */ }
+        return stored === "1" ? true : stored === "0" ? false : stillByDefault();
+    };
     function setPaused(on) {
-        try { if (on) localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY); } catch { /* storage off */ }
+        try {
+            if (on === stillByDefault()) localStorage.removeItem(KEY);
+            else localStorage.setItem(KEY, on ? "1" : "0");
+        } catch { /* storage off */ }
     }
     const language = new URLSearchParams(location.search).get("LANGUAGE");
     const LABELS = { german: ["Trailer anhalten", "Trailer abspielen"] };

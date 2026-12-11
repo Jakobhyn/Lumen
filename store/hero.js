@@ -12,6 +12,23 @@
     const preview = root.hasAttribute("data-lumen-preview");
     const scrollMode = () => reduced() ? "instant" : "smooth";
 
+    // Trailer autoplay: Off sets --lumen-autoplay and the trailer waits for the
+    // button. Only a choice that differs from that default is remembered:
+    // "1" paused, "0" playing.
+    const PAUSED_KEY = "lumen.trailerPaused";
+    const stillByDefault = () => getComputedStyle(root).getPropertyValue("--lumen-autoplay").trim() === "off";
+    const trailerPaused = () => {
+        let stored = null;
+        try { stored = localStorage.getItem(PAUSED_KEY); } catch { /* storage off */ }
+        return stored === "1" ? true : stored === "0" ? false : stillByDefault();
+    };
+    const setTrailerPaused = on => {
+        try {
+            if (on === stillByDefault()) localStorage.removeItem(PAUSED_KEY);
+            else localStorage.setItem(PAUSED_KEY, on ? "1" : "0");
+        } catch { /* storage off */ }
+    };
+
     // ---- hero ----
 
     const text = sel => document.querySelector(sel)?.textContent.trim() || "";
@@ -129,19 +146,42 @@
         // With the Game accent the page wears the game's own color.
         const art = still || trailer?.poster;
         const lib = window.LumenGameColor;
-        if (art && appid && lib?.enabled()) lib.fromImage(art, appid).then(color => lib.apply(color));
+        if (appid && lib?.enabled()) lib.forApp(appid, art).then(color => lib.apply(color));
 
         // Only spend bandwidth on the video when the trailer is actually wanted.
         const manifest = trailer?.dashManifests?.find(u => u.includes("h264"));
         if (manifest && !reduced() && getComputedStyle(root).getPropertyValue("--lumen-hero-video").trim() !== "off") {
             video.addEventListener("playing", () => hero.classList.add("is-playing"), { once: true });
-            // The background loop keeps only the trailer's opening minute in memory.
-            window.LumenDash?.play(video, manifest, { seconds: 60 })?.catch(e => console.warn("[Lumen] trailer:", e));
+            // Trailer autoplay: Off leaves the picture still until the button is pressed.
+            let wanted = !trailerPaused();
+            let started = false;
+            const begin = () => {
+                if (started) return;
+                started = true;
+                // The background loop keeps only the trailer's opening minute in memory.
+                window.LumenDash?.play(video, manifest, { seconds: 60 })?.catch(e => console.warn("[Lumen] trailer:", e));
+            };
+            const toggle = el("button", "lumen-hero__toggle");
+            toggle.type = "button";
+            const label = () => {
+                const [pause, play] = trailerLabels;
+                toggle.setAttribute("aria-pressed", String(!wanted));
+                toggle.setAttribute("aria-label", wanted ? pause : play);
+                toggle.title = wanted ? pause : play;
+                toggle.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="${wanted ? "M4.5 3h2.25v10H4.5zM9.25 3h2.25v10H9.25z" : "M5 2.8v10.4L13.2 8z"}"/></svg>`;
+            };
             // Pause when scrolled away or the window is hidden, resume when back.
             let inView = true;
-            const sync = () => inView && !document.hidden && !document.querySelector(".lumen-viewer") ? video.play().catch(() => {}) : video.pause();
+            const sync = () => {
+                if (wanted) begin();
+                return wanted && inView && !document.hidden && !document.querySelector(".lumen-viewer") ? video.play().catch(() => {}) : video.pause();
+            };
+            toggle.addEventListener("click", () => { wanted = !wanted; setTrailerPaused(!wanted); label(); sync(); });
+            label();
+            stage.append(toggle);
             new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }).observe(hero);
             document.addEventListener("visibilitychange", sync);
+            sync();
         }
         return reviews?.close;
     }
@@ -385,6 +425,7 @@
         es: ["Reseñas de usuarios", "Detalles"], spanish: ["Reseñas de usuarios", "Detalles"],
     }[language.toLowerCase().split("-")[0]] || ["User reviews", "Details"];
     const wishLabel = { german: "Wunschliste", de: "Wunschliste", french: "Liste de souhaits", fr: "Liste de souhaits", spanish: "Deseados", es: "Deseados" }[language] || "Wishlist";
+    const trailerLabels = ["de", "german"].includes(language.toLowerCase().split("-")[0]) ? ["Trailer anhalten", "Trailer abspielen"] : ["Pause trailer", "Play trailer"];
     const mediaLabel = { german: "Medien", de: "Medien", french: "Médias", fr: "Médias", spanish: "Multimedia", es: "Multimedia" }[language] || "Media";
     const icon = d => `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
     const PREV = "M10 3.5L5.5 8l4.5 4.5", NEXT = "M6 3.5L10.5 8 6 12.5", CLOSE = "M4 4l8 8M12 4l-8 8", PLAY = "M5 3.5v9l7-4.5z";

@@ -322,7 +322,7 @@ test("with the Game accent the page takes its colour from the game's art", async
     Object.defineProperty(w, "LumenGameColor", {
         value: {
             enabled: () => true,
-            fromImage: (url, appid) => { seen.url = url; seen.appid = appid; return Promise.resolve({ accent: "#d0503c", ink: "#111111" }); },
+            forApp: (appid, url) => { seen.url = url; seen.appid = appid; return Promise.resolve({ accent: "#d0503c", ink: "#111111" }); },
             apply: color => { seen.applied = color; },
         },
     });
@@ -337,9 +337,71 @@ test("without the Game accent the page's colour is left alone", async () => {
     const w = page(store, { url: "https://store.steampowered.com/app/1942280/Brotato/" });
     let asked = false;
     Object.defineProperty(w, "LumenGameColor", {
-        value: { enabled: () => false, fromImage: () => { asked = true; return Promise.resolve(null); }, apply: () => { asked = true; } },
+        value: { enabled: () => false, forApp: () => { asked = true; return Promise.resolve(null); }, apply: () => { asked = true; } },
     });
     load(w, "store/hero.js");
     await tick();
     assert.strictEqual(asked, false);
+});
+
+// ---- Trailer autoplay: Off ----
+
+function manualStore(before) {
+    const w = page(store, { vars: { "--lumen-autoplay": "off" } });
+    const calls = [];
+    const paused = [];
+    w.LumenDash = { play: (video, url, opts) => { calls.push({ video, url, opts }); return Promise.resolve(true); } };
+    w.HTMLMediaElement.prototype.pause = function () { paused.push(this); };
+    w.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+    before?.(w);
+    load(w, "store/hero.js");
+    return { w, calls, paused };
+}
+
+const heroToggle = w => w.document.querySelector(".lumen-hero__toggle");
+
+test("autoplay off: the hero shows the picture and fetches no video", async () => {
+    const { w, calls } = manualStore();
+    await tick();
+    assert.deepStrictEqual(calls, []);
+    assert.ok(w.document.querySelector(".lumen-hero__backdrop").style.backgroundImage.includes("ss1.jpg"));
+    assert.strictEqual(heroToggle(w).getAttribute("aria-label"), "Play trailer");
+    assert.strictEqual(heroToggle(w).getAttribute("aria-pressed"), "true");
+});
+
+test("autoplay off: the button starts the trailer and can stop it again", async () => {
+    const { w, calls, paused } = manualStore();
+    await tick();
+    heroToggle(w).click();
+    assert.strictEqual(calls.length, 1);
+    assert.strictEqual(calls[0].url, "https://example.test/dash_h264.mpd");
+    assert.strictEqual(w.localStorage.getItem("lumen.trailerPaused"), "0");
+    assert.strictEqual(heroToggle(w).getAttribute("aria-label"), "Pause trailer");
+    heroToggle(w).click();
+    assert.ok(paused.includes(w.document.querySelector(".lumen-hero__video")));
+    assert.strictEqual(w.localStorage.getItem("lumen.trailerPaused"), null);
+    assert.strictEqual(heroToggle(w).getAttribute("aria-label"), "Play trailer");
+});
+
+test("autoplay on: the trailer plays at once and the button offers to pause it", async () => {
+    const w = page(store);
+    const calls = [];
+    w.LumenDash = { play: (video, url) => { calls.push(url); return Promise.resolve(true); } };
+    load(w, "store/hero.js");
+    await tick();
+    assert.strictEqual(calls.length, 1);
+    assert.strictEqual(heroToggle(w).getAttribute("aria-label"), "Pause trailer");
+});
+
+test("the hero button speaks German", async () => {
+    const { w } = manualStore(w => { w.document.documentElement.lang = "de"; });
+    await tick();
+    assert.strictEqual(heroToggle(w).getAttribute("aria-label"), "Trailer abspielen");
+});
+
+test("Store trailer: Still has no video and no button", async () => {
+    const w = page(store, { vars: { "--lumen-hero-video": "off" } });
+    load(w, "store/hero.js");
+    await tick();
+    assert.strictEqual(heroToggle(w), null);
 });

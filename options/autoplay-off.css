@@ -1,0 +1,3 @@
+/* Trailer autoplay: Off. Library (js/library-trailer.js) and store (store/hero.js)
+   read this: the picture stays still and the round button starts the trailer. */
+:root { --lumen-autoplay: off; }
