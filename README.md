@@ -1,33 +1,79 @@
+![Lumen: the library page of a game, with its trailer behind the logo](docs/screenshots/library-game.jpg)
+
 # Lumen
 
-Lumen is a calm, dark theme for the Steam client with its own design: quiet surfaces, soft rounded shapes, one accent color and cinematic game pages. Built for [Millennium](https://steambrew.app).
+**A calm, dark theme for the Steam desktop client, built for [Millennium](https://steambrew.app).**
 
-- **Cinematic store page**: the muted trailer fills a full-width stage. A left-aligned logo and an opaque action bar hold the game details, price and purchase controls. The game information and media strip follow below, with a full-window viewer for screenshots and trailers.
-- **Cinematic library page**: the game fills the first screen with its store trailer (art as poster), a large logo and a bigger play bar; a "More" button glides down to activity and achievements, shown as rounded cards.
-- **Library home**: a large "Continue playing" banner with the game you played last (art, logo, playtime, Play), and What's New as rounded cards.
-- **Downloads page**: the current download as a hero card, the queue as cards, and a "Smallest first" button that queues every scheduled update and sorts the queue by download size.
-- **Friends list**: a dark header, a quiet Friends tab row, plain group titles with hairlines and rounded hover rows instead of Steam's blue-grey bars.
-- **Sign-in and startup**: a calm account chooser with round avatars, and a Lumen loading screen while Steam starts.
-- **Floating bottom buttons**: Steam's bottom bar becomes three round buttons side by side in the bottom right corner: Add a Game, Downloads (a progress pill while downloading) and Friends & Chat.
-- **Store browsing**: the front page carousel in Lumen colors, and a wider game hover box with the game's header art and all its tags.
-- **One-row header**: Lumen's logo in the top left corner (it opens the Steam menu), back/forward, the Store/Library/Community/profile tabs, a game search in the middle, and a bell and avatar on the right.
-- **Sidebar** (optional): the tabs move into a slim column on the left edge, with Downloads, Friends & Chat and Settings at its bottom; the page sits in a darker frame as one panel.
-- **Neutral greys** instead of Steam's blue tones, the Windows system font, soft corners and Lumen's own buttons and menus.
-- **Accent color** that follows Windows, one of the presets, or any color you pick.
+Quiet surfaces, soft rounded shapes and one accent color. The game is what carries the color: its trailer plays behind the logo on the library page and across the whole store page, and the accent follows the game's own art.
+
+[![Millennium theme](https://img.shields.io/badge/Millennium-theme-60cdff?style=flat-square&labelColor=1f1f1f)](https://steambrew.app)
+[![Release](https://img.shields.io/github/v/release/Jakobhyn/Lumen?style=flat-square&labelColor=1f1f1f&color=60cdff)](https://github.com/Jakobhyn/Lumen/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/Jakobhyn/Lumen/ci.yml?branch=main&style=flat-square&labelColor=1f1f1f&label=CI)](https://github.com/Jakobhyn/Lumen/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/Jakobhyn/Lumen?style=flat-square&labelColor=1f1f1f&color=3a3a3a)](LICENSE)
+
+## Highlights
+
+- **Cinematic game pages.** In the library, the store trailer fills the first screen behind a large logo and a bigger play bar. In the store, it fills a full-width stage with the price and purchase controls beside it.
+- **The game's color.** With the default *Game* accent, buttons, progress and selection take their color from the game you are looking at. Or pick a preset, or any color you type as hex.
+- **Calm everywhere else.** Neutral greys instead of Steam's blue tones, rounded cards, the Windows system font and one set of buttons and menus. Hover changes color, nothing glows.
+- **Yours to switch.** Trailers can stay still until you press play, the bottom bar can float, the tabs can move into a slim sidebar. See [Settings](#settings).
+
+## Screenshots
+
+**Library page.** The game fills the first screen: logo, play bar with last played, playtime and achievements, and *More* to glide down to activity.
+
+![Library game page](docs/screenshots/library-game.jpg)
+
+| **Library home** | **Downloads** |
+| --- | --- |
+| ![Library home with a Continue playing banner](docs/screenshots/library-home.jpg) | ![Downloads page with the current download as a hero card](docs/screenshots/downloads.jpg) |
+| A large *Continue playing* banner with the game you played last, and What's New as rounded cards. | The current download as a hero card, the queue as cards, and *Smallest first* to queue every update by size. |
+
+**Store game page.** The trailer fills the stage, the purchase panel sits beside it and wears the game's color. Game information and a media strip with a full-window viewer follow below.
+
+![Store game page](docs/screenshots/store-game.jpg)
+
+| **Store front** | **Lumen settings** |
+| --- | --- |
+| ![Store front](docs/screenshots/store-front.jpg) | ![Accent color and trailer autoplay](docs/screenshots/settings.jpg) |
+| The front page carousel in Lumen colors, with a wider hover box that shows the game's art and all its tags. | The palette button opens Lumen's own page: accent presets, your own color, and the trailer switch. |
+
+## What it themes
+
+| Area | What changes |
+| --- | --- |
+| **Library page** | The game's trailer behind the logo (art as poster until it runs), a larger play bar, *More* and *Top* buttons, activity and achievements as rounded cards. |
+| **Library home** | *Continue playing* banner with art, logo, playtime and Play, What's New as cards. |
+| **Downloads** | Hero card for the current download, queue as cards, *Smallest first*. |
+| **Store** | Cinematic game pages, the game's color on prices and buttons, one card per purchase option, a media viewer. The front page carousel and the hover box. |
+| **Friends list** | A dark header, a quiet tab row, plain group titles with hairlines and rounded hover rows. |
+| **Sign-in and startup** | A calm account chooser with round avatars and a Lumen loading screen while Steam starts. |
+| **Header** | One row: the Lumen logo (it opens the Steam menu), back and forward, Store, Library, Community and profile, a game search in the middle, bell and avatar on the right. Optionally the tabs move into a slim **sidebar**. |
+| **Bottom bar** | Three round buttons in the bottom right corner: Add a Game, Downloads (a progress pill while downloading) and Friends & Chat. |
+| **Everything else** | Menus, dialogs, inputs and buttons in one style. |
+
+Custom profile backgrounds stay visible and discount badges keep their meaning.
 
 ## Install
 
 1. Install [Millennium](https://steambrew.app).
-2. Copy this folder to `Steam/millennium/themes/Lumen`.
-3. In Steam open Millennium → Themes and choose **Lumen**, then restart Steam.
+2. Download the latest `Lumen.zip` from the [releases](https://github.com/Jakobhyn/Lumen/releases) and extract it to `Steam/millennium/themes/Lumen`, or clone the repository there:
+
+   ```powershell
+   cd "C:\Program Files (x86)\Steam\millennium\themes"
+   git clone https://github.com/Jakobhyn/Lumen
+   ```
+3. In Steam open Millennium → Themes, choose **Lumen** and restart Steam.
+
+After an update, restart Steam once: Millennium reads `skin.json` only at the start.
 
 ## Settings
 
-The palette button in the header (or in the left rail) opens **Lumen's accent color page**: preset colors, or your own picked from a field or typed as hex. A color applies right away and is saved through Millennium. All settings below are in Millennium → Themes → Lumen.
+The palette button in the header (or in the left rail) opens **Lumen's own page**: accent presets, your own color picked from a field or typed as hex, and a switch for trailer autoplay. Changes apply right away and are saved through Millennium. Everything else is in Millennium → Themes → Lumen.
 
 | Tab | Setting | Options |
 |---|---|---|
-| Colors | Accent | Windows (default), Sky, Violet, Mint, Amber, Rose, Custom |
+| Colors | Accent | Game (default), Windows, Sky, Violet, Mint, Amber, Rose, Custom |
 | Window | Layout | Classic (default), Sidebar |
 | Window | Bottom bar | Floating (default), Classic |
 | Window | Startup screen | On (default), Off |
@@ -36,6 +82,8 @@ The palette button in the header (or in the left rail) opens **Lumen's accent co
 | Library | Library trailer | On (default), Off |
 | Library | Continue banner | On (default), Off |
 | Store | Store trailer | Cinematic (default), Still, Classic |
+
+Lumen's own texts follow Steam's language: English and German, other languages get English.
 
 ## Layout
 
