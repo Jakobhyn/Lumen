@@ -34,10 +34,12 @@ textarea:placeholder-shown { font-style: normal !important; }
     -webkit-mask-composite: source-in;
 }
 
+/* The sale art behind the store menu starts flush at the top, so the floating menu
+   sits on the picture; it fades out at the sides and the bottom. */
 .menu_takeover_background img {
     -webkit-mask-image:
         linear-gradient(to right, transparent calc(50% - 925px), #000 calc(50% - 725px), #000 calc(50% + 725px), transparent calc(50% + 925px)),
-        linear-gradient(to bottom, transparent, #000 24px);
+        linear-gradient(to top, transparent, #000 48px);
     -webkit-mask-composite: source-in;
 }
 
