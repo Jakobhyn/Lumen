@@ -6,21 +6,45 @@ const { page, load, tick } = require("./helpers");
 const gamePage = `
 <div class="AppDetailsMain"><div class="Body ScrollContainer" id="scroller">
   <div class="TopCapsule"></div>
-  <div class="AppDetailsSection LinksSection"></div>
+  <div class="AppDetailsSection LinksSection"><div class="AppDetailsSectionContainer">
+    <div class="Body LinksSectionBody"><div class="Links Panel"><div class="LinkInner"></div></div></div>
+  </div></div>
   <div class="ColumnContainer"></div>
 </div></div>`;
 
 const client = (language = "english") =>
     page(gamePage, { url: `https://steamloopback.host/index.html?LANGUAGE=${language}` });
 
-test("adds one More button right after the links", async () => {
+test("adds one More button at the end of the links row", async () => {
     const w = client();
     load(w, "js/library-more.js");
     await tick(30);
     const buttons = w.document.querySelectorAll(".lumen-more");
     assert.strictEqual(buttons.length, 1);
-    assert.ok(buttons[0].previousElementSibling.classList.contains("LinksSection"));
+    assert.ok(buttons[0].parentElement.classList.contains("LinksSectionBody"));
+    assert.strictEqual(buttons[0].parentElement.lastElementChild, buttons[0]);
     assert.strictEqual(buttons[0].textContent.trim(), "More");
+});
+
+test("More stays at the end when Steam adds to the row later", async () => {
+    const w = client();
+    load(w, "js/library-more.js");
+    await tick(30);
+    const body = w.document.querySelector(".LinksSectionBody");
+    body.append(w.document.createElement("div"));
+    await tick(30);
+    assert.strictEqual(w.document.querySelectorAll(".lumen-more").length, 1);
+    assert.strictEqual(body.lastElementChild, w.document.querySelector(".lumen-more"));
+});
+
+test("without a links body, More goes at the end of the links section", async () => {
+    const w = page(`<div class="AppDetailsMain"><div class="Body ScrollContainer">
+      <div class="AppDetailsSection LinksSection"><span></span></div><div class="ColumnContainer"></div></div></div>`,
+    { url: "https://steamloopback.host/index.html" });
+    load(w, "js/library-more.js");
+    await tick(30);
+    const links = w.document.querySelector(".LinksSection");
+    assert.strictEqual(links.lastElementChild, w.document.querySelector(".lumen-more"));
 });
 
 test("the label follows Steam's language", async () => {
