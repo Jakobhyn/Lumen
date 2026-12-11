@@ -1,11 +1,9 @@
 // Lumen: its own settings page inside Steam.
-// A button in the header (and in the left rail) opens a page with every
-// Lumen option. The options come straight from skin.json through
-// Millennium, so new settings show up here on their own; a choice is saved
-// with Millennium's own call (the same one its theme settings use) and
-// applied to this window right away: the option's stylesheet is swapped and
-// its script loaded. Only a script that can't switch itself off needs the
-// UI reload the page offers.
+// A button in the header (and in the left rail) opens a page for the accent
+// color: the presets from skin.json as dots, and an own color picked from a
+// field or typed as hex. Both are saved with Millennium's own calls (the same
+// ones its theme settings use) and applied to this window right away.
+// The theme's other options live in Millennium's theme settings.
 (() => {
     if (window.__lumenSettings) return;
     window.__lumenSettings = true;
@@ -28,15 +26,12 @@
     const de = (new URLSearchParams(location.search).get("LANGUAGE") || "english") === "german";
     const T = de ? {
         open: "Lumen-Einstellungen",
-        intro: "Mach Lumen zu deinem. Änderungen gelten sofort, nur wenige brauchen ein Neuladen der Oberfläche.",
-        tabs: { Colors: "Akzentfarbe", Window: "Fenster", Library: "Bibliothek", Store: "Store" },
-        accentNote: "Auswahl, Links, Fortschritt und die wichtigsten Knöpfe. „Game“ nimmt die Farbe aus dem jeweiligen Spiel.",
-        customNote: "Die eigene Farbe stellst du in Millennium unter Themes → Lumen → Colors ein.",
-        pending: "Eine Änderung wird erst nach dem Neuladen ganz aktiv.",
-        idle: "Alles ist übernommen.",
-        needsCompact: "Braucht die Kopfleiste Compact.",
-        reload: "Oberfläche neu laden",
-        restart: "Steam neu starten",
+        title: "Akzentfarbe",
+        intro: "Für Auswahl, Links, Fortschritt und die wichtigsten Knöpfe. „Game“ nimmt die Farbe aus dem jeweiligen Spiel.",
+        own: "Eigene Farbe",
+        hex: "Hex-Wert",
+        area: "Sättigung und Helligkeit, mit den Pfeiltasten",
+        hue: "Farbton",
         close: "Schließen",
         error: "Konnte nicht gespeichert werden.",
         loading: "Lädt …",
@@ -44,15 +39,12 @@
         retry: "Erneut versuchen",
     } : {
         open: "Lumen settings",
-        intro: "Make Lumen yours. Changes apply right away; only a few need the UI reloaded.",
-        tabs: { Colors: "Accent color", Window: "Window", Library: "Library", Store: "Store" },
-        accentNote: "Selection, links, progress and the main buttons. Game takes the color from each game.",
-        customNote: "Pick your own color in Millennium under Themes → Lumen → Colors.",
-        pending: "A change finishes applying after reloading the UI.",
-        idle: "Everything is applied.",
-        needsCompact: "Needs the Compact header.",
-        reload: "Reload UI",
-        restart: "Restart Steam",
+        title: "Accent color",
+        intro: "For selection, links, progress and the main buttons. Game takes the color from each game.",
+        own: "Own color",
+        hex: "Hex value",
+        area: "Saturation and brightness, use the arrow keys",
+        hue: "Hue",
         close: "Close",
         error: "Couldn't save.",
         loading: "Loading …",
@@ -83,8 +75,27 @@
         return e;
     };
 
+    // The own color lives in RootColors, which takes opaque #rrggbb only
+    // (anything else breaks Steam's start), so nothing else is ever saved.
+    const OWN = "--lumen-user-accent";
+    const fullHex = text => {
+        const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(text).trim());
+        if (!m) return null;
+        const h = m[1].length === 3 ? [...m[1]].map(c => c + c).join("") : m[1];
+        return "#" + h.toLowerCase();
+    };
+    function toHsv(hex) {
+        const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+        const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+        const h = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+        return { h: h * 60, s: max ? d / max : 0, v: max };
+    }
+    const fromHsv = ({ h, s, v }) => "#" + [5, 3, 1].map(n => {
+        const k = (n + h / 60) % 6;
+        return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, "0");
+    }).join("");
+
     let overlay = null;
-    let pending = false;
 
     function previewAccent(value) {
         if (value in SWATCH) document.documentElement.style.setProperty("--lumen-accent-preset", SWATCH[value]);
@@ -97,9 +108,6 @@
     const here = target => !!target?.src && (target.affects || []).some(re => {
         try { return new RegExp(re).test(document.title); } catch { return false; }
     });
-    // Scripts that follow their option's CSS variable, so they switch off on their own.
-    const SELF_OFF = new Set(["js/header-search.js", "js/side-rail.js", "js/startup.js"]);
-
     function liveApply(cond, from, to) {
         const was = cond.values[from] || {}, now = cond.values[to] || {};
         const old = here(was.TargetCss) && was.TargetCss.src !== now.TargetCss?.src
@@ -124,8 +132,6 @@
             script.src = base() + now.TargetJs.src;
             document.head.append(script);
         }
-        // A script that can't switch itself off keeps running until the UI reloads.
-        return !(here(was.TargetJs) && was.TargetJs.src !== now.TargetJs?.src && !SELF_OFF.has(was.TargetJs.src));
     }
 
     async function save(condition, value, onDone) {
@@ -139,107 +145,42 @@
         }
     }
 
-    function markPending() {
-        pending = true;
-        overlay?.classList.add("has-pending");
-    }
-
-    function segmented(name, values, current, onPick) {
-        const group = el("div", "lumen-settings__segmented");
-        group.setAttribute("role", "radiogroup");
-        group.setAttribute("aria-label", name);
-        for (const v of values) {
-            const b = el("button", "lumen-settings__seg", v);
-            b.type = "button";
-            b.setAttribute("role", "radio");
-            b.setAttribute("aria-checked", String(v === current));
-            b.addEventListener("click", () => onPick(v, b));
-            group.append(b);
-        }
-        return group;
-    }
-
-    function toggle(name, on, onPick) {
-        const b = el("button", "lumen-settings__toggle");
-        b.type = "button";
-        b.setAttribute("role", "switch");
-        b.setAttribute("aria-label", name);
-        b.setAttribute("aria-checked", String(on));
-        b.append(el("span"));
-        b.addEventListener("click", () => onPick(b.getAttribute("aria-checked") !== "true", b));
-        return b;
-    }
-
-    const state = {};
-
-    function row(name, cond, current) {
-        state[name] = current;
-        const r = el("div", "lumen-settings__row");
-        const text = el("div", "lumen-settings__text");
-        text.append(el("div", "lumen-settings__label", name));
-        if (cond.description) text.append(el("div", "lumen-settings__desc", cond.description));
-        r.append(text);
-
-        const values = Object.keys(cond.values);
-        const isSwitch = values.length === 2 && values.includes("On") && values.includes("Off");
-        const status = el("div", "lumen-settings__status");
-
-        if (isSwitch) {
-            r.append(toggle(name, current === "On", (on, b) => {
-                const value = on ? "On" : "Off";
-                save(name, value, ok => {
-                    if (!ok) return status.textContent = T.error;
-                    b.setAttribute("aria-checked", String(on));
-                    if (!liveApply(cond, state[name], value)) markPending();
-                    state[name] = value;
-                    refreshDeps();
-                });
-            }));
-        } else {
-            r.append(segmented(name, values, current, (value, b) => {
-                save(name, value, ok => {
-                    if (!ok) return status.textContent = T.error;
-                    b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
-                    if (!liveApply(cond, state[name], value)) markPending();
-                    state[name] = value;
-                    refreshDeps();
-                });
-            }));
-        }
-        r.append(status);
-        r.dataset.name = name;
-        return r;
-    }
-
-    // Options that only work together with another one.
-    const NEEDS = {};
-
-    function refreshDeps() {
-        if (!overlay) return;
-        for (const [name, need] of Object.entries(NEEDS)) {
-            const r = overlay.querySelector(`.lumen-settings__row[data-name="${name}"]`);
-            if (!r) continue;
-            const blocked = state[need.option] !== undefined && state[need.option] !== need.value;
-            r.querySelectorAll("button").forEach(b => {
-                if (need.values.includes(b.textContent)) b.disabled = blocked;
-            });
-            let hint = r.querySelector(".lumen-settings__hint");
-            if (blocked && !hint) {
-                hint = el("div", "lumen-settings__hint", T.needsCompact);
-                r.append(hint);
-            } else if (!blocked) hint?.remove();
-        }
-    }
-
+    // The preset dots, then the own color: a well that opens the picker and a
+    // field for its hex value.
     let accentNow;
-    function accentCard(cond, current) {
+    function picker(cond, current, own) {
         accentNow = current;
-        const card = el("section", "lumen-settings__card");
-        card.append(el("h3", "lumen-settings__title", T.tabs.Colors), el("p", "lumen-settings__desc", T.accentNote));
-        const swatches = el("div", "lumen-settings__swatches");
-        swatches.setAttribute("role", "radiogroup");
-        const note = el("p", "lumen-settings__note", T.customNote);
-        note.hidden = current !== "Custom";
+        let color = fullHex(own?.hex) || "#60cdff";
+        let hsv = toHsv(color);
+        let saveTimer;
+        let wanted = current;   // the dot clicked last; a pending save keeps to it
+
+        const wrap = el("section", "lumen-settings__card");
+        const status = el("p", "lumen-settings__status");
+        const dots = el("div", "lumen-settings__swatches");
+        dots.setAttribute("role", "radiogroup");
+        dots.setAttribute("aria-label", T.title);
+        const name = el("p", "lumen-settings__name", current);
+
+        const custom = el("div", "lumen-settings__custom");
+        const mark = value => {
+            wanted = value;
+            custom.hidden = value !== "Custom";
+            name.textContent = value;
+            dots.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x.title === value)));
+        };
+        function choose(value) {
+            wanted = value;
+            previewAccent(value);
+            save("Accent", value, ok => {
+                status.textContent = ok ? "" : T.error;
+                if (!ok) return;
+                liveApply(cond, accentNow, value);
+                accentNow = value;
+                mark(value);
+            });
+        }
+
         for (const value of Object.keys(cond.values)) {
             const b = el("button", "lumen-settings__swatch");
             b.type = "button";
@@ -248,26 +189,121 @@
             b.setAttribute("aria-label", value);
             b.setAttribute("aria-checked", String(value === current));
             b.style.setProperty("--swatch", SWATCH[value] || "var(--lumen-accent)");
-            if (value === "Custom") b.classList.add("is-custom");
             if (value === "Game") b.classList.add("is-game");
+            if (value === "Custom") b.classList.add("is-custom");
             b.addEventListener("click", () => {
-                previewAccent(value);
-                save("Accent", value, ok => {
-                    if (!ok) return;
-                    liveApply(cond, accentNow, value);
-                    accentNow = value;
-                    swatches.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
-                    note.hidden = value !== "Custom";
-                });
+                choose(value);
+                if (value === "Custom") open(true);
             });
-            swatches.append(b);
+            dots.append(b);
         }
-        card.append(swatches, note);
-        return card;
+
+        const well = el("button", "lumen-settings__well");
+        well.type = "button";
+        well.title = T.own;
+        well.setAttribute("aria-label", T.own);
+        const field = el("input", "lumen-settings__hex");
+        field.type = "text";
+        field.spellcheck = false;
+        field.maxLength = 7;
+        field.setAttribute("aria-label", T.hex);
+        const ownRow = el("div", "lumen-settings__own");
+        ownRow.append(el("span", "lumen-settings__label", T.own), well, field);
+
+        const pick = el("div", "lumen-settings__picker");
+        pick.hidden = true;
+        const area = el("div", "lumen-settings__area");
+        area.tabIndex = 0;
+        area.setAttribute("role", "application");
+        area.setAttribute("aria-label", T.area);
+        area.append(el("span", "lumen-settings__thumb"));
+        const hue = el("input", "lumen-settings__hue");
+        hue.type = "range";
+        hue.min = "0";
+        hue.max = "359";
+        hue.setAttribute("aria-label", T.hue);
+        pick.append(area, hue);
+
+        const open = on => {
+            pick.hidden = !on;
+            well.setAttribute("aria-expanded", String(on));
+        };
+        open(false);
+        well.addEventListener("click", () => open(pick.hidden));
+
+        function show() {
+            wrap.style.setProperty("--own", color);
+            wrap.style.setProperty("--hue", Math.round(hsv.h));
+            wrap.style.setProperty("--sat", hsv.s);
+            wrap.style.setProperty("--val", hsv.v);
+            hue.value = String(Math.round(hsv.h));
+        }
+
+        // Show at once; save when the picking has settled.
+        function set(next, { typing = false } = {}) {
+            color = next;
+            if (!typing) field.value = color;
+            show();
+            document.documentElement.style.setProperty(OWN, color);
+            previewAccent("Custom");
+            mark("Custom");
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(async () => {
+                try {
+                    const r = await call("Core_ChangeColor", { theme: THEME, color_name: OWN, new_color: color, color_type: own?.type ?? 5 });
+                    if (r && r.success === false) throw new Error("rejected");
+                    status.textContent = "";
+                    if (wanted === "Custom" && accentNow !== "Custom") choose("Custom");
+                } catch (e) {
+                    console.warn("[Lumen] settings:", e);
+                    status.textContent = T.error;
+                }
+            }, 300);
+        }
+        const fromPicker = next => { hsv = next; set(fromHsv(hsv)); };
+
+        field.addEventListener("input", () => {
+            const hex = /^#?[0-9a-f]{6}$/i.test(field.value.trim()) && fullHex(field.value);
+            if (hex) { hsv = toHsv(hex); set(hex, { typing: true }); }
+        });
+        field.addEventListener("change", () => {
+            const hex = fullHex(field.value);
+            if (hex && hex !== color) { hsv = toHsv(hex); set(hex); }
+            else field.value = color;
+        });
+        hue.addEventListener("input", () => fromPicker({ ...hsv, h: Number(hue.value) }));
+
+        const unit = n => Math.min(1, Math.max(0, n));
+        const at = e => {
+            const r = area.getBoundingClientRect();
+            if (r.width && r.height) fromPicker({ ...hsv, s: unit((e.clientX - r.left) / r.width), v: unit(1 - (e.clientY - r.top) / r.height) });
+        };
+        area.addEventListener("pointerdown", e => {
+            area.setPointerCapture?.(e.pointerId);
+            at(e);
+        });
+        area.addEventListener("pointermove", e => { if (e.buttons & 1) at(e); });
+        area.addEventListener("keydown", e => {
+            const step = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05] }[e.key];
+            if (!step) return;
+            e.preventDefault();
+            fromPicker({ ...hsv, s: unit(hsv.s + step[0]), v: unit(hsv.v + step[1]) });
+        });
+
+        field.value = color;
+        show();
+        custom.append(ownRow, pick);
+        custom.hidden = current !== "Custom";
+        wrap.append(dots, name, custom, status);
+        return wrap;
     }
 
     async function build() {
-        const [active, config] = await Promise.all([call("Core_GetActiveTheme"), call("Core_GetStartConfig")]);
+        const [active, config, colors] = await Promise.all([
+            call("Core_GetActiveTheme"), call("Core_GetStartConfig"),
+            // Without it the picker starts from the default color.
+            call("Core_GetThemeColorOptions", { theme_name: THEME }).catch(() => []),
+        ]);
         const conditions = active?.data?.Conditions || {};
         const chosen = config?.conditions?.[THEME] || {};
 
@@ -278,7 +314,7 @@
 
         const head = el("header", "lumen-settings__head");
         const heading = el("div");
-        heading.append(el("h2", "lumen-settings__heading", "Lumen"), el("p", "lumen-settings__intro", T.intro));
+        heading.append(el("h2", "lumen-settings__heading", T.title), el("p", "lumen-settings__intro", T.intro));
         const close = el("button", "lumen-settings__close");
         close.type = "button";
         close.title = T.close;
@@ -288,34 +324,9 @@
         head.append(heading, close);
         panel.append(head);
 
-        // One card per settings tab, in skin.json's order; the accent gets swatches.
-        const cards = new Map();
-        for (const [name, cond] of Object.entries(conditions)) {
-            const current = chosen[name] ?? cond.default;
-            if (name === "Accent") { panel.append(accentCard(cond, current)); continue; }
-            const tab = cond.tab || "Window";
-            if (!cards.has(tab)) {
-                const card = el("section", "lumen-settings__card");
-                card.append(el("h3", "lumen-settings__title", T.tabs[tab] || tab));
-                cards.set(tab, card);
-                panel.append(card);
-            }
-            cards.get(tab).append(row(name, cond, current));
-        }
-
-        const foot = el("footer", "lumen-settings__foot");
-        const msg = el("span", "lumen-settings__pending");
-        msg.dataset.idle = T.idle;
-        msg.dataset.pending = T.pending;
-        foot.append(msg);
-        const restart = el("button", "lumen-settings__btn", T.restart);
-        restart.type = "button";
-        restart.addEventListener("click", () => shared().SteamClient?.User?.StartRestart?.(true));
-        const reload = el("button", "lumen-settings__btn lumen-settings__btn--accent", T.reload);
-        reload.type = "button";
-        reload.addEventListener("click", () => shared().location.reload());
-        foot.append(restart, reload);
-        panel.append(foot);
+        const accent = conditions.Accent;
+        const own = Array.isArray(colors) ? colors.find(c => c.color === OWN) : null;
+        if (accent) panel.append(picker(accent, chosen.Accent ?? accent.default, own));
         return panel;
     }
 
@@ -327,7 +338,7 @@
         overlay.replaceChildren(el("div", "lumen-settings__loading", T.loading));
         try {
             const panel = await build();
-            if (overlay) { overlay.replaceChildren(panel); refreshDeps(); }
+            if (overlay) overlay.replaceChildren(panel);
         } catch (e) {
             console.warn("[Lumen] settings:", e);
             if (!overlay) return;
@@ -352,7 +363,6 @@
         if (overlay) return;
         leaveBrowserView();
         overlay = el("div", "lumen-settings");
-        if (pending) overlay.classList.add("has-pending");
         document.body.append(overlay);
         document.addEventListener("keydown", onKey);
         fill();
