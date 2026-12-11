@@ -421,7 +421,17 @@ body {
 
 .AppDetailsMain .PlayBar.Glassy { background-image: none !important; }
 
+/* Achievements: a thin line, no box around the values. */
+.AppDetailsMain .PlayBar :is(.GameStat, .StatusAndStats) {
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
 .AppDetailsMain .DetailsProgressContainer {
+    height: 4px !important;
+    border-radius: var(--lumen-radius-pill);
+    overflow: hidden;
     background-color: var(--lumen-accent-track) !important;
 }
 
@@ -456,14 +466,23 @@ body {
 
 .AchievementsOverlayContainer .ControlBox { border-radius: var(--lumen-radius-control); }
 
-/* Optional HowLongToBeat panel injected by the Millennium plugin. */
+/* Optional HowLongToBeat panel injected by the Millennium plugin. It floats
+   over the art, so it takes the floating glass, in sentence case. */
 .AppDetailsMain .hltb-info {
-    background: var(--lumen-glass) !important;
-    border: 1px solid var(--lumen-stroke);
+    background: var(--lumen-float) !important;
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
+    border: 1px solid var(--lumen-float-edge);
     border-radius: var(--lumen-radius);
 }
 
-.AppDetailsMain .hltb-info .hltb-details-btn { color: var(--lumen-accent) !important; }
+.AppDetailsMain .hltb-info :is(.hltb-label, .hltb-gametime, .hltb-details-btn) {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    font-size: var(--lumen-fs-small) !important;
+}
+
+.AppDetailsMain .hltb-info .hltb-label { color: var(--lumen-text-2) !important; }
+.AppDetailsMain .hltb-info .hltb-details-btn { color: var(--lumen-link) !important; }
 
 .AppDetailsMain .PlayBar .Row,
 .AppDetailsMain .PlayBar .ActionSection,
@@ -483,17 +502,17 @@ body {
 /* "From your Steam library. Change preferred copy" under shared games: one quiet line. */
 .AppDetailsMain .PlayBar .Row.SharedLibrary {
     min-height: 0 !important;
-    margin-top: -6px !important;
-    padding: 0 !important;
+    margin-top: 0 !important;
+    padding: 4px 16px 12px !important;
     font: var(--lumen-fs-body) var(--lumen-font) !important;
     color: var(--lumen-text-3) !important;
 }
 
 .AppDetailsMain .PlayBar .Row.SharedLibrary a,
-.AppDetailsMain .PlayBar .Row.SharedLibrary [class*="Link"] { color: var(--lumen-accent) !important; }
+.AppDetailsMain .PlayBar .Row.SharedLibrary [class*="Link"] { color: var(--lumen-link) !important; }
 
 /* Remote Play device picker next to Play: joined to the button in the accent. */
-.AppDetailsMain .Green .PlayButton:has(+ .StreamingSelector) { border-radius: var(--lumen-radius) 0 0 var(--lumen-radius) !important; }
+.AppDetailsMain .PlayButton:has(+ .StreamingSelector) { border-radius: var(--lumen-radius-pill) 0 0 var(--lumen-radius-pill) !important; }
 
 .AppDetailsMain .StreamingSelector {
     align-self: stretch !important;
@@ -505,7 +524,7 @@ body {
     justify-content: center;
     background: var(--lumen-accent) !important;
     background-image: none !important;
-    border-radius: 0 var(--lumen-radius) var(--lumen-radius) 0 !important;
+    border-radius: 0 var(--lumen-radius-pill) var(--lumen-radius-pill) 0 !important;
     color: var(--lumen-on-accent) !important;
 }
 
@@ -522,8 +541,14 @@ body {
     margin: 0 !important;
     padding: 0 !important;
     background: var(--lumen-card-hover) !important;
-    border-radius: var(--lumen-radius-control) !important;
+    border-radius: var(--lumen-radius-pill) !important;   /* round icon buttons next to Play */
     transition: background var(--lumen-dur-fast) ease;
+}
+
+/* Steam draws no focus for these; Lumen's ring makes Tab visible. */
+.AppDetailsMain .RightControls .MenuButton:focus-visible {
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
 }
 
 .AppDetailsMain .RightControls .MenuButton:hover { background: var(--lumen-fill) !important; }
@@ -561,16 +586,33 @@ body {
     color: inherit !important;
 }
 
+/* Steam greys the label span itself (2.9:1); let it follow the link. */
+.AppDetailsMain .LinkInner span.Text { color: inherit !important; }
+
 .AppDetailsMain .LinkInner .Anchor:hover,
 .AppDetailsMain .LinkInner .Anchor:focus-visible { background: var(--lumen-card-hover) !important; color: var(--lumen-text) !important; }
 
+/* Sections stand on the page without boxes: a hairline above,
+   space around, and the title. */
 .AppDetailsMain .AppDetailsSection:not(.LinksSection) {
+    background: none !important;
+    border: 0;
+    border-top: 1px solid var(--lumen-stroke);
+    border-radius: 0;
+    padding: 24px 0 0 !important;
+    margin-bottom: 32px !important;
+    box-sizing: border-box;
+}
+
+.AppDetailsMain .AppDetailsSection:not(.LinksSection):first-child { border-top: 0; padding-top: 0 !important; }
+
+/* The side column's widgets are cards, lifted off the page. */
+.AppDetailsMain .RightColumn .AppDetailsSection.Panel:not(.LinksSection) {
     background: var(--lumen-card) !important;
     border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius);
-    padding: 16px 8px 8px !important;
+    padding: 16px !important;
     margin-bottom: 16px !important;
-    box-sizing: border-box;
 }
 
 .AppDetailsMain .AppDetailsSection .SectionHeader {
@@ -582,7 +624,7 @@ body {
     margin-bottom: 8px !important;
 }
 
-/* Steam paints its own gradient box inside every section; the card is enough. */
+/* Steam paints its own gradient box inside every section. */
 .AppDetailsMain .AppDetailsSection:not(.LinksSection) > .Panel {
     background: transparent !important;
     background-image: none !important;
@@ -592,20 +634,20 @@ body {
 
 .AppDetailsMain .AppDetailsSection .SectionHeader .LabelText { text-transform: none !important; color: var(--lumen-text) !important; }
 
-/* The play bar that floats at the top once you scroll down: a rounded
-   glass strip with the game's icon and name, like the cards below it. */
+/* The play bar that floats at the top once you scroll down: a glass pill
+   with the game's icon and name. */
 .AppDetailsMain .StickyHeader .PlayBar.Glassy {
     width: auto !important;
     margin: 8px 16px 0 !important;
-    background: var(--lumen-glass) !important;
+    background: var(--lumen-float) !important;
     background-image: none !important;
-    backdrop-filter: blur(28px) saturate(1.4) !important;
-    border: 1px solid var(--lumen-stroke-strong) !important;
-    border-radius: var(--lumen-radius) !important;
-    box-shadow: var(--lumen-shadow) !important;
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4) !important;
+    border: 1px solid var(--lumen-float-edge) !important;
+    border-radius: var(--lumen-radius-pill) !important;
+    box-shadow: var(--lumen-shadow-pop) !important;
 }
 
-.AppDetailsMain .StickyHeader .PlayBar .InnerContainer { padding: 0 12px !important; }
+.AppDetailsMain .StickyHeader .PlayBar .InnerContainer { padding: 0 24px 0 8px !important; }
 .AppDetailsMain .StickyHeader .PlayBar .Row { align-items: center !important; }
 .AppDetailsMain .StickyHeader > :not(.PlayBar) { display: none !important; } /* Steam's shadow strip */
 
@@ -624,9 +666,10 @@ body {
 /* Steam pins the icon and name to the top of a taller box; centre them. */
 .AppDetailsMain .StickyHeader .PlayBarIconAndGame { top: 0 !important; bottom: 0 !important; margin: auto 0 !important; }
 
-/* Activity: the post box joins the "Activity" title as one card, and every
-   feed entry is its own card with its date on the right (the date comes from
-   Steam's day heading via js/library-activity.js; the heading is hidden). */
+/* Activity: the title, the post box and the feed entries stand without
+   boxes; a hairline separates the entries, each with its date on the right
+   (the date comes from Steam's day heading via js/library-activity.js; the
+   heading is hidden). */
 .AppDetailsMain .AppDetailsSection:has(.AppActivityDay) {
     background: transparent !important;
     border: 0 !important;
@@ -635,11 +678,9 @@ body {
 
 .AppDetailsMain .AppDetailsSection:has(.AppActivityDay) > .SectionHeader {
     margin: 0 !important;
-    padding: 16px 16px 8px !important;
-    background: var(--lumen-card) !important;
-    border: 1px solid var(--lumen-stroke);
-    border-bottom: 0;
-    border-radius: var(--lumen-radius) var(--lumen-radius) 0 0;
+    padding: 0 0 8px !important;
+    background: none !important;
+    border: 0;
 }
 
 /* Line the post box up with the title: drop the inner margins and padding. */
@@ -648,11 +689,9 @@ body {
 
 .AppDetailsMain .AppDetailsSection:has(.AppActivityDay) .PostTextEntry {
     margin: 0 0 24px !important;
-    padding: 4px 16px 16px !important;
-    background: var(--lumen-card) !important;
-    border: 1px solid var(--lumen-stroke);
-    border-top: 0;
-    border-radius: 0 0 var(--lumen-radius) var(--lumen-radius);
+    padding: 0 !important;
+    background: none !important;
+    border: 0;
 }
 
 .AppDetailsMain .AppActivityDay > .AppActivityDate { display: none !important; }
@@ -660,17 +699,18 @@ body {
 
 .AppDetailsMain .AppActivityDay [data-lumen-date] {
     position: relative;
-    margin: 0 0 16px !important;
+    margin: 0 !important;
+    margin-bottom: 16px !important;
+    padding: 16px !important;
     background: var(--lumen-card) !important;
     border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius);
-    overflow: hidden;
 }
 
 .AppDetailsMain .AppActivityDay [data-lumen-date]::after {
     content: attr(data-lumen-date);
     position: absolute;
-    top: 14px;
+    top: 24px;
     right: 16px;
     padding-right: 24px;
     color: var(--lumen-text-3);
@@ -679,16 +719,13 @@ body {
     pointer-events: none;
 }
 
-/* Inside a card everything keeps 20px from the sides: Steam only indents
-   the achievement grid on the left, which pushed it off centre. */
-.AppDetailsMain .AppActivityDay [data-lumen-date] .EventHeadline {
-    padding: 8px 24px !important;
-    border-bottom: 1px solid var(--lumen-stroke);
-}
+/* Entries line up with the section edge: Steam only indents the
+   achievement grid on the left, which pushed it off centre. */
+.AppDetailsMain .AppActivityDay [data-lumen-date] .EventHeadline { padding: 8px 0 !important; }
 
 .AppDetailsMain .AppActivityDay [data-lumen-date] .EventBody {
     margin: 0 !important;
-    padding: 8px 24px !important;
+    padding: 8px 0 !important;
 }
 
 .AppDetailsMain .AppActivityDay [data-lumen-date] .EventBody > .Panel {
@@ -698,8 +735,7 @@ body {
 
 .AppDetailsMain .AppActivityDay [data-lumen-date] .PartnerEventMediumImage_Contents { padding: 24px !important; }
 
-/* Comment and like counts: a footer strip under each card, mirroring the
-   headline strip on top, so the buttons and their hover stay inside it.
+/* Comment and like counts: a footer row under each entry.
    News posts have the row directly in the card, other entries inside the
    comment thread (its class changes once shown, so go by structure), which
    nests a second rating bar that must not get the strip. */
@@ -709,11 +745,11 @@ body {
     width: 100% !important;
     min-height: 44px !important;
     margin: 0 !important;
-    padding: 8px 24px !important;
+    padding: 8px 0 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: flex-end !important;
-    border-top: 1px solid var(--lumen-stroke) !important;
+    border-top: 0 !important;
 }
 
 .AppDetailsMain .AppActivityDay [data-lumen-date] .RatingContainer {
@@ -747,43 +783,48 @@ body {
     background: transparent !important;
     border: 0 !important;
     border-radius: 0 !important;
+    box-shadow: none !important;
 }
 
-/* Panels inside the cards */
+/* Steam's panels inside sections: no surfaces of their own. */
 .AppDetailsMain .BoxCarousel,
 .AppDetailsMain .PartnerEvent,
 .AppDetailsMain .PartnerEventMediumImage_Container,
 .AppDetailsMain .EventBody {
-    background: var(--lumen-card) !important;
+    background: none !important;
     background-image: none !important;
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius) !important;
+    border: 0;
 }
 
-/* "Featured" over a pinned event: a quiet accent label instead of Steam's
-   blue gradient band. */
+/* "Featured" over a pinned event: plain quiet text instead of Steam's blue
+   band; event types and guide titles in sentence case. */
 .PartnerEventFeaturedHeader {
-    background: var(--lumen-selection) !important;
+    background: none !important;
     background-image: none !important;
-    color: var(--lumen-selection-ink) !important;
-    border-bottom: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius) var(--lumen-radius) 0 0;
+    color: var(--lumen-text-2) !important;
+    font: 600 var(--lumen-fs-small) var(--lumen-font) !important;
+    border: 0;
 }
 
-/* "Would you recommend this game?" prompt: Steam nests
-   ReviewContainer > Inner > RatingContainer; only the outer box is the card,
-   so the content does not draw a second, narrower box inside it.
-   (RatingContainer on its own is the rating row in the activity feed.) */
-.AppDetailsMain .RatingContainer {
-    background: var(--lumen-card-hover) !important;
-    border-radius: var(--lumen-radius);
+.PartnerEventFeaturedHeader,
+.AppDetailsMain .PartnerEventType,
+.AppDetailsMain .PartnerEventType *,
+.AppDetailsMain .GuideTitle {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
 }
+
+/* Friends' names in the feed: text, not Steam's blue. */
+.AppDetailsMain .playerName { color: var(--lumen-text) !important; font-weight: 600; }
+
+/* "Would you recommend this game?" prompt (ReviewContainer > Inner >
+   RatingContainer) and the feed's rating rows: no boxes, only the buttons. */
+.AppDetailsMain .RatingContainer { background: none !important; }
 
 .AppDetailsMain .ReviewContainer {
-    background: var(--lumen-card) !important;
+    background: none !important;
     background-image: none !important;
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius) !important;
+    border: 0;
 }
 
 .AppDetailsMain .ReviewContainer .Inner,
@@ -795,8 +836,8 @@ body {
 
 .AppDetailsMain .ReviewThumbButton {
     background: var(--lumen-card-hover) !important;
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius-sm) !important;
+    border: 0;
+    border-radius: var(--lumen-radius-pill) !important;
     color: var(--lumen-text) !important;
 }
 
@@ -805,7 +846,7 @@ body {
 .AppDetailsMain .Highlight,
 .AppDetailsMain .HiddenLabel,
 .AppDetailsMain .AdditionalItem {
-    background: var(--lumen-layer) !important;
+    background: none !important;
     background-image: none !important;
 }
 
@@ -817,6 +858,68 @@ body {
 }
 
 .AppDetailsMain .SectionHeader.HeaderStyles { background-image: none !important; }
+
+/* Pause and play for the trailer (js/library-trailer.js): a round floating
+   button at the art's bottom right, level with the cinematic play pill.
+   Here and not in the option file: the trailer plays with either library page. */
+.AppDetailsMain .lumen-trailer-toggle {
+    position: absolute;
+    right: var(--lumen-gutter);
+    bottom: 48px;
+    z-index: 101;   /* above Steam's own header controls (z-index 100) */
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: var(--lumen-float);
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
+    border: 1px solid var(--lumen-float-edge);
+    border-radius: var(--lumen-radius-pill);
+    box-shadow: var(--lumen-shadow-pop);
+    color: var(--lumen-text);
+    cursor: pointer;
+    transition: background var(--lumen-dur-fast) ease;
+}
+
+.AppDetailsMain .lumen-trailer-toggle:hover { background: var(--lumen-float-hover); }
+
+.AppDetailsMain .lumen-trailer-toggle:focus-visible {
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
+}
+
+.AppDetailsMain .lumen-trailer-toggle svg { width: 16px; height: 16px; }
+
+/* Steam's window buttons at the bottom: js/control-names.js makes them
+   reachable by Tab, with either bottom bar. */
+.BottomBar :is(.AddGameButton, .FriendsButton, .DownloadStatus > div):focus-visible {
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
+}
+
+/* The pinned "Featured" event is a card like the others, without Steam's
+   drop shadow. */
+.AppDetailsMain .PartnerEventFeatured {
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius);
+    background: var(--lumen-card);
+    box-shadow: none !important;
+}
+
+/* Its top edge sits level with the side column's first card. */
+.AppDetailsMain .AppDetailsSectionContainer:has(.PartnerEventFeatured),
+.AppDetailsMain .PartnerEventFeatured { margin-top: 0 !important; }
+
+/* The picture stands free inside the card instead of touching its edges. */
+.AppDetailsMain .PartnerEventFeatured { padding: 12px 16px 16px !important; }
+.AppDetailsMain .PartnerEventFeatured .PartnerEventFeaturedHeader { padding: 0 0 12px !important; }
+.AppDetailsMain .PartnerEventFeatured .ImageContainer { border-radius: var(--lumen-radius-control); overflow: hidden; }
+
+/* Its text sits on the card, not on a blurred, washed copy of the picture. */
+.AppDetailsMain .PartnerEventFeatured .Blur { display: none !important; }
+.AppDetailsMain .PartnerEventFeatured .PartnerEventLargeImage_Container { background-image: none !important; }
 
 /* Page grounds that Steam paints with blue-grey gradients */
 .AppDetailsTransitionGroup,
@@ -2188,90 +2291,17 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-settings__close:hover { background: var(--lumen-card-hover); color: var(--lumen-text); }
 .lumen-settings__close svg { width: 16px; height: 16px; }
 
-.lumen-settings__card {
-    padding: 16px 24px;
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius);
-    background: var(--lumen-layer);
-}
-
-.lumen-settings__title { margin: 0 0 4px; font: 600 var(--lumen-fs-body) var(--lumen-font-display); }
-.lumen-settings__card > .lumen-settings__title + .lumen-settings__row { margin-top: 8px; }
-
-.lumen-settings__row {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 8px 24px;
-    padding: 12px 0;
-    border-top: 1px solid var(--lumen-stroke);
-}
-
-.lumen-settings__label { font-size: var(--lumen-fs-body); font-weight: 600; }
-.lumen-settings__desc { margin: 2px 0 0; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); line-height: 1.45; }
 .lumen-settings__status:empty { display: none; }
-.lumen-settings__status { grid-column: 1 / -1; color: var(--lumen-negative); font-size: var(--lumen-fs-small); }
-.lumen-settings__note { margin: 12px 0 0; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
-
-/* Segmented control */
-.lumen-settings__segmented {
-    display: inline-flex;
-    padding: 4px;
-    gap: 2px;
+.lumen-settings__status { margin: 12px 0 0; color: var(--lumen-negative); font-size: var(--lumen-fs-small); }
+.lumen-settings__card {
+    padding: 24px;
+    background: var(--lumen-card);
     border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius);
-    background: var(--lumen-well);
 }
 
-.lumen-settings__seg {
-    padding: 4px 12px;
-    border: 0;
-    border-radius: var(--lumen-radius-control);
-    background: transparent;
-    color: var(--lumen-text-2);
-    font: 600 var(--lumen-fs-small) var(--lumen-font);
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
-}
-
-.lumen-settings__seg:hover { color: var(--lumen-text); }
-
-.lumen-settings__seg[aria-checked="true"] {
-    background: var(--lumen-card-hover);
-    color: var(--lumen-text);
-    box-shadow: inset 0 0 0 1px var(--lumen-stroke-strong);
-}
-
-/* Switch */
-.lumen-settings__toggle {
-    position: relative;
-    width: 40px;
-    height: 22px;
-    padding: 0;
-    border: 0;
-    border-radius: 11px;
-    background: var(--lumen-fill);
-    cursor: pointer;
-    transition: background var(--lumen-dur-fast) ease;
-}
-
-.lumen-settings__toggle span {
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--lumen-text);
-    transition: transform var(--lumen-dur) var(--lumen-ease);
-}
-
-.lumen-settings__toggle[aria-checked="true"] { background: var(--lumen-accent); }
-.lumen-settings__toggle[aria-checked="true"] span { transform: translateX(18px); background: var(--lumen-on-accent); }
-
-/* Accent swatches */
-.lumen-settings__swatches { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+/* The presets as dots; the chosen one wears a ring. */
+.lumen-settings__swatches { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 
 .lumen-settings__swatch {
     width: 32px;
@@ -2282,44 +2312,113 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     background: var(--swatch);
     cursor: pointer;
     outline: 2px solid transparent;
-    outline-offset: 3px;
-    transition: transform var(--lumen-dur) var(--lumen-ease), outline-color var(--lumen-dur-fast) ease;
+    outline-offset: 4px;
+    transition: outline-color var(--lumen-dur-fast) ease;
 }
 
+.lumen-settings__swatch:hover { outline-color: var(--lumen-stroke); }
 .lumen-settings__swatch[aria-checked="true"] { outline-color: var(--lumen-text); }
 
+/* "Game" changes with each game, so its dot shows more than one color. */
+.lumen-settings__swatch.is-game { background: conic-gradient(#5EE6B5, #F5B544, #F58FB0, #A78BFA, #5EE6B5); }
 .lumen-settings__swatch.is-custom {
-    background: conic-gradient(#f58fb0, #f5b544, #5ee6b5, #60cdff, #a78bfa, #f58fb0);
+    display: grid;
+    place-items: center;
+    background: var(--own);
+}
+/* A brush tells the own color apart from the presets. */
+.lumen-settings__swatch.is-custom::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: oklch(from var(--own) clamp(0, (0.65 - l) * 1000, 1) 0 0);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.2 2.8 8 8' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M7.2 7.6c-1.9-.4-3.4.7-3.6 2.5-.1 1.3-.6 2.1-1.8 2.8 1.5 1.2 5.2 1.3 6.5-.7.8-1.3.6-3.2-1.1-4.6Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* Game: light in the middle, a ring of game colors around it */
-.lumen-settings__swatch.is-game {
-    background:
-        radial-gradient(circle, #ececec 0 50%, transparent 52%),
-        conic-gradient(#f3e600, #54bcd4, #d45e54, #5ee6b5, #f3e600);
-}
+.lumen-settings__name { margin: 12px 0 0; text-align: center; color: var(--lumen-text-2); font-size: var(--lumen-fs-small); }
 
-/* Footer: reload / restart, highlighted once something changed */
-.lumen-settings__foot {
-    position: sticky;
-    bottom: 0;
+.lumen-settings__own {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    padding: 12px 16px;
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius-panel);
-    background: var(--lumen-layer-2);
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--lumen-stroke);
 }
 
-.lumen-settings__pending { margin-right: auto; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
-.lumen-settings__pending::before { content: attr(data-idle); }
-.lumen-settings.has-pending .lumen-settings__pending::before { content: attr(data-pending); }
+.lumen-settings__label { margin-right: auto; font-size: var(--lumen-fs-body); font-weight: 600; }
 
-.lumen-settings__seg:disabled { opacity: 0.35; cursor: default; }
-.lumen-settings__hint { grid-column: 1 / -1; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
-.lumen-settings.has-pending .lumen-settings__pending { color: var(--lumen-accent); }
+.lumen-settings__well {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius-control);
+    background: var(--own);
+    cursor: pointer;
+}
+
+.lumen-settings__hex {
+    box-sizing: border-box;
+    width: 112px;
+    height: 36px;
+    padding: 0 12px !important;
+    background: var(--lumen-well) !important;
+    border: 1px solid var(--lumen-stroke) !important;
+    border-radius: var(--lumen-radius-control) !important;
+    color: var(--lumen-text) !important;
+    font: 400 var(--lumen-fs-body) var(--lumen-font) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.lumen-settings__picker { margin-top: 16px; }
+.lumen-settings__picker[hidden] { display: none; }
+
+/* Saturation left to right, brightness bottom to top, in the chosen hue. */
+.lumen-settings__area {
+    position: relative;
+    height: 160px;
+    border-radius: var(--lumen-radius-control);
+    background:
+        linear-gradient(to top, #000, transparent),
+        linear-gradient(to right, #fff, hsl(var(--hue) 100% 50%));
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.lumen-settings__thumb {
+    position: absolute;
+    left: calc(var(--sat) * 100%);
+    top: calc((1 - var(--val)) * 100%);
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #000;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.lumen-settings__hue {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 12px;
+    margin: 16px 0 0;
+    border-radius: var(--lumen-radius-pill);
+    background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+    cursor: pointer;
+}
+
+.lumen-settings__hue::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: hsl(var(--hue) 100% 50%);
+    box-shadow: 0 0 0 1px #000;
+}
 
 .lumen-settings__btn {
     height: 32px;
@@ -2334,5 +2433,3 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 .lumen-settings__btn:hover { background: var(--lumen-card-hover); }
 
-.lumen-settings__btn--accent { border-color: transparent; background: var(--lumen-accent); color: var(--lumen-on-accent); }
-.lumen-settings__btn--accent:hover { background: var(--lumen-accent-hover); }

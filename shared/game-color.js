@@ -92,18 +92,28 @@
         } catch { return null; }   // a picture from another origin without CORS can't be read
     }
 
-    function fromImage(url, appId) {
+    // A picture that neither loads nor fails (a stalled request) gives up
+    // after `timeout` ms, so the page never waits on it.
+    function fromImage(url, appId, { timeout = 4000 } = {}) {
         const hit = cached(appId);
         if (hit) return Promise.resolve(hit);
         return new Promise(resolve => {
+            let done = false;
+            const finish = color => {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                resolve(color);
+            };
+            const timer = setTimeout(() => finish(null), timeout);
             const img = new Image();
             img.crossOrigin = "anonymous";
             img.onload = () => {
                 const color = sample(img);
                 if (color) try { localStorage.setItem(KEY(appId), JSON.stringify(color)); } catch { /* storage full or off */ }
-                resolve(color);
+                finish(color);
             };
-            img.onerror = () => resolve(null);
+            img.onerror = () => finish(null);
             img.src = url;
         });
     }
