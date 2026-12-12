@@ -8,3 +8,5 @@ Thumbs.db
 
 # Local scratch from live debugging sessions
 dev/
+
+.superpowers/

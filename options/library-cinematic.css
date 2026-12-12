@@ -1,13 +1,9 @@
-/* Library game page: Cinematic. Like the store page: the game's hero art
-   fills most of the window and slowly drifts, the logo sits large at the
-   bottom left, and the play bar floats on the art instead of below it. */
-
-/* The scroll area is a size container so the art can fill exactly one
-   screen: art + play bar, then the links and the "More" button below it;
-   activity, achievements and the rest start just below the fold. */
+/* The hero fills the library scroll area: the trailer takes the whole
+   first screen and the play bar sits on its bottom edge. Links and "More"
+   follow below. */
 .AppDetailsMain .Body.ScrollContainer {
     container-type: size;
-    background: var(--lumen-bg) !important;
+    background: transparent !important;   /* the game's blurred art shows through (js/library-game.js) */
     background-image: none !important;
 }
 
@@ -18,12 +14,15 @@
     max-height: none !important;
 }
 
-/* Space kept below the art for the links and "More". Shared copies of a
-   game add a "From your Steam library" line, so the art gives up room for it. */
-.AppDetailsMain .Body.ScrollContainer { --lumen-below-art: 110px; }
-.AppDetailsMain .Body.ScrollContainer:has(.SharedLibrary) { --lumen-below-art: 133px; }
+/* Room kept below the art for the links row and More, so both stay on
+   the first screen. */
+.AppDetailsMain .Body.ScrollContainer { --lumen-below-art: 128px; }
 
 .AppDetailsMain .TopCapsule { overflow: hidden; }
+
+/* Activity, Friends who play and the rest start below the fold: the first
+   screen belongs to the game, and More or scrolling brings them in. */
+.AppDetailsMain .Body.ScrollContainer .ColumnContainer { margin-top: 48px; }
 
 /* The art itself. Steam's scroll parallax (translateZ + scale(2)) is
    switched off; with the taller header it blew the art up to twice its size. */
@@ -42,11 +41,6 @@
     overflow: hidden;
 }
 
-@keyframes lumen-drift {
-    from { transform: scale(1.02) translate(0, 0); }
-    to { transform: scale(1.1) translate(-1.5%, -1%); }
-}
-
 .AppDetailsMain .ImgContainer img {
     position: absolute !important;
     inset: 0 !important;
@@ -59,7 +53,6 @@
     object-fit: cover;
     object-position: 60% 30%;
     transform-origin: 60% 40%;
-    animation: lumen-drift 40s ease-in-out infinite alternate;
 }
 
 /* The store trailer over the art (js/library-trailer.js); it fades in once it plays. */
@@ -70,7 +63,7 @@
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity 1.2s ease;
+    transition: opacity var(--lumen-dur) var(--lumen-ease);
     pointer-events: none;
 }
 
@@ -89,8 +82,8 @@
     z-index: 1;
     pointer-events: none;
     background:
-        linear-gradient(to top, var(--lumen-bg) 0%, rgba(32, 32, 32, 0.8) 16%, rgba(32, 32, 32, 0) 50%),
-        linear-gradient(to right, rgba(20, 20, 20, 0.6) 0%, rgba(20, 20, 20, 0) 50%);
+        linear-gradient(to top, var(--lumen-bg) 0%, color-mix(in srgb, var(--lumen-bg) 80%, transparent) 16%, transparent 50%),
+        linear-gradient(to right, color-mix(in srgb, var(--lumen-shade) 60%, transparent) 0%, transparent 50%);
 }
 
 /* Logo: a bigger box low on the left; Steam still places the logo inside it
@@ -112,7 +105,10 @@
     position: relative;
     z-index: 3;
     margin-top: -104px;
+    pointer-events: none;   /* full width over the art: only the pill takes clicks */
 }
+
+.AppDetailsMain .Container.InPage > .PlayBar { pointer-events: auto; }
 
 /* A bigger play bar and links on the cinematic page */
 .AppDetailsMain .InPage .PlayBar .PlayButton {
@@ -120,43 +116,52 @@
     height: 56px !important;
 }
 
-.AppDetailsMain .InPage .PlayBar .PlayButton .ButtonText { font-size: 18px !important; }
-.AppDetailsMain .InPage .PlayBar .PlayBarLabel { font-size: 16px !important; line-height: 20px !important; }
-.AppDetailsMain .InPage .PlayBar .GameStatRight > div:not(.PlayBarLabel) { font-size: 14px !important; }
+.AppDetailsMain .InPage .PlayBar .PlayButton .ButtonText { font-size: var(--lumen-fs-section) !important; }
+.AppDetailsMain .InPage .PlayBar .PlayBarLabel { font-size: var(--lumen-fs-body) !important; line-height: 20px !important; }
+.AppDetailsMain .InPage .PlayBar .GameStatRight > div:not(.PlayBarLabel) { font-size: var(--lumen-fs-body) !important; }
 .AppDetailsMain .InPage .PlayBar .GameStatIcon svg { width: 30px !important; height: 30px !important; }
 .AppDetailsMain .InPage .PlayBar .Row { min-height: 72px; }
 .AppDetailsMain .InPage .PlayBar .RightControls .MenuButton { width: 34px !important; height: 34px !important; }
 
 .AppDetailsMain .LinksSection { padding: 0 32px !important; }
-.AppDetailsMain .LinkInner .Link.Link { font-size: 15px !important; padding: 10px 18px !important; }   /* doubled: beats client.css, which loads after */
+.AppDetailsMain .LinkInner .Link.Link { font-size: var(--lumen-fs-body) !important; padding: 12px 16px !important; }   /* doubled: beats client.css, which loads after */
 
-/* "More" under the links (js/library-more.js): a gently bobbing arrow that
-   glides down to the activity and achievements. */
+/* "More" has its own line, centred under the links, and leads to activity and
+   achievements. */
+.AppDetailsMain .LinksSectionBody {
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    row-gap: 8px;
+}
+
+.AppDetailsMain .LinksSectionBody > .Links { flex: 1 1 100%; min-width: 0; }
+
+.AppDetailsMain .LinksSectionBody > .lumen-more { flex: none; }
+
+.AppDetailsMain .LinksSection > .lumen-more { margin: 8px auto 0; }
+
 .lumen-more {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 2px;
-    margin: 4px auto 0;
-    padding: 6px 18px 8px;
-    border: 0;
-    border-radius: var(--lumen-radius);
-    background: transparent;
-    color: var(--lumen-text-2);
-    font: 600 13px var(--lumen-font);
+    gap: 4px;
+    margin: 0;
+    padding: 12px 16px 12px 24px;
+    border: 1px solid var(--lumen-float-edge);
+    border-radius: var(--lumen-radius-pill);
+    background: var(--lumen-float);
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
+    box-shadow: var(--lumen-shadow-pop);
+    color: var(--lumen-text);
+    font: 600 var(--lumen-fs-body) var(--lumen-font);
     cursor: pointer;
-    transition: opacity 300ms ease, background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+    transition: opacity var(--lumen-dur) ease, background var(--lumen-dur-fast) ease;
 }
 
-.lumen-more:hover { background: var(--lumen-card-hover); color: var(--lumen-text); }
+.lumen-more:hover { background: var(--lumen-float-hover); }
 .lumen-more.is-away { opacity: 0; pointer-events: none; }
 
-@keyframes lumen-bob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(5px); }
-}
-
-.lumen-more svg { width: 18px; height: 18px; animation: lumen-bob 1.8s ease-in-out infinite; }
+.lumen-more svg { width: 16px; height: 16px; }
 
 /* "Top" (js/library-more.js): the counterpart of "More", floating at the
    bottom centre of the game page once you have scrolled down. It replaces
@@ -178,65 +183,83 @@
     flex-direction: column;
     align-items: center;
     gap: 1px;
-    padding: 7px 18px 8px;
-    border: 1px solid var(--lumen-stroke-strong);
-    border-radius: var(--lumen-radius);
-    background: rgba(32, 32, 32, 0.72);
-    backdrop-filter: blur(24px) saturate(1.4);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    padding: 8px 16px 8px;
+    border: 1px solid var(--lumen-float-edge);
+    border-radius: var(--lumen-radius-pill);
+    background: var(--lumen-float);
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
+    box-shadow: var(--lumen-shadow-pop);
     color: var(--lumen-text-2);
-    font: 600 13px var(--lumen-font);
+    font: 600 var(--lumen-fs-body) var(--lumen-font);
     cursor: pointer;
     opacity: 0;
     pointer-events: none;
     transform: translateY(10px);
-    transition: opacity 250ms ease, transform 250ms var(--lumen-ease), background var(--lumen-dur) ease, color var(--lumen-dur) ease;
+    transition: opacity var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease), background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
 }
 
 .lumen-top.is-shown { opacity: 1; pointer-events: auto; transform: none; }
-.lumen-top:hover { background: rgba(58, 58, 58, 0.85); color: var(--lumen-text); }
+.lumen-top:hover { background: var(--lumen-float-hover); color: var(--lumen-text); }
 
-@keyframes lumen-rise {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-4px); }
-}
-
-.lumen-top svg { width: 18px; height: 18px; animation: lumen-rise 1.8s ease-in-out infinite; }
+.lumen-top svg { width: 18px; height: 18px; }
 
 .ContentFrame:has(.lumen-top) .ScrollToTopButton { display: none !important; }
 
-@media (prefers-reduced-motion: reduce) {
-    .lumen-more svg,
-    .lumen-top svg { animation: none; }
-}
-
+/* The play bar: a glass pill as wide as its content, low left over the art,
+   clear of the floating window buttons on the right. */
 .AppDetailsMain .InPage .PlayBar.Glassy {
-    background: transparent !important;
+    width: fit-content !important;
+    max-width: calc(100% - 2 * var(--lumen-gutter) - var(--lumen-float-cluster));
+    margin-left: var(--lumen-gutter) !important;
+    background: var(--lumen-float) !important;
     background-image: none !important;
-    backdrop-filter: none !important;
-    border: 0 !important;
-    box-shadow: none !important;
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4) !important;
+    border: 1px solid var(--lumen-float-edge) !important;
+    border-radius: var(--lumen-radius-pill);
+    box-shadow: var(--lumen-shadow-pop) !important;
 }
 
-.AppDetailsMain .PlayBar .InnerContainer { padding-left: 40px !important; padding-right: 40px !important; }
+.AppDetailsMain .InPage .PlayBar .InnerContainer { padding-inline: 8px 24px !important; }
+.AppDetailsMain .InPage .PlayBar .Row { flex-wrap: wrap; gap: 8px 24px; }
 
-/* The play button in the accent color, like "Add to Cart" in the store, in
-   every state: Play, Launching, Stop, Install, Update (Steam only marks Play
-   as .Green and gives the others its own blue gradient). */
+.AppDetailsMain .PlayBar .InnerContainer { padding-inline: var(--lumen-gutter) !important; }
+
+/* Use the selected accent for the current game action. */
 .AppDetailsMain .PlayBar .PlayButton.PlayButton,
 .PlayBar .PlayButton.PlayButton {
     background: var(--lumen-accent) !important;
     background-image: none !important;
     color: var(--lumen-on-accent) !important;
-    border-radius: var(--lumen-radius) !important;
-    box-shadow: 0 6px 24px color-mix(in srgb, var(--lumen-accent) 35%, transparent) !important;
-    transition: background var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease) !important;
+    border-radius: var(--lumen-radius-pill) !important;
+    box-shadow: none !important;
+    transition: var(--lumen-button-transition) !important;
+}
+
+/* With a device or action picker beside it (Install, Update, Stream), the two
+   halves make one pill. */
+.AppDetailsMain .PlayBar .PlayButton.PlayButton:has(+ .StreamingSelector) {
+    border-radius: var(--lumen-radius-pill) 0 0 var(--lumen-radius-pill) !important;
+}
+
+/* A shared game's second line needs a rounded panel instead of a pill, or the
+   curve would cut into it. The radius still follows the Play button's. */
+.AppDetailsMain .InPage .PlayBar.Glassy:has(.Row.SharedLibrary) { border-radius: 36px; }
+
+/* The ring must not vanish into a button of the same colour. */
+.AppDetailsMain .PlayBar .PlayButton.PlayButton:focus-visible {
+    outline: 2px solid var(--lumen-text) !important;
+    outline-offset: var(--lumen-focus-offset);
 }
 
 .AppDetailsMain .PlayBar .PlayButton.PlayButton:hover { background: var(--lumen-accent-hover) !important; }
-.AppDetailsMain .PlayBar .PlayButton.PlayButton:active { transform: scale(0.97); }
 .AppDetailsMain .PlayBar .PlayButton.PlayButton svg { color: var(--lumen-on-accent) !important; fill: currentColor; }
 
+/* Override Steam's explicit label color. */
+.AppDetailsMain .PlayBar .PlayButton.PlayButton .ButtonText { color: var(--lumen-on-accent) !important; }
+
 @media (prefers-reduced-motion: reduce) {
-    .AppDetailsMain .ImgContainer img { animation: none; }
+    .AppDetailsMain .lumen-trailer,
+    .AppDetailsMain .PlayBar .PlayButton.PlayButton,
+    .lumen-more,
+    .lumen-top { transition: none !important; }
 }

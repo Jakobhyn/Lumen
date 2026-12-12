@@ -1,6 +1,6 @@
 // Lumen: the two jump buttons of a game page (Library page: Cinematic).
-// "More" under the links glides down to activity and achievements, since the
-// art fills the first screen; "Top" floats at the bottom centre of the page
+// "More", centred under the links, glides down to activity and achievements, since
+// the art fills the first screen; "Top" floats at the bottom centre of the page
 // once you have scrolled down and glides back up. Both are centred on the
 // game page itself, and Top replaces Steam's own scroll-to-top bar there.
 (() => {
@@ -12,6 +12,7 @@
     const topLabels = { german: "Nach oben", french: "Haut", spanish: "Arriba", italian: "Su", dutch: "Omhoog", polish: "Do góry" };
     const chevron = d => `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
     const SHOW_TOP_AFTER = 400;
+    const scrollMode = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
 
     function button(className, html, label, onClick) {
         const b = document.createElement("button");
@@ -27,11 +28,14 @@
         const content = scroller.querySelector(".ColumnContainer");
         if (!content) return;
         const top = content.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 16;
-        scroller.scrollTo({ top, behavior: "smooth" });
+        content.tabIndex = -1;
+        content.focus({ preventScroll: true });
+        scroller.scrollTo({ top, behavior: scrollMode() });
     });
 
     const buildTop = scroller => button("lumen-top", `${chevron("M3.5 10l4.5-4.5L12.5 10")}<span></span>`, topLabels[language] || "Top", () => {
-        scroller.scrollTo({ top: 0, behavior: "smooth" });
+        scroller.querySelector(".lumen-more")?.focus({ preventScroll: true });
+        scroller.scrollTo({ top: 0, behavior: scrollMode() });
     });
 
     function sync(scroller) {
@@ -46,10 +50,14 @@
         const scroller = page?.querySelector(".Body.ScrollContainer");
         if (!scroller) return;
 
+        // More is the last item of the links row; the CSS gives it its own
+        // centred line there.
         const links = scroller.querySelector(".LinksSection");
-        if (links && !links.nextElementSibling?.classList.contains("lumen-more")) {
-            scroller.querySelectorAll(".lumen-more").forEach(b => b.remove());
-            links.after(buildMore(scroller));
+        const row = links && (links.querySelector(".LinksSectionBody") ?? links);
+        if (row && !row.lastElementChild?.classList.contains("lumen-more")) {
+            const more = scroller.querySelector(".lumen-more") ?? buildMore(scroller);
+            scroller.querySelectorAll(".lumen-more").forEach(m => m !== more && m.remove());
+            row.append(more);
         }
         // Docked as the scroller's last child with position: sticky, so it stays
         // at the bottom centre of the page while scrolling (the page frame

@@ -13,7 +13,7 @@ function page(html, { url = "https://store.steampowered.com/app/1942280/Brotato/
     // Settings arrive as CSS variables from the option files; inline them here.
     for (const [name, value] of Object.entries(vars)) window.document.documentElement.style.setProperty(name, value);
     // jsdom lacks these; the theme only needs them to exist.
-    window.IntersectionObserver = class { observe() {} disconnect() {} };
+    window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
     window.matchMedia = () => ({ matches: false, addEventListener() {} });
     window.HTMLMediaElement.prototype.play = () => Promise.resolve();
     window.HTMLMediaElement.prototype.pause = () => {};

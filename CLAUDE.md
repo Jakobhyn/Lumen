@@ -33,7 +33,13 @@ Two load-order rules that cause real bugs:
 
 ## Layout of the code
 
-- **`tokens.css`**: design tokens (`--lumen-*` colors, fonts, radii, easing), injected everywhere. Use these tokens rather than raw colors.
+- **`tokens.css`**: design tokens, injected everywhere. Use them rather than raw values:
+  - **Colors:** five base colors (`frame`, `bg`, `layer`, `layer-2`, `text`) plus the accent; every other color is mixed from them. Steam's own color ramps are mapped here too.
+  - **Type:** five sizes `--lumen-fs-small|body|section|title|display` (12/14/18/32/44), weights 400 and 600, sentence case, no tracking.
+  - **Spacing:** padding, margin and gap on the 4px grid (4, 8, 12, 16, 24, 32, 48).
+  - **Motion:** `--lumen-dur-fast` for hover and color, `--lumen-dur` for opening and moving, `--lumen-dur-slow` for the trailer. Hover changes color only.
+  - **Focus:** `--lumen-focus-ring` and `--lumen-focus-offset`.
+  - **Accent:** reserved for Play and primary actions, selection and progress.
 - **`client.css`**: all client windows (main window, friends, menus, dialogs). Organized in `/* ---- Section ---- */` blocks per area.
 - **`webkit.css`**: store and community pages.
 - **`signin.css`**: the sign-in / account-chooser window.
@@ -52,7 +58,7 @@ Patterns that span files:
   - `SteamClient.Apps.RunGame` to start a game.
   - `SteamClient.Downloads.*`, whose calls take the remote client id (`downloadsStore.CurrentViewingRemoteClientID`) as the last argument; without it they silently do nothing.
 - **Labels:** script-made labels follow Steam's language from the `LANGUAGE` URL parameter, with English plus German at least.
-- **Accent:** colors use `--lumen-accent` (set by the accent option files) and `color-mix()` for tints.
+- **Accent:** colors use `--lumen-accent` (set by the accent option files) and `color-mix()` for tints. "Game" (the default) is light without a game; on game pages `window.LumenGameColor` (`shared/game-color.js`) sets the accent from the game's art.
 
 ## Tests
 
@@ -68,6 +74,7 @@ Fixtures are trimmed copies of real Steam markup.
 - CSS `url()`s resolve.
 - Scripts pass `node --check`.
 - RootColors values are `#rrggbb`.
+- Theme CSS stays on the type, spacing and motion scales.
 - Option rules collide with no base rules.
 - With `--tag vX.Y.Z`, the tag matches `skin.json`'s `version`.
 
@@ -94,6 +101,6 @@ sh tools/push.sh "^Steam$" dev/.combo.css               # live-inject CSS as <st
 
 - **Branch protection:** `main` is protected (ruleset "Protect main"). Every change goes through its own PR, and the required checks are Validate, Lint, Test, CodeQL and Dependency review. The branch must be up to date, and review threads must be resolved.
 - **Merging:** only after the user says so (usually "Ja, mergen") and CI is green. Use `gh pr merge <n> --merge --match-head-commit <full sha>`.
-- **Releases:** bump `version` in `skin.json`, merge, then push a tag `vX.Y.Z`. The Release workflow publishes `Lumen.zip` without `tools/` or `test/`.
+- **Releases:** bump `version` in `skin.json`, merge, then push a tag `vX.Y.Z`. The Release workflow publishes `Lumen.zip` without `tools/` or `test/`. The generated notes are grouped by `.github/release.yml`, so give each PR one area label (`library`, `store`, `client`, `settings`) and `bug` or `documentation` where it fits; after publishing, write a short summary above the list by hand with `gh release edit`.
 - **Commit author:** the GitHub noreply address that git is already configured with; do not use the user's private email.
 - **Parked ideas** go into GitHub issues in the "Later" milestone.

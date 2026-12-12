@@ -8,8 +8,10 @@ const html = `
 <div id="pale" style="color: rgb(193, 219, 244)">Tuti</div>
 <div id="muted" style="color: rgb(128, 145, 162)">Posted: today</div>
 <div id="panel" style="background-color: rgb(23, 71, 102)">review</div>
+<div id="modern" style="background-color: color(srgb 0.0235294 0.0392157 0.054902 / 0.2)">market</div>
 <div id="tint" style="background-color: rgba(103, 193, 245, 0.1)">Single-player</div>
 <a id="button" style="background-color: rgb(26, 159, 255); color: rgb(255, 255, 255)">Learn more</a>
+<table><tr><th id="heading" style="background-color: rgb(26, 159, 255); color: rgb(255, 255, 255)">Date</th></tr></table>
 <span id="green" style="color: rgb(89, 191, 64)">Your Xbox Controller</span>
 <div id="picture" style="background-image: linear-gradient(rgb(30, 60, 90), rgb(30, 60, 90)), url(a.jpg)"></div>
 <div class="lumen-chip" id="own" style="color: rgb(103, 193, 245)">ours</div>`;
@@ -23,9 +25,12 @@ test("maps Steam's blues to Lumen tokens and leaves other colors alone", async (
     assert.strictEqual($("pale").getPropertyValue("color"), "var(--lumen-text)");
     assert.strictEqual($("muted").getPropertyValue("color"), "var(--lumen-text-3)");
     assert.strictEqual($("panel").getPropertyValue("background-color"), "var(--lumen-layer)");
+    assert.strictEqual($("modern").getPropertyValue("background-color"), "var(--lumen-card)");
     assert.strictEqual($("tint").getPropertyValue("background-color"), "var(--lumen-card)");
     assert.strictEqual($("button").getPropertyValue("background-color"), "var(--lumen-accent)");
     assert.strictEqual($("button").getPropertyValue("color"), "var(--lumen-on-accent)");
+    assert.strictEqual($("heading").getPropertyValue("background-color"), "var(--lumen-layer-2)");
+    assert.strictEqual($("heading").getPropertyValue("color"), "rgb(255, 255, 255)");
     assert.strictEqual($("green").getPropertyValue("color"), "rgb(89, 191, 64)");
     assert.match($("picture").getPropertyValue("background-image"), /url/);
     assert.strictEqual($("own").getPropertyValue("color"), "rgb(103, 193, 245)");
@@ -38,4 +43,24 @@ test("recolors parts Steam adds later", async () => {
     w.document.getElementById("list").innerHTML = `<a id="late" style="color: rgb(102, 192, 244)">Read more</a>`;
     await tick(60);
     assert.strictEqual(w.document.getElementById("late").style.getPropertyValue("color"), "var(--lumen-accent)");
+});
+
+test("Steam's uppercase, tracked labels become sentence case", async () => {
+    const w = page(`<div id="deck" style="text-transform: uppercase; letter-spacing: 0.4px">Steam Deck compatibility</div><div id="plain">Plain</div>`, { url: "https://store.steampowered.com/app/1/" });
+    load(w, "store/recolor.js");
+    await tick(30);
+    const deck = w.document.getElementById("deck").style;
+    assert.strictEqual(deck.getPropertyValue("text-transform"), "none");
+    assert.strictEqual(deck.getPropertyValue("letter-spacing"), "normal");
+    assert.strictEqual(w.document.getElementById("plain").style.getPropertyValue("text-transform"), "");
+});
+
+test("Steam's black gradient panels in the right column become cards", async () => {
+    const w = page(`<div class="rightcol"><div id="deck" style="background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.2) 100%); padding: 16px"><span>Playable</span></div></div><div id="elsewhere" style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.2)); padding: 16px"><span>x</span></div>`, { url: "https://store.steampowered.com/app/1/" });
+    load(w, "store/recolor.js");
+    await tick(30);
+    const deck = w.document.getElementById("deck").style;
+    assert.strictEqual(deck.getPropertyValue("background-image"), "none");
+    assert.strictEqual(deck.getPropertyValue("background-color"), "var(--lumen-card)");
+    assert.strictEqual(w.document.getElementById("elsewhere").style.getPropertyValue("background-color"), "");
 });

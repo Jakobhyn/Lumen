@@ -98,3 +98,36 @@ test("the field goes away when the Classic header is switched on live", async ()
     await tick();
     assert.strictEqual(w.document.querySelector(".lumen-search"), null);
 });
+
+// Steam's game list takes the focus when its filter changes.
+async function typed() {
+    const w = page(client, opts);
+    w.document.getElementById("sidebar").innerHTML = librarySearch + '<div id="list" tabindex="-1"></div>';
+    load(w, "js/header-search.js");
+    await tick();
+    const list = w.document.getElementById("list");
+    w.document.getElementById("lib").addEventListener("input", () => w.setTimeout(() => list.focus(), 10));
+    const field = w.document.querySelector(".lumen-search__input");
+    field.focus();
+    field.value = "w";
+    field.dispatchEvent(new w.Event("input"));
+    return { w, field, list };
+}
+
+test("keeps the focus while you type, though Steam's list grabs it", async () => {
+    const { w, field } = await typed();
+    await tick(50);
+    assert.strictEqual(w.document.activeElement, field);
+});
+
+test("clicking away or tabbing out of the search leaves it", async () => {
+    for (const leave of [
+        w => w.document.body.dispatchEvent(new w.Event("pointerdown", { bubbles: true })),
+        w => w.document.querySelector(".lumen-search__input").dispatchEvent(new w.KeyboardEvent("keydown", { key: "Tab" })),
+    ]) {
+        const { w, list } = await typed();
+        leave(w);
+        await tick(50);
+        assert.strictEqual(w.document.activeElement, list);
+    }
+});
