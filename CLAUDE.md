@@ -101,6 +101,6 @@ sh tools/push.sh "^Steam$" dev/.combo.css               # live-inject CSS as <st
 
 - **Branch protection:** `main` is protected (ruleset "Protect main"). Every change goes through its own PR, and the required checks are Validate, Lint, Test, CodeQL and Dependency review. The branch must be up to date, and review threads must be resolved.
 - **Merging:** only after the user says so (usually "Ja, mergen") and CI is green. Use `gh pr merge <n> --merge --match-head-commit <full sha>`.
-- **Releases:** bump `version` in `skin.json`, merge, then push a tag `vX.Y.Z`. The Release workflow publishes `Lumen.zip` without `tools/` or `test/`.
+- **Releases:** bump `version` in `skin.json`, merge, then push a tag `vX.Y.Z`. The Release workflow publishes `Lumen.zip` without `tools/` or `test/`. The generated notes are grouped by `.github/release.yml`, so give each PR one area label (`library`, `store`, `client`, `settings`) and `bug` or `documentation` where it fits; after publishing, write a short summary above the list by hand with `gh release edit`.
 - **Commit author:** the GitHub noreply address that git is already configured with; do not use the user's private email.
 - **Parked ideas** go into GitHub issues in the "Later" milestone.

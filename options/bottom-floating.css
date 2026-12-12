@@ -51,10 +51,10 @@ div:has(> .BottomBar) {
     justify-content: center;
     gap: 12px;
     padding: 0 !important;
-    background: var(--lumen-glass) !important;
-    backdrop-filter: blur(24px) saturate(1.4);
-    border: 1px solid var(--lumen-stroke-strong) !important;
-    border-radius: 21px !important;
+    background: var(--lumen-float) !important;
+    backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
+    border: 1px solid var(--lumen-float-edge) !important;
+    border-radius: var(--lumen-radius-pill) !important;
     box-shadow: var(--lumen-shadow-pop) !important;
     color: var(--lumen-text) !important;
     pointer-events: auto;
@@ -64,7 +64,7 @@ div:has(> .BottomBar) {
 
 .BottomBar .AddGameButton:hover,
 .BottomBar .FriendsButton:hover,
-.BottomBar .DownloadStatus > div:hover { background: var(--lumen-glass-hover) !important; }
+.BottomBar .DownloadStatus > div:hover { background: var(--lumen-float-hover) !important; }
 
 .BottomBar .AddGameButton:active,
 .BottomBar .FriendsButton:active,
@@ -142,7 +142,12 @@ div:has(> .BottomBar) {
 /* Steam's window resize grip stays reachable in the corner. */
 .window_resize_grip { z-index: 60; }
 
-/* Cinematic game page: the play bar stays clear of the floating buttons,
-   and "More" leaves room for them at the end of the page. */
-.AppDetailsMain .Body.ScrollContainer { --lumen-below-art: 40px; }
-.lumen-more { margin-bottom: 56px; }
+/* Game pages keep clear of the floating buttons: the play pill, the links
+   and Top use this width; the page ends above them. */
+.AppDetailsMain { --lumen-float-cluster: calc(3 * 42px + 2 * 12px + 32px); }
+
+:root:has(.BottomBar .DownloadStatus > div):not(:has(.BottomBar .DownloadStatus .Queue)) .AppDetailsMain {
+    --lumen-float-cluster: calc(2 * 42px + min(360px, 40vw) + 2 * 12px + 32px);
+}
+
+.AppDetailsMain .Body.ScrollContainer.ScrollContainer { padding-bottom: 72px; }   /* 14 + 42 + 16 */
