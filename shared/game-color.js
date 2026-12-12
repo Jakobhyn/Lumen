@@ -69,8 +69,8 @@
     }
 
     // ---- reading a game's art, with a cache per app ----
-    // Versioned: a change to pick() bumps it, so stored colors are picked again.
-    const KEY = appId => `lumen.gameColor.v1.${appId}`;
+    // Versioned: a change to pick() or to where the art comes from bumps it, so stored colors are picked again.
+    const KEY = appId => `lumen.gameColor.v2.${appId}`;
     const VALID = /^#[0-9a-f]{6}$/i;
 
     function cached(appId) {
@@ -92,20 +92,45 @@
         } catch { return null; }   // a picture from another origin without CORS can't be read
     }
 
-    function fromImage(url, appId) {
+    // A picture that neither loads nor fails (a stalled request) gives up
+    // after `timeout` ms, so the page never waits on it.
+    function fromImage(url, appId, { timeout = 4000 } = {}) {
         const hit = cached(appId);
         if (hit) return Promise.resolve(hit);
         return new Promise(resolve => {
+            let done = false;
+            const finish = color => {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                resolve(color);
+            };
+            const timer = setTimeout(() => finish(null), timeout);
             const img = new Image();
             img.crossOrigin = "anonymous";
             img.onload = () => {
                 const color = sample(img);
                 if (color) try { localStorage.setItem(KEY(appId), JSON.stringify(color)); } catch { /* storage full or off */ }
-                resolve(color);
+                finish(color);
             };
-            img.onerror = () => resolve(null);
+            img.onerror = () => finish(null);
             img.src = url;
         });
+    }
+
+    // The same color for a game wherever it is shown (library, store page, the
+    // client around it): from the store's art for the game, not from whichever
+    // picture a page happens to have. `extra` is a last picture to try.
+    const STORE_ART = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/";
+    async function forApp(appId, extra) {
+        const hit = cached(appId);
+        if (hit) return hit;
+        for (const url of [`${STORE_ART}${appId}/library_hero.jpg`, `${STORE_ART}${appId}/header.jpg`, extra]) {
+            if (!url) continue;
+            const color = await fromImage(url, appId);
+            if (color) return color;
+        }
+        return null;
     }
 
     // ---- applying it: only with the Game accent ----
@@ -122,5 +147,5 @@
         }
     }
 
-    window.LumenGameColor = { pick, contrast, fromImage, enabled, apply };
+    window.LumenGameColor = { pick, contrast, fromImage, forApp, enabled, apply };
 })();
