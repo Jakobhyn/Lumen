@@ -36,7 +36,7 @@ test("builds the rail with Steam's tab labels and marks the active tab", async (
     await tick(30);
     const rail = w.document.querySelector(".OuterFrame > .lumen-rail");
     assert.ok(rail);
-    assert.strictEqual(rail.querySelectorAll(".lumen-rail__btn").length, 8);
+    assert.strictEqual(rail.querySelectorAll(".lumen-rail__btn").length, 9);
     assert.strictEqual(btn(w, "store").title, "Store");
     assert.ok(btn(w, "library").classList.contains("is-active"));
     assert.ok(!btn(w, "store").classList.contains("is-active"));
@@ -90,4 +90,29 @@ test("stays off with the Classic header", async () => {
     await tick(30);
     assert.strictEqual(w.document.querySelector(".lumen-rail"), null);
     assert.ok(!w.document.documentElement.classList.contains("lumen-rail-on"));
+});
+
+test("Start opens the start page and the other buttons leave it", async () => {
+    const { w } = client();
+    const log = [];
+    w.LumenStart = { toggle: () => log.push("toggle"), close: () => log.push("close") };
+    w.LumenSettings = { close: () => log.push("settings-close") };
+    load(w, "js/side-rail.js");
+    await tick(30);
+    assert.strictEqual(btn(w, "start").title, "Start");
+    btn(w, "start").click();
+    btn(w, "downloads").click();
+    assert.deepStrictEqual(log, ["settings-close", "toggle", "close"]);
+});
+
+test("while the start page is open, only Start is marked active", async () => {
+    const { w } = client();
+    load(w, "js/side-rail.js");
+    await tick(30);
+    const page = w.document.createElement("div");
+    page.className = "lumen-start";
+    w.document.body.append(page);
+    await tick(30);
+    assert.ok(btn(w, "start").classList.contains("is-active"));
+    assert.ok(!btn(w, "library").classList.contains("is-active"));
 });

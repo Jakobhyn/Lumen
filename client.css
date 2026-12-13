@@ -1234,7 +1234,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-continue {
     position: relative;
     height: clamp(260px, 34vh, 380px);
-    margin: 4px 0 32px;
+    margin: 0;
     border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius);
     overflow: hidden;
@@ -1323,6 +1323,166 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-continue__page:hover { background: var(--lumen-layer-2); }
 .lumen-continue__play:active,
 .lumen-continue__page:active { box-shadow: none; }
+
+/* ---- Library home: greeting, side cards, recently played (js/library-home.js) ---- */
+
+.lumen-home {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin: 4px 0 32px;
+    font-family: var(--lumen-font);
+}
+
+.lumen-home__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+
+.lumen-home__greeting {
+    margin: 0;
+    color: var(--lumen-text);
+    font: 600 var(--lumen-fs-title)/1.1 var(--lumen-font-display);
+}
+
+.lumen-home__date { color: var(--lumen-text-3); font-size: var(--lumen-fs-body); }
+
+/* Hero on the left, the two cards stacked beside it. */
+.lumen-home__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(260px, 26%, 340px);
+    gap: 16px;
+    align-items: stretch;
+}
+
+/* The hero fills the row, and the cards beside it fit inside it. */
+.lumen-home__top .lumen-continue { height: auto; min-height: clamp(300px, 34vh, 380px); }
+
+.lumen-home__side { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.lumen-home__side .lumen-card { flex: 1 1 0; min-height: 0; overflow: hidden; }
+
+/* On a short window the cards show fewer rows, so the hero keeps its height. */
+@media (max-height: 820px) {
+    .lumen-friend:nth-child(n+3),
+    .lumen-updated:nth-child(n+2) { display: none; }
+}
+
+/* Without a game to continue, the two cards sit side by side. */
+.lumen-home__top:not(:has(.lumen-continue)) { grid-template-columns: minmax(0, 1fr); }
+.lumen-home__top:not(:has(.lumen-continue)) .lumen-home__side { flex-direction: row; }
+
+/* The start page (with the sidebar): a page of its own below the header
+   (side-rail.css moves it right of the rail). */
+.lumen-start {
+    position: fixed;
+    top: 48px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    box-sizing: border-box;
+    padding: 32px;
+    overflow-y: auto;
+    background: var(--lumen-bg);
+    border-top: 1px solid var(--lumen-stroke);
+    animation: lumen-settings-in var(--lumen-dur) var(--lumen-ease) both;
+}
+
+.lumen-start .lumen-home { max-width: 1120px; margin: 0 auto; }
+
+.lumen-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box;
+    padding: 16px;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius);
+    background: var(--lumen-card);
+    color: var(--lumen-text);
+}
+
+.lumen-card--downloads { cursor: pointer; transition: background var(--lumen-dur-fast) ease; }
+.lumen-card--downloads:hover { background: var(--lumen-card-hover); }
+
+.lumen-card__title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0;
+    font: 600 var(--lumen-fs-body)/18px var(--lumen-font);
+}
+
+.lumen-card__count { color: var(--lumen-text-3); font-weight: 400; }
+.lumen-card__sub { margin: 4px 0 0; color: var(--lumen-text-3); font: 400 var(--lumen-fs-small)/16px var(--lumen-font); }
+.lumen-card__empty,
+.lumen-card__note { margin: 0; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
+
+.lumen-card__list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+.lumen-friend,
+.lumen-updated { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+.lumen-friend__avatar { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--lumen-layer-2); object-fit: cover; }
+.lumen-friend__text { display: flex; flex-direction: column; min-width: 0; }
+
+.lumen-friend__name,
+.lumen-friend__status,
+.lumen-updated__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.lumen-friend__name { font-size: var(--lumen-fs-small); line-height: 16px; }
+.lumen-friend__status { color: var(--lumen-text-3); font-size: var(--lumen-fs-small); line-height: 16px; }
+.lumen-friend__status--game { color: var(--lumen-accent); }
+
+.lumen-download { display: flex; flex-direction: column; gap: 4px; }
+.lumen-download__name { font-size: var(--lumen-fs-small); line-height: 16px; }
+.lumen-download__meta { color: var(--lumen-text-3); font-size: var(--lumen-fs-small); line-height: 16px; }
+.lumen-download__bar { height: 4px; border-radius: var(--lumen-radius-pill); background: var(--lumen-layer-2); overflow: hidden; }
+.lumen-download__fill { display: block; height: 100%; border-radius: inherit; background: var(--lumen-accent); }
+
+.lumen-updated__icon { width: 36px; height: 16px; flex: none; border-radius: 4px; object-fit: cover; background: var(--lumen-layer-2); }
+.lumen-updated__name { flex: 1; font-size: var(--lumen-fs-small); line-height: 16px; }
+.lumen-updated__when { flex: none; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
+
+.lumen-recent { display: flex; flex-direction: column; gap: 12px; }
+.lumen-recent__title { margin: 0; font: 600 var(--lumen-fs-body)/18px var(--lumen-font); color: var(--lumen-text); }
+
+.lumen-recent__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lumen-recent__game {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--lumen-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.lumen-recent__cover {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius-sm);
+    background: var(--lumen-layer-2);
+    object-fit: cover;
+    transition: border-color var(--lumen-dur-fast) ease;
+}
+
+.lumen-recent__game:hover .lumen-recent__cover { border-color: var(--lumen-stroke-strong); }
+.lumen-recent__game:focus-visible { outline: var(--lumen-focus-ring); outline-offset: var(--lumen-focus-offset); }
+
+.lumen-recent__name,
+.lumen-recent__when { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--lumen-fs-small); line-height: 16px; }
+.lumen-recent__when { color: var(--lumen-text-3); }
 
 /* ---- Library home: shelf headers ("My games", Sort by) ---- */
 
