@@ -201,7 +201,7 @@
         card.append(head);
         if (!list.length) { card.append(el("p", "lumen-card__empty", t.nobody)); return card; }
         const rows = el("ul", "lumen-card__list");
-        for (const f of list.slice(0, 3)) {
+        for (const f of list.slice(0, 6)) {
             const row = el("li", f.current_game_name ? "lumen-friend lumen-friend--playing" : "lumen-friend");
             const hash = f.persona?.m_strAvatarHash;
             const avatar = el("img", "lumen-friend__avatar");
@@ -227,7 +227,7 @@
         let ov = null, done = [], queued = 0;
         try {
             ov = store?.CurrentViewingDownloadOverview;
-            done = (store?.RecentlyCompleted || []).filter(r => r.completed).slice(0, 3);
+            done = (store?.RecentlyCompleted || []).filter(r => r.completed).slice(0, 4);
             queued = (store?.QueuedTransfers?.length || 0) + (store?.ScheduledTransfers?.length || 0);
         } catch { /* not loaded */ }
         const active = ov && ov.update_appid > 0 && ov.update_state !== "None";
@@ -365,10 +365,10 @@
         const name = ownName();
         swap(wrap, "head", `${greeting(now.getHours())}|${name}|${dateLine(now)}`, () => head(now));
         const friends = onlineFriends();
-        swap(wrap, "friends", friends.slice(0, 3).map(f => `${f.display_name}:${f.current_game_name || f.localized_online_status}`).join("|") + friends.length, friendsCard);
+        swap(wrap, "friends", friends.slice(0, 6).map(f => `${f.display_name}:${f.current_game_name || f.localized_online_status}`).join("|") + friends.length, friendsCard);
         const store = shared().downloadsStore;
         const ov = store?.CurrentViewingDownloadOverview;
-        const dKey = [ov?.update_appid, ov?.update_state, ov?.paused, Math.round((ov?.overall_percent_complete || 0) * 200), store?.QueuedTransfers?.length, (store?.RecentlyCompleted || []).filter(r => r.completed).slice(0, 3).map(r => r.appid).join()].join("|");
+        const dKey = [ov?.update_appid, ov?.update_state, ov?.paused, Math.round((ov?.overall_percent_complete || 0) * 200), store?.QueuedTransfers?.length, (store?.RecentlyCompleted || []).filter(r => r.completed).slice(0, 4).map(r => r.appid).join()].join("|");
         swap(wrap, "downloads", dKey, downloadCard);
         const stats = libraryStats(allGames());
         swap(wrap, "stats", JSON.stringify(stats), () => statsStrip(stats));
@@ -379,16 +379,17 @@
         swap(wrap, "waiting", waiting.map(a => `${a.appid}${isInstalled(a)}`).join(), () => waiting.length ? waitingRow(waiting) : document.createDocumentFragment());
     }
 
+    // The page's own order: one wide stage (hero with the greeting on it), the
+    // numbers laid half over its edge, the covers, then friends and
+    // downloads side by side, then the games waiting.
     function shell() {
         const wrap = el("div", "lumen-home");
-        const top = el("div", "lumen-home__top");
-        const side = el("aside", "lumen-home__side");
-        for (const slot of ["friends", "downloads"]) { const d = el("div"); d.dataset.slot = slot; d.style.display = "contents"; side.append(d); }
-        const hero = el("div"); hero.dataset.slot = "hero"; hero.style.display = "contents";
-        top.append(hero, side);
-        const head = el("div"); head.dataset.slot = "head"; head.style.display = "contents";
-        const slots = ["stats", "recent", "waiting"].map(name => { const d = el("div"); d.dataset.slot = name; d.style.display = "contents"; return d; });
-        wrap.append(head, top, ...slots);
+        const slot = name => { const d = el("div"); d.dataset.slot = name; d.style.display = "contents"; return d; };
+        const stage = el("div", "lumen-home__stage");
+        stage.append(slot("hero"), slot("head"));
+        const duo = el("div", "lumen-home__duo");
+        duo.append(slot("friends"), slot("downloads"));
+        wrap.append(stage, slot("stats"), slot("recent"), duo, slot("waiting"));
         return wrap;
     }
 

@@ -1346,32 +1346,23 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 .lumen-home__date { color: var(--lumen-text-3); font-size: var(--lumen-fs-body); }
 
-/* Hero on the left, the two cards stacked beside it. */
-.lumen-home__top {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(260px, 26%, 400px);
-    gap: 16px;
-    align-items: stretch;
-}
+/* The stage: the hero across the full width with the greeting on it. */
+.lumen-home__stage { position: relative; }
 
-/* The hero fills the row, and the cards beside it fit inside it. */
-.lumen-home .lumen-continue { border-radius: var(--lumen-radius-panel); }
-.lumen-home__top .lumen-continue { height: auto; min-height: clamp(300px, 36vh, 480px); }
-.lumen-home__top .lumen-continue__logo { max-height: clamp(120px, 16vh, 200px); }
+.lumen-home__stage .lumen-continue { height: auto; min-height: clamp(360px, 46vh, 600px); border-radius: var(--lumen-radius-panel); }
+.lumen-home__stage .lumen-continue__logo { max-height: clamp(120px, 18vh, 220px); }
 
-.lumen-home__side { display: flex; flex-direction: column; gap: 16px; }
-/* The cards keep all their rows; the hero grows to the height they need. */
-.lumen-home__side .lumen-card { flex: 1 0 auto; }
+/* Room under the game's buttons for the numbers that overlap the stage. */
+.lumen-home__stage .lumen-continue__body { bottom: 72px; }
 
-/* On a short window the cards show fewer rows, so the hero keeps its height. */
-@media (max-height: 820px) {
-    .lumen-friend:nth-child(n+3),
-    .lumen-updated:nth-child(n+2) { display: none; }
-}
+.lumen-home__stage .lumen-home__head { position: absolute; top: 28px; left: 32px; right: 32px; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6); }
+.lumen-home__stage:not(:has(.lumen-continue)) .lumen-home__head { position: static; text-shadow: none; }
 
-/* Without a game to continue, the two cards sit side by side. */
-.lumen-home__top:not(:has(.lumen-continue)) { grid-template-columns: minmax(0, 1fr); }
-.lumen-home__top:not(:has(.lumen-continue)) .lumen-home__side { flex-direction: row; }
+/* Friends and downloads next to each other. */
+.lumen-home__duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+.lumen-home__duo .lumen-card__list:has(.lumen-friend) { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; }
+
+.lumen-home .lumen-stats { position: relative; z-index: 1; margin: -48px 24px 0; backdrop-filter: blur(28px); background: color-mix(in srgb, var(--lumen-layer) 78%, transparent); }
 
 /* The start page (with the sidebar): a page of its own below the header
    (side-rail.css moves it right of the rail). */
