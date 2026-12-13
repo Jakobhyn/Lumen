@@ -80,7 +80,7 @@ html.lumen-hero-on .game_page_background.game { padding-top: 0 !important; }
     background: var(--lumen-float);
     backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
     border: 1px solid var(--lumen-float-edge);
-    border-radius: var(--lumen-radius-pill);
+    border-radius: var(--lumen-radius);
     box-shadow: var(--lumen-shadow-pop);
     color: var(--lumen-text);
     cursor: pointer;
@@ -475,7 +475,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     width: 48px;
     height: 48px;
     margin: -24px 0 0 -24px;
-    border-radius: 50%;
+    border-radius: var(--lumen-radius);
     background: var(--lumen-bg);
 }
 
@@ -497,7 +497,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     height: var(--lumen-hit);
     padding: 0;
     border: 1px solid var(--lumen-stroke-strong);
-    border-radius: 50%;
+    border-radius: var(--lumen-radius);
     background: var(--lumen-bg);
     color: var(--lumen-text);
     cursor: pointer;

@@ -80,7 +80,7 @@
     justify-content: center;
     align-items: center;
     background: transparent !important;
-    border-radius: 50% !important;
+    border-radius: var(--lumen-radius) !important;
 }
 
 .TopBar .AccountMenu:hover { background: var(--lumen-card-hover) !important; }
@@ -98,7 +98,7 @@
 .TopBar .AccountMenu .avatar {
     width: 26px !important;
     height: 26px !important;
-    border-radius: 50% !important;
+    border-radius: var(--lumen-radius) !important;
     border: 0 !important;
 }
 
