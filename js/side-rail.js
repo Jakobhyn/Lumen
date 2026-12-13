@@ -1,5 +1,5 @@
 // Lumen: a navigation rail on the left edge of the main window
-// (Layout: Sidebar). Library, Store, Community and your profile are
+// (Layout: Sidebar). Start (the start page, js/library-home.js), Library, Store, Community and your profile are
 // round icon buttons on top; Downloads, Friends & Chat, Lumen settings
 // and Steam settings sit at the bottom. The buttons drive Steam's own tabs and buttons, so Steam's
 // menus and navigation keep working; Steam's tabs in the header are hidden
@@ -13,11 +13,12 @@
     const enabled = () => cssVar("--lumen-rail") === "on" && cssVar("--lumen-header") === "compact";
     const de = (new URLSearchParams(location.search).get("LANGUAGE") || "english") === "german";
     const L = de
-        ? { downloads: "Downloads", friends: "Freunde & Chat", lumen: "Lumen-Einstellungen", settings: "Einstellungen" }
-        : { downloads: "Downloads", friends: "Friends & Chat", lumen: "Lumen settings", settings: "Settings" };
+        ? { start: "Start", downloads: "Downloads", friends: "Freunde & Chat", lumen: "Lumen-Einstellungen", settings: "Einstellungen" }
+        : { start: "Start", downloads: "Downloads", friends: "Friends & Chat", lumen: "Lumen settings", settings: "Settings" };
 
     const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const ICONS = {
+        start: svg('<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/>'),
         library: svg('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
         store: svg('<path d="M5.5 8h13l-1 11.5a1.5 1.5 0 0 1-1.5 1.5H8a1.5 1.5 0 0 1-1.5-1.5Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>'),
         community: svg('<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="8" r="2.6"/><path d="M16 13.2a4.6 4.6 0 0 1 4.5 4.8"/>'),
@@ -28,7 +29,7 @@
         settings: svg('<path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/>'),
     };
     const TABS = ["store", "library", "community", "profile"]; // Steam's tab order
-    const TOP = ["library", "store", "community", "profile"];
+    const TOP = ["start", "library", "store", "community", "profile"];
 
     const tabs = () => [...document.querySelectorAll(".TopBar .SuperNavMenu")];
     const host = () => document.querySelector(".OuterFrame");
@@ -36,6 +37,9 @@
     function steam() { return window.opener || window; }
 
     function act(key) {
+        // Start is a page above the rest; any other button leaves it.
+        if (key === "start") { window.LumenSettings?.close(); return window.LumenStart?.toggle(); }
+        window.LumenStart?.close();
         const i = TABS.indexOf(key);
         if (i >= 0) return tabs()[i]?.querySelector(".MenuButton")?.click();
         if (key === "downloads") return steam().SteamUIStore?.Navigate("/library/downloads");
@@ -79,6 +83,8 @@
             let on = i >= 0 ? !!t[i]?.matches(".Selected") : false;
             if (key === "downloads") on = !!document.querySelector(".DownloadsPage");
             if (on && key !== "downloads" && document.querySelector(".DownloadsPage")) on = false;
+            if (key === "start") on = !!document.querySelector(".lumen-start");
+            else if (document.querySelector(".lumen-start")) on = false;
             // The Lumen settings page covers whatever is below it.
             if (document.querySelector(".lumen-settings")) on = key === "lumen";
             b.classList.toggle("is-active", on);

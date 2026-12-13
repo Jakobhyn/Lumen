@@ -1,31 +1,79 @@
-// Lumen: "Continue playing" banner on the library home.
-// Puts the game you played last at the top of the home page, with its art,
-// logo, when you last played it and a Play button. The library's game data
-// lives in the shared Steam context (window.opener).
+// Lumen: the start page. A greeting that follows the time of day, the game
+// you played last (art, logo, when, Play), who is online, what is
+// downloading and a row of recently played games.
+// With the sidebar (side-rail.js) it is a page of its own, opened by the
+// rail's Start button and shown when Steam opens; without the sidebar it
+// sits above What's New on the library home.
+// Everything comes from the shared Steam context (window.opener).
 (() => {
     if (window.__lumenHome) return;
     window.__lumenHome = true;
 
     const language = new URLSearchParams(location.search).get("LANGUAGE") || "english";
-    const english = { label: "Continue playing", play: "Play", install: "Install", page: "Game page", hours: n => `${n} h played`, last: "Last played" };
+    const english = {
+        label: "Continue playing", play: "Play", install: "Install", page: "Game page", hours: n => `${n} h played`, last: "Last played",
+        morning: "Good morning", day: "Good afternoon", evening: "Good evening", night: "Good night",
+        friends: "Friends online", nobody: "Nobody is online right now", inGame: "In game",
+        downloads: "Downloads", idle: "Nothing downloading", updated: "Recently updated", downloading: "Downloading", paused: "Paused",
+        queue: n => `${n} in queue`, recent: "Recently played",
+        twoWeeks: "Last 2 weeks", installed: "Installed", owned: "In your library", unplayed: "Not played yet",
+        hoursShort: n => `${n} h`, disk: n => `${n} GB on disk`,
+    };
     const t = {
-        german: { label: "Weiterspielen", play: "Spielen", install: "Installieren", page: "Spieleseite", hours: n => `${n} Std. gespielt`, last: "Zuletzt gespielt" },
+        german: {
+            label: "Weiterspielen", play: "Spielen", install: "Installieren", page: "Spieleseite", hours: n => `${n} Std. gespielt`, last: "Zuletzt gespielt",
+            morning: "Guten Morgen", day: "Guten Tag", evening: "Guten Abend", night: "Gute Nacht",
+            friends: "Freunde online", nobody: "Gerade ist niemand online", inGame: "Im Spiel",
+            downloads: "Downloads", idle: "Nichts im Download", updated: "Zuletzt aktualisiert", downloading: "Lädt herunter", paused: "Pausiert",
+            queue: n => `${n} in der Warteschlange`, recent: "Zuletzt gespielt",
+            twoWeeks: "Letzte 2 Wochen", installed: "Installiert", owned: "In deiner Bibliothek", unplayed: "Noch nicht gespielt",
+            hoursShort: n => `${n} Std.`, disk: n => `${n} GB belegt`,
+        },
     }[language] || english;
     const locale = { german: "de", french: "fr", spanish: "es", italian: "it", dutch: "nl", polish: "pl" }[language] || "en";
     const CDN = "https://shared.steamstatic.com/store_item_assets/steam/apps";
 
     const shared = () => window.opener || window;
 
-    // The most recently played game that shows in the game list.
-    function lastPlayed() {
+    // Leaving the start page for a game or the downloads page closes it.
+    const go = path => { close(); shared().SteamUIStore?.Navigate(path); };
+
+    // Games that show in the game list.
+    function allGames() {
         const s = shared();
         const apps = s.collectionStore?.allAppsCollection?.allApps || s.appStore?.allApps || [];
-        let best = null;
-        for (const a of apps) {
-            if (a.app_type !== 1 || a.visible_in_game_list === false || !a.rt_last_time_played) continue;
-            if (!best || a.rt_last_time_played > best.rt_last_time_played) best = a;
-        }
-        return best;
+        return apps.filter(a => a.app_type === 1 && a.visible_in_game_list !== false);
+    }
+
+    // Most recently played first.
+    const recentGames = () => allGames().filter(a => a.rt_last_time_played).sort((a, b) => b.rt_last_time_played - a.rt_last_time_played);
+
+    const isInstalled = a => (a.installed ?? a.per_client_data?.[0]?.installed) === true;
+
+    function libraryStats(games) {
+        const twoWeeks = games.reduce((sum, a) => sum + (a.minutes_playtime_last_two_weeks || 0), 0);
+        const installed = games.filter(isInstalled);
+        const bytes = installed.reduce((sum, a) => sum + (Number(a.size_on_disk) || 0), 0);
+        return {
+            twoWeeks: Math.round(twoWeeks / 6) / 10,
+            installed: installed.length,
+            gb: Math.round(bytes / 1073741824),
+            owned: games.length,
+            unplayed: games.filter(a => !a.rt_last_time_played).length,
+        };
+    }
+
+    // The part of the day sets the greeting.
+    function greeting(hour) {
+        if (hour >= 5 && hour < 12) return t.morning;
+        if (hour >= 12 && hour < 18) return t.day;
+        if (hour >= 18 && hour < 22) return t.evening;
+        return t.night;
+    }
+
+    // The name comes from the signed-in Steam account, never from the theme.
+    function ownName() {
+        try { return shared().friendStore?.m_FriendsUIFriendStore?.self?.display_name || ""; } catch { return ""; }
     }
 
     function ago(seconds) {
@@ -90,6 +138,8 @@
         const art = el("img", "lumen-continue__art");
         art.alt = "";
         art.addEventListener("load", () => {
+            // The start page takes the art as a soft backdrop.
+            banner.closest(".lumen-start")?.style.setProperty("--lumen-start-art", `url("${art.currentSrc || art.src}")`);
             window.LumenGameColor?.fromImage(art.src, app.appid).then(color => { banner.lumenColor = color; tint(banner); });
         });
         load(art, app.appid, "hero", () => { art.src = `${CDN}/${app.appid}/header.jpg`; });
@@ -108,10 +158,10 @@
         const installed = app.installed ?? app.per_client_data?.[0]?.installed;
         const play = el("button", "lumen-continue__play", installed === false ? t.install : t.play);
         play.type = "button";
-        play.onclick = () => shared().SteamClient?.Apps?.RunGame(String(app.appid), "", -1, 100);
+        play.onclick = () => { close(); shared().SteamClient?.Apps?.RunGame(String(app.appid), "", -1, 100); };
         const page = el("button", "lumen-continue__page", t.page);
         page.type = "button";
-        page.onclick = () => shared().SteamUIStore?.Navigate(`/library/app/${app.appid}`);
+        page.onclick = () => go(`/library/app/${app.appid}`);
         actions.append(play, page);
 
         body.append(name, meta, actions);
@@ -121,23 +171,306 @@
         return banner;
     }
 
-    function mount() {
+    // ---- Side cards and the recent row ----
+
+    const appName = id => shared().appStore?.GetAppOverviewByAppID?.(id)?.display_name || "";
+
+    function onlineFriends() {
+        let list = [];
+        try { list = shared().friendStore?.m_FriendsUIFriendStore?.online_friends || []; } catch { /* not loaded */ }
+        // Friends in a game first, then by name.
+        return [...list].sort((a, b) => !!b.current_game_name - !!a.current_game_name || (a.display_name || "").localeCompare(b.display_name || ""));
+    }
+
+    function friendsCard() {
+        const list = onlineFriends();
+        const card = el("section", "lumen-card lumen-card--friends");
+        const head = el("h3", "lumen-card__title", t.friends);
+        head.append(el("span", "lumen-card__count", String(list.length)));
+        card.append(head);
+        if (!list.length) { card.append(el("p", "lumen-card__empty", t.nobody)); return card; }
+        const rows = el("ul", "lumen-card__list");
+        for (const f of list.slice(0, 6)) {
+            const row = el("li", f.current_game_name ? "lumen-friend lumen-friend--playing" : "lumen-friend");
+            const hash = f.persona?.m_strAvatarHash;
+            const avatar = el("img", "lumen-friend__avatar");
+            avatar.alt = "";
+            if (hash) avatar.src = `https://avatars.steamstatic.com/${hash}_medium.jpg`;
+            const text = el("div", "lumen-friend__text");
+            text.append(el("span", "lumen-friend__name", f.display_name || ""));
+            const game = f.current_game_name;
+            const status = el("span", "lumen-friend__status", game || f.localized_online_status || "");
+            if (game) status.classList.add("lumen-friend__status--game");
+            text.append(status);
+            row.append(avatar, text);
+            rows.append(row);
+        }
+        card.append(rows);
+        return card;
+    }
+
+    function downloadCard() {
+        const store = shared().downloadsStore;
+        const card = el("section", "lumen-card lumen-card--downloads");
+        card.append(el("h3", "lumen-card__title", t.downloads));
+        let ov = null, done = [], queued = 0;
+        try {
+            ov = store?.CurrentViewingDownloadOverview;
+            done = (store?.RecentlyCompleted || []).filter(r => r.completed).slice(0, 4);
+            queued = (store?.QueuedTransfers?.length || 0) + (store?.ScheduledTransfers?.length || 0);
+        } catch { /* not loaded */ }
+        const active = ov && ov.update_appid > 0 && ov.update_state !== "None";
+        if (active) {
+            const row = el("div", "lumen-download");
+            const art = el("img", "lumen-download__art");
+            art.alt = "";
+            art.src = `${CDN}/${ov.update_appid}/header.jpg`;
+            const info = el("div", "lumen-download__info");
+            info.append(el("span", "lumen-download__name", appName(ov.update_appid)));
+            const pct = Math.max(0, Math.min(1, ov.overall_percent_complete || 0));
+            const bar = el("div", "lumen-download__bar");
+            const fill = el("span", "lumen-download__fill");
+            fill.style.width = `${(pct * 100).toFixed(1)}%`;
+            bar.append(fill);
+            const rate = ov.update_network_bytes_per_second || 0;
+            const state = ov.paused ? t.paused : `${t.downloading}${rate ? ` · ${(rate / 1048576).toFixed(1)} MB/s` : ""}`;
+            info.append(bar, el("span", "lumen-download__meta", `${state} · ${Math.round(pct * 100)} %`));
+            row.append(art, info);
+            card.append(row);
+        } else {
+            card.append(el("p", "lumen-card__empty", queued ? t.queue(queued) : t.idle));
+        }
+        if (active && queued) card.append(el("p", "lumen-card__note", t.queue(queued)));
+        if (done.length) {
+            card.append(el("h4", "lumen-card__sub", t.updated));
+            const rows = el("ul", "lumen-card__list");
+            for (const r of done) {
+                const row = el("li", "lumen-updated");
+                const icon = el("img", "lumen-updated__icon");
+                icon.alt = "";
+                icon.src = `${CDN}/${r.appid}/header.jpg`;
+                row.append(icon, el("span", "lumen-updated__name", appName(r.appid)), el("span", "lumen-updated__when", ago(r.completed_time)));
+                rows.append(row);
+            }
+            card.append(rows);
+        }
+        card.onclick = () => go("/library/downloads");
+        return card;
+    }
+
+    // Portrait cover: the library's own URL first (it knows the exact file),
+    // then Steam's cached copy, then the plain CDN path and the wide header.
+    function coverUrls(app) {
+        const store = shared().appStore;
+        const urls = [];
+        for (const fn of ["GetVerticalCapsuleURLForApp", "GetCachedVerticalCapsuleURL"]) {
+            try {
+                const u = store?.[fn]?.(app);
+                if (u) urls.push(u.startsWith("/") ? `https://steamloopback.host${u}` : u);
+            } catch { /* not available */ }
+        }
+        urls.push(`${CDN}/${app.appid}/library_600x900.jpg`, `${CDN}/${app.appid}/header.jpg`);
+        return urls;
+    }
+
+    // A row of portrait covers: a title, then each game with a line under it.
+    function coverRow(title, games, line, mod) {
+        const section = el("section", `lumen-recent lumen-recent--${mod}`);
+        section.append(el("h3", "lumen-recent__title", title));
+        const row = el("ul", "lumen-recent__row");
+        for (const app of games) {
+            const item = el("li", "lumen-recent__item");
+            const button = el("button", "lumen-recent__game");
+            button.type = "button";
+            button.title = app.display_name;
+            button.onclick = () => go(`/library/app/${app.appid}`);
+            const cover = el("img", "lumen-recent__cover");
+            cover.alt = "";
+            cover.loading = "lazy";
+            const urls = coverUrls(app);
+            let i = 0;
+            cover.onerror = () => { if (++i < urls.length) cover.src = urls[i]; else cover.onerror = null; };
+            cover.src = urls[0];
+            button.append(cover, el("span", "lumen-recent__name", app.display_name), el("span", "lumen-recent__when", line(app)));
+            item.append(button);
+            row.append(item);
+        }
+        section.append(row);
+        return section;
+    }
+
+    const recentRow = games => coverRow(t.recent, games, a => ago(a.rt_last_time_played), "played");
+
+    const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const STAT_ICONS = {
+        clock: icon('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+        disk: icon('<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>'),
+        grid: icon('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
+        spark: icon('<path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.8 6.8l2.4 2.4M14.8 14.8l2.4 2.4M17.2 6.8l-2.4 2.4M9.2 14.8l-2.4 2.4"/>'),
+    };
+
+    // One panel, four numbers, each with a round icon.
+    function statsStrip(stats) {
+        const tiles = [
+            ["clock", t.twoWeeks, t.hoursShort(stats.twoWeeks.toLocaleString(locale)), ""],
+            ["disk", t.installed, String(stats.installed), stats.gb ? t.disk(stats.gb.toLocaleString(locale)) : ""],
+            ["grid", t.owned, stats.owned.toLocaleString(locale), ""],
+            ["spark", t.unplayed, stats.unplayed.toLocaleString(locale), ""],
+        ];
+        const strip = el("section", "lumen-stats");
+        for (const [key, label, value, note] of tiles) {
+            const tile = el("div", "lumen-stat");
+            const chip = el("span", "lumen-stat__icon");
+            chip.innerHTML = STAT_ICONS[key];
+            const text = el("div", "lumen-stat__text");
+            text.append(el("span", "lumen-stat__value", value), el("span", "lumen-stat__label", label));
+            if (note) text.append(el("span", "lumen-stat__note", note));
+            tile.append(chip, text);
+            strip.append(tile);
+        }
+        return strip;
+    }
+
+    // ---- The home ----
+
+    function dateLine(now) {
+        return new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(now);
+    }
+
+    function head(now) {
+        const header = el("header", "lumen-home__head");
+        const name = ownName();
+        header.append(el("h1", "lumen-home__greeting", name ? `${greeting(now.getHours())}, ${name}` : greeting(now.getHours())), el("span", "lumen-home__date", dateLine(now)));
+        return header;
+    }
+
+    // Parts that change while the page is open are only swapped when their
+    // content changed, so pictures do not flash.
+    function swap(wrap, slot, key, make) {
+        const holder = wrap.querySelector(`[data-slot="${slot}"]`);
+        if (holder.dataset.key === key) return;
+        holder.dataset.key = key;
+        holder.replaceChildren(make());
+    }
+
+    function fill(wrap, games) {
+        const now = new Date();
+        const name = ownName();
+        swap(wrap, "head", `${greeting(now.getHours())}|${name}|${dateLine(now)}`, () => head(now));
+        const friends = onlineFriends();
+        swap(wrap, "friends", friends.slice(0, 6).map(f => `${f.display_name}:${f.current_game_name || f.localized_online_status}`).join("|") + friends.length, friendsCard);
+        const store = shared().downloadsStore;
+        const ov = store?.CurrentViewingDownloadOverview;
+        const dKey = [ov?.update_appid, ov?.update_state, ov?.paused, Math.round((ov?.overall_percent_complete || 0) * 200), store?.QueuedTransfers?.length, (store?.RecentlyCompleted || []).filter(r => r.completed).slice(0, 4).map(r => r.appid).join()].join("|");
+        swap(wrap, "downloads", dKey, downloadCard);
+        const stats = libraryStats(allGames());
+        swap(wrap, "stats", JSON.stringify(stats), () => statsStrip(stats));
+        // More than fit: the row shows as many as the width allows.
+        const rest = games.slice(1, 13);
+        swap(wrap, "recent", rest.map(a => a.appid).join(), () => rest.length ? recentRow(rest) : document.createDocumentFragment());
+    }
+
+    // The page's own order: one wide stage (hero with the greeting on it), the
+    // numbers laid half over its edge, the covers, then friends and
+    // downloads side by side.
+    function shell() {
+        const wrap = el("div", "lumen-home");
+        const slot = name => { const d = el("div"); d.dataset.slot = name; d.style.display = "contents"; return d; };
+        const stage = el("div", "lumen-home__stage");
+        stage.append(slot("hero"), slot("head"));
+        const duo = el("div", "lumen-home__duo");
+        duo.append(slot("friends"), slot("downloads"));
+        wrap.append(stage, slot("stats"), slot("recent"), duo);
+        return wrap;
+    }
+
+    // Sets up (or updates) the hero, cards and row inside a home block.
+    function render(wrap, games) {
+        const app = games[0];
+        const slot = wrap.querySelector('[data-slot="hero"]');
+        const banner = slot.querySelector(".lumen-continue");
+        if (!app) slot.replaceChildren();
+        else if (banner && banner.dataset.appid === String(app.appid)) tint(banner);
+        else slot.replaceChildren(build(app));
+        fill(wrap, games);
+    }
+
+    const railOn = () => document.documentElement.classList.contains("lumen-rail-on");
+
+    // ---- As a page of its own (with the sidebar) ----
+
+    let overlay = null;
+
+    // Store and community pages are a browser view Steam draws above the
+    // window's own content, so go to the library first.
+    function leaveBrowserView() {
+        const local = document.querySelector(".LocalContentContainer");
+        if (local && getComputedStyle(local).display === "none") shared().SteamUIStore?.Navigate?.("/library/home");
+    }
+
+    function onKey(e) { if (e.key === "Escape") close(); }
+
+    function open() {
+        if (overlay) return;
+        window.LumenSettings?.close?.();
+        leaveBrowserView();
+        overlay = el("div", "lumen-start");
+        overlay.append(shell());
+        document.body.append(overlay);
+        document.addEventListener("keydown", onKey);
+        mount();
+    }
+
+    function close() {
+        if (!overlay) return;
+        document.removeEventListener("keydown", onKey);
+        overlay.remove();
+        overlay = null;
+    }
+
+    window.LumenStart = { open, close, toggle: () => (overlay ? close() : open()) };
+
+    // Steam opens on this page: once the library is up, open it, also when
+    // Steam itself would start on another page (open() goes to the library first).
+    const started = Date.now();
+    function openAtStart() {
+        if (window.__lumenStartOpened || Date.now() - started > 20000) return;
+        if (!railOn() || !document.querySelector(".LeftListSizableContainer")) return;
+        window.__lumenStartOpened = true;
+        open();
+    }
+
+    // ---- Without the sidebar: above What's New ----
+
+    function mountInline(games) {
         const updates = document.querySelector(".UpdatesContainer");
         if (!updates) return;
-        const app = lastPlayed();
-        const current = updates.parentElement.querySelector(":scope > .lumen-continue");
-        if (!app) { current?.remove(); return; }
-        if (current && current.dataset.appid === String(app.appid)) { tint(current); return; }
-        const banner = build(app);
-        if (current) current.replaceWith(banner);
-        else updates.before(banner);
+        const current = updates.parentElement.querySelector(":scope > .lumen-home");
+        if (!games.length) { current?.remove(); return; }
+        const wrap = current || shell();
+        if (!current) { wrap.classList.add("lumen-home--inline"); updates.before(wrap); }
+        render(wrap, games);
+    }
+
+    function mount() {
+        const games = recentGames();
+        if (railOn()) {
+            document.querySelectorAll(".lumen-home--inline").forEach(e => e.remove());
+            if (overlay) render(overlay.firstElementChild, games);
+            return;
+        }
+        close();
+        mountInline(games);
     }
 
     let queued = false;
     new MutationObserver(() => {
         if (queued) return;
         queued = true;
-        requestAnimationFrame(() => { queued = false; mount(); });
+        requestAnimationFrame(() => { queued = false; openAtStart(); mount(); });
     }).observe(document.body, { childList: true, subtree: true });
+    // Friends and downloads change without the page changing.
+    setInterval(mount, 5000);
+    openAtStart();
     mount();
 })();
