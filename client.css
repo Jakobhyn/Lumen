@@ -1359,8 +1359,9 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-home__top .lumen-continue { height: auto; min-height: clamp(300px, 36vh, 480px); }
 .lumen-home__top .lumen-continue__logo { max-height: clamp(120px, 16vh, 200px); }
 
-.lumen-home__side { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
-.lumen-home__side .lumen-card { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.lumen-home__side { display: flex; flex-direction: column; gap: 16px; }
+/* The cards keep all their rows; the hero grows to the height they need. */
+.lumen-home__side .lumen-card { flex: 1 0 auto; }
 
 /* On a short window the cards show fewer rows, so the hero keeps its height. */
 @media (max-height: 820px) {
