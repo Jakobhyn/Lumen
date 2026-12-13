@@ -284,17 +284,3 @@ test("the page takes the hero art as its backdrop", async () => {
     w.document.querySelector(".lumen-continue__art").dispatchEvent(new w.Event("load"));
     assert.match(w.document.querySelector(".lumen-start").style.getPropertyValue("--lumen-start-art"), /library_hero\.jpg/);
 });
-
-test("the page glows in the colour of the game's art, with any accent setting", async () => {
-    const w = client(games, { rail: true, extra: extras() });
-    w.LumenGameColor = { enabled: () => false, fromImage: () => Promise.resolve({ accent: "#c04020", ink: "#fff" }) };
-    load(w, "js/library-home.js");
-    w.LumenStart.open();
-    await tick(30);
-    w.document.querySelector(".lumen-continue__art").dispatchEvent(new w.Event("load"));
-    await tick(30);
-    const page = w.document.querySelector(".lumen-start");
-    assert.strictEqual(page.style.getPropertyValue("--lumen-start-tint"), "#c04020");
-    // The Play button keeps the user's accent while "Game" accent is off.
-    assert.strictEqual(w.document.querySelector(".lumen-continue").style.getPropertyValue("--lumen-accent"), "");
-});

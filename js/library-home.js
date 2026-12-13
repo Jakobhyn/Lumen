@@ -134,12 +134,6 @@
     // With the "Game" accent, the banner's Play takes the game's colour, like
     // its page does.
     function tint(banner) {
-        // The start page takes the colour of the game's art for its glow, whatever the accent setting.
-        const page = banner.closest(".lumen-start");
-        if (page) {
-            if (banner.lumenColor?.accent) page.style.setProperty("--lumen-start-tint", banner.lumenColor.accent);
-            else page.style.removeProperty("--lumen-start-tint");
-        }
         const color = window.LumenGameColor?.enabled() ? banner.lumenColor : null;
         for (const [name, value] of [["--lumen-accent", color?.accent], ["--lumen-on-accent", color?.ink]]) {
             if (value) banner.style.setProperty(name, value);
