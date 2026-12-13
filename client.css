@@ -1437,16 +1437,32 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-friend,
 .lumen-updated { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
-.lumen-friend__avatar { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--lumen-layer-2); object-fit: cover; }
+.lumen-card__list:has(.lumen-friend) { gap: 12px; }
+.lumen-friend,
+.lumen-updated { gap: 12px; }
+
+.lumen-friend__avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--lumen-layer-2); object-fit: cover; }
+.lumen-friend--playing .lumen-friend__avatar { box-shadow: 0 0 0 2px var(--lumen-ingame); }
 .lumen-friend__text { display: flex; flex-direction: column; min-width: 0; }
 
 .lumen-friend__name,
 .lumen-friend__status,
 .lumen-updated__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.lumen-friend__name { font-size: var(--lumen-fs-small); line-height: 16px; }
-.lumen-friend__status { color: var(--lumen-text-3); font-size: var(--lumen-fs-small); line-height: 16px; }
-.lumen-friend__status--game { color: var(--lumen-accent); }
+.lumen-friend__name { font: 600 var(--lumen-fs-body)/18px var(--lumen-font); }
+.lumen-friend__status { color: var(--lumen-text-3); font-size: var(--lumen-fs-body); line-height: 18px; }
+
+/* What a friend plays is green and has a dot, so it reads at a glance. */
+.lumen-friend__status--game { color: var(--lumen-ingame); font-weight: 600; }
+.lumen-friend__status--game::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-inline-end: 8px;
+    border-radius: 50%;
+    background: var(--lumen-ingame);
+}
 
 .lumen-download { display: flex; flex-direction: column; gap: 4px; }
 .lumen-download__name { font-size: var(--lumen-fs-small); line-height: 16px; }

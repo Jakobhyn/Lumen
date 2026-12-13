@@ -148,6 +148,8 @@ test("friends online: the count, friends in a game first, and an empty state", a
     const names = [...w.document.querySelectorAll(".lumen-friend__name")].map(n => n.textContent);
     assert.deepStrictEqual(names, ["Ann", "Bob", "Zed"]);
     assert.strictEqual(w.document.querySelector(".lumen-friend__status--game").textContent, "Hades");
+    // Friends in a game are marked, so the page can colour them independent of the accent.
+    assert.deepStrictEqual([...w.document.querySelectorAll(".lumen-friend--playing .lumen-friend__name")].map(n => n.textContent), ["Ann", "Bob"]);
     assert.strictEqual(w.document.querySelector(".lumen-friend__avatar").src, "https://avatars.steamstatic.com/hash-Ann_medium.jpg");
 
     const none = client(games, { language: "german", extra: extras({ friendStore: { m_FriendsUIFriendStore: { self: {}, online_friends: [] } } }) });

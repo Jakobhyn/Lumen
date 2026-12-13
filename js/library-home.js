@@ -202,7 +202,7 @@
         if (!list.length) { card.append(el("p", "lumen-card__empty", t.nobody)); return card; }
         const rows = el("ul", "lumen-card__list");
         for (const f of list.slice(0, 3)) {
-            const row = el("li", "lumen-friend");
+            const row = el("li", f.current_game_name ? "lumen-friend lumen-friend--playing" : "lumen-friend");
             const hash = f.persona?.m_strAvatarHash;
             const avatar = el("img", "lumen-friend__avatar");
             avatar.alt = "";
