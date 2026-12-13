@@ -292,3 +292,38 @@ test("Steam starting on the store still opens the start page, after going to the
     assert.ok(w.document.querySelector(".lumen-start"));
     assert.deepStrictEqual(calls.filter(c => c[0] === "nav"), [["nav", "/library/home"]]);
 });
+
+const hoverOn = (w, el) => el.dispatchEvent(new w.MouseEvent("mouseenter"));
+
+test("hovering a friend shows more: status, the game and what you played of it", async () => {
+    const ann = { ...friend("Ann", "Hades"), current_game_rich_presence: "Biome: Tartarus", persona: { m_unGamePlayedAppID: 99 } };
+    const extra = extras({
+        friendStore: { m_FriendsUIFriendStore: { self: {}, online_friends: [ann, friend("Zed")] } },
+        appStore: { GetAppOverviewByAppID: id => (id === 99 ? { display_name: "Hades", minutes_playtime_forever: 600 } : { display_name: `App ${id}` }) },
+    });
+    const w = client(games, { extra });
+    load(w, "js/library-home.js");
+    await tick(30);
+    const rows = [...w.document.querySelectorAll(".lumen-friend")];
+    hoverOn(w, rows[0]);
+    const lines = [...w.document.querySelectorAll(".lumen-tip > div")].map(d => d.textContent);
+    assert.deepStrictEqual(lines, ["Ann", "Playing: Hades", "Biome: Tartarus", "You have played it for 10 h"]);
+    rows[0].dispatchEvent(new w.MouseEvent("mouseleave"));
+    assert.strictEqual(w.document.querySelector(".lumen-tip"), null);
+    hoverOn(w, rows[1]);
+    assert.deepStrictEqual([...w.document.querySelectorAll(".lumen-tip > div")].map(d => d.textContent), ["Zed", "Online"]);
+});
+
+test("hovering a recently played game shows when, how long and whether it is installed", async () => {
+    const apps = games.map(g => ({ ...g }));
+    apps[0].minutes_playtime_last_two_weeks = 120;
+    apps[0].size_on_disk = 3 * 1073741824;
+    const w = client(apps, { language: "german", extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    hoverOn(w, w.document.querySelector(".lumen-recent__game"));
+    const lines = [...w.document.querySelectorAll(".lumen-tip > div")].map(d => d.textContent);
+    assert.strictEqual(lines[0], "Older");
+    assert.match(lines[1], /^Zuletzt gespielt: .+ \(letzten Monat\)$/);
+    assert.deepStrictEqual(lines.slice(2), ["Gesamte Spielzeit: 10 Std.", "Letzte 2 Wochen: 2 Std.", "Installiert · 3 GB belegt"]);
+});
