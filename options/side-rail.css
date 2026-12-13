@@ -89,7 +89,7 @@ html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important
     display: grid;
     place-items: center;
     border: 0;
-    border-radius: var(--lumen-radius);
+    border-radius: var(--lumen-radius-pill);
     background: transparent;
     color: var(--lumen-text-3);
     cursor: pointer;

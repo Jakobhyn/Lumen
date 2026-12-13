@@ -1355,6 +1355,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 }
 
 /* The hero fills the row, and the cards beside it fit inside it. */
+.lumen-home .lumen-continue { border-radius: var(--lumen-radius-panel); }
 .lumen-home__top .lumen-continue { height: auto; min-height: clamp(300px, 36vh, 480px); }
 .lumen-home__top .lumen-continue__logo { max-height: clamp(120px, 16vh, 200px); }
 
@@ -1410,7 +1411,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     box-sizing: border-box;
     padding: 16px;
     border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius);
+    border-radius: var(--lumen-radius-panel);
     background: color-mix(in srgb, var(--lumen-layer) 62%, transparent);
     backdrop-filter: blur(20px);
     color: var(--lumen-text);
@@ -1437,7 +1438,8 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-friend,
 .lumen-updated { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
-.lumen-card__list:has(.lumen-friend) { gap: 12px; }
+.lumen-card__list:has(.lumen-friend),
+.lumen-card__list:has(.lumen-updated) { gap: 12px; }
 .lumen-friend,
 .lumen-updated { gap: 12px; }
 
@@ -1464,14 +1466,14 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     background: var(--lumen-ingame);
 }
 
-.lumen-download { display: flex; flex-direction: column; gap: 4px; }
-.lumen-download__name { font-size: var(--lumen-fs-small); line-height: 16px; }
+.lumen-download { display: flex; flex-direction: column; gap: 8px; }
+.lumen-download__name { font: 600 var(--lumen-fs-body)/18px var(--lumen-font); }
 .lumen-download__meta { color: var(--lumen-text-3); font-size: var(--lumen-fs-small); line-height: 16px; }
-.lumen-download__bar { height: 4px; border-radius: var(--lumen-radius-pill); background: var(--lumen-layer-2); overflow: hidden; }
+.lumen-download__bar { height: 6px; border-radius: var(--lumen-radius-pill); background: var(--lumen-layer-2); overflow: hidden; }
 .lumen-download__fill { display: block; height: 100%; border-radius: inherit; background: var(--lumen-accent); }
 
-.lumen-updated__icon { width: 36px; height: 16px; flex: none; border-radius: 4px; object-fit: cover; background: var(--lumen-layer-2); }
-.lumen-updated__name { flex: 1; font-size: var(--lumen-fs-small); line-height: 16px; }
+.lumen-updated__icon { width: 64px; height: 24px; flex: none; border-radius: var(--lumen-radius-control); object-fit: cover; background: var(--lumen-layer-2); }
+.lumen-updated__name { flex: 1; font: 600 var(--lumen-fs-body)/18px var(--lumen-font); }
 .lumen-updated__when { flex: none; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
 
 .lumen-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
@@ -1483,7 +1485,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     gap: 4px;
     padding: 12px 16px;
     border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius);
+    border-radius: var(--lumen-radius-panel);
     background: color-mix(in srgb, var(--lumen-layer) 62%, transparent);
     backdrop-filter: blur(20px);
 }
@@ -1493,7 +1495,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-stat__note { color: var(--lumen-text-3); font-size: var(--lumen-fs-small); line-height: 16px; }
 
 .lumen-recent { display: flex; flex-direction: column; gap: 12px; }
-.lumen-recent__title { margin: 0; font: 600 var(--lumen-fs-body)/18px var(--lumen-font); color: var(--lumen-text); }
+.lumen-recent__title { margin: 0; font: 600 var(--lumen-fs-section)/24px var(--lumen-font-display); color: var(--lumen-text); }
 
 .lumen-recent__row {
     display: grid;
@@ -1528,7 +1530,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     width: 100%;
     aspect-ratio: 2 / 3;
     border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius-sm);
+    border-radius: var(--lumen-radius-panel);
     background: var(--lumen-layer-2);
     object-fit: cover;
     transition: border-color var(--lumen-dur-fast) ease;
@@ -1671,7 +1673,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .AppDetailsMain .GamePlaySummaryContainer {
     padding: 16px 24px 16px;
     border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius);
+    border-radius: var(--lumen-radius-panel);
     background: var(--lumen-card);
     box-sizing: border-box;
 }
