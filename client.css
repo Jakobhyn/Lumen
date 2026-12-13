@@ -1403,6 +1403,10 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     pointer-events: none;
 }
 
+/* The page scrolls with wheel and keys; no bar beside it. */
+.lumen-start { scrollbar-width: none; }
+.lumen-start::-webkit-scrollbar { display: none !important; }
+
 .lumen-start .lumen-home { position: relative; max-width: 1680px; margin: 0 auto; }
 
 .lumen-card {
@@ -1543,6 +1547,9 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-recent__name,
 .lumen-recent__when { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--lumen-fs-small); line-height: 16px; }
 .lumen-recent__when { color: var(--lumen-text-3); }
+
+/* The window's resize grip (dots in the bottom right corner) is invisible, still grabbable. */
+.window_resize_grip { opacity: 0 !important; }
 
 /* ---- Library home: shelf headers ("My games", Sort by) ---- */
 
