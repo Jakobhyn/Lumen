@@ -26,7 +26,7 @@ Quiet surfaces, soft rounded shapes and one accent color. The game is what carri
 
 **In motion.** The accent follows the game. Click through your library and the play button, the selection and the rail change color with each game.
 
-![Switching between four games, each with its own accent color](docs/animations/game-color.webp)
+![Switching between three games, each with its own accent color](docs/animations/game-color.webp)
 
 Scroll down and the play bar slides up into a slim bar, the cards of the page come into view, and *Top* brings you back.
 
@@ -40,6 +40,10 @@ Scroll down and the play bar slides up into a slim bar, the cards of the page co
 **Store game page.** The trailer fills the stage, the purchase panel sits beside it and wears the game's color. Game information and a media strip with a full-window viewer follow below.
 
 ![Store game page](docs/screenshots/store-game.jpg)
+
+The trailer keeps playing behind the purchase panel. Scroll on to the media strip, open a screenshot in the full-window viewer, and the page glides back to the stage.
+
+![Scrolling the store page, opening the media viewer and returning to the trailer](docs/animations/store-page.webp)
 
 | **Store front** | **Lumen settings** |
 | --- | --- |
