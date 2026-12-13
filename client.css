@@ -1042,16 +1042,16 @@ textarea:placeholder-shown { font-style: normal !important; }
    rows with data-lumen-kind; the order here is the order on screen. Rows it
    does not know keep Steam's look and sit before Block. */
 
-.contextMenu.lumen-fm { --lumen-fm-danger: #ff8a8a; }
+.contextMenu[data-lumen-fm] { --lumen-fm-danger: #ff8a8a; }
 
-.lumen-fm .contextMenuContents {
+[data-lumen-fm] .contextMenuContents {
     display: flex;
     flex-direction: column;
     padding: 8px !important;
     min-width: 280px;
 }
 
-.lumen-fm [data-lumen-wrap] { display: contents; }
+[data-lumen-fm] [data-lumen-wrap] { display: contents; }
 
 .lumen-fm-bar {
     order: 0;
@@ -1088,7 +1088,7 @@ textarea:placeholder-shown { font-style: normal !important; }
 .lumen-fm-btn[data-lumen-kind="remove"] { color: var(--lumen-fm-danger); }
 
 .lumen-fm-glyph,
-.lumen-fm .contextMenuItem[data-lumen-kind]::before {
+[data-lumen-fm] .contextMenuItem[data-lumen-kind]::before {
     width: 16px;
     height: 16px;
     background: currentColor;
@@ -1098,7 +1098,7 @@ textarea:placeholder-shown { font-style: normal !important; }
 .lumen-fm-glyph { display: block; }
 
 /* Rows: glyph, label, hint line under the label */
-.lumen-fm .contextMenuItem {
+[data-lumen-fm] .contextMenuItem {
     display: grid;
     grid-template-columns: 16px 1fr;
     column-gap: 12px;
@@ -1109,26 +1109,26 @@ textarea:placeholder-shown { font-style: normal !important; }
     transition: background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
 }
 
-.lumen-fm .contextMenuItem[data-lumen-kind]::before {
+[data-lumen-fm] .contextMenuItem[data-lumen-kind]::before {
     content: "";
     grid-row: 1 / span 2;
     align-self: center;
 }
 
-.lumen-fm .contextMenuItem > svg { display: none; }
+[data-lumen-fm] .contextMenuItem > svg { display: none; }
 /* A row the script does not know lines its label up with the others */
-.lumen-fm .contextMenuItem:not([data-lumen-kind]) { display: flex; align-items: center; justify-content: space-between; padding-left: calc(12px + 16px + 12px); }
-.lumen-fm .contextMenuItem:not(:hover, .active) { background: transparent !important; }
-.lumen-fm [data-lumen-kind="gametitle"]::before { display: none; }
+[data-lumen-fm] .contextMenuItem:not([data-lumen-kind]) { display: flex; align-items: center; justify-content: space-between; padding-left: calc(12px + 16px + 12px); }
+[data-lumen-fm] .contextMenuItem:not(:hover, .active) { background: transparent !important; }
+[data-lumen-fm] [data-lumen-kind="gametitle"]::before { display: none; }
 .lumen-fm-hint { grid-column: 2; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
 
-.lumen-fm .contextMenuItem:hover { color: var(--lumen-text); }
+[data-lumen-fm] .contextMenuItem:hover { color: var(--lumen-text); }
 
-.lumen-fm [data-lumen-bar],
-.lumen-fm [data-lumen-kind="separator"] { display: none; }
+[data-lumen-fm] [data-lumen-bar],
+[data-lumen-fm] [data-lumen-kind="separator"] { display: none; }
 
 /* The friend's game as a heading, Launch as the one accent row */
-.lumen-fm [data-lumen-kind="gametitle"] {
+[data-lumen-fm] [data-lumen-kind="gametitle"] {
     display: flex;
     gap: 8px;
     pointer-events: none;
@@ -1136,31 +1136,31 @@ textarea:placeholder-shown { font-style: normal !important; }
     font-weight: 600;
 }
 
-.lumen-fm [data-lumen-kind="gametitle"] img { width: 16px; height: 16px; border-radius: var(--lumen-radius-sm); }
-.lumen-fm [data-lumen-kind="launch"],
-.lumen-fm [data-lumen-kind="launch"]:hover { color: var(--lumen-accent) !important; }
-.lumen-fm [data-lumen-kind="remove"],
-.lumen-fm [data-lumen-kind="block"] { color: var(--lumen-fm-danger) !important; }
+[data-lumen-fm] [data-lumen-kind="gametitle"] img { width: 16px; height: 16px; border-radius: var(--lumen-radius-sm); }
+[data-lumen-fm] [data-lumen-kind="launch"],
+[data-lumen-fm] [data-lumen-kind="launch"]:hover { color: var(--lumen-accent) !important; }
+[data-lumen-fm] [data-lumen-kind="remove"],
+[data-lumen-fm] [data-lumen-kind="block"] { color: var(--lumen-fm-danger) !important; }
 
 .lumen-fm-divider { height: 1px; margin: 4px 8px; background: var(--lumen-stroke); }
 
 /* Order on screen */
-.lumen-fm [data-lumen-kind="gametitle"] { order: 10; }
-.lumen-fm [data-lumen-kind="join"] { order: 11; }
-.lumen-fm [data-lumen-kind="launch"] { order: 12; }
-.lumen-fm [data-lumen-kind="watch"] { order: 13; }
-.lumen-fm [data-lumen-kind="info"] { order: 14; }
-.lumen-fm [data-lumen-kind="store"] { order: 15; }
-.lumen-fm [data-lumen-kind="hub"] { order: 16; }
-.lumen-fm [data-lumen-kind="together"] { order: 17; }
+[data-lumen-fm] [data-lumen-kind="gametitle"] { order: 10; }
+[data-lumen-fm] [data-lumen-kind="join"] { order: 11; }
+[data-lumen-fm] [data-lumen-kind="launch"] { order: 12; }
+[data-lumen-fm] [data-lumen-kind="watch"] { order: 13; }
+[data-lumen-fm] [data-lumen-kind="info"] { order: 14; }
+[data-lumen-fm] [data-lumen-kind="store"] { order: 15; }
+[data-lumen-fm] [data-lumen-kind="hub"] { order: 16; }
+[data-lumen-fm] [data-lumen-kind="together"] { order: 17; }
 .lumen-fm-divider[data-lumen-after="game"] { order: 18; }
-.lumen-fm [data-lumen-kind="nickname"] { order: 30; }
-.lumen-fm [data-lumen-kind="categorize"] { order: 31; }
-.lumen-fm [data-lumen-kind="notifications"] { order: 32; }
-.lumen-fm [data-lumen-kind="inventory"] { order: 33; }
-.lumen-fm [data-lumen-kind="tradeoffer"] { order: 34; }
+[data-lumen-fm] [data-lumen-kind="nickname"] { order: 30; }
+[data-lumen-fm] [data-lumen-kind="categorize"] { order: 31; }
+[data-lumen-fm] [data-lumen-kind="notifications"] { order: 32; }
+[data-lumen-fm] [data-lumen-kind="inventory"] { order: 33; }
+[data-lumen-fm] [data-lumen-kind="tradeoffer"] { order: 34; }
 .lumen-fm-divider[data-lumen-after="rest"] { order: 89; }
-.lumen-fm [data-lumen-kind="block"] { order: 90; }
+[data-lumen-fm] [data-lumen-kind="block"] { order: 90; }
 
 /* Glyphs */
 [data-lumen-kind="message"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%206.5A2.5%202.5%200%200%201%207.5%204h9A2.5%202.5%200%200%201%2019%206.5v6a2.5%202.5%200%200%201-2.5%202.5H11l-4%203.5V15h0a2%202%200%200%201-2-2Z%27%2F%3E%3C%2Fsvg%3E"); }

@@ -114,12 +114,78 @@ test("a submenu with Manage's rows renders its rows instead of itself", () => {
     assert.deepStrictEqual(Array.from(instance.render(), c => c.key), ["setnickname", "removefriend"]);
 });
 
-test("Trading's two rows get the keys inventory and trade offer", () => {
+test("Trading's rows are told apart by their props, not their position", () => {
     const w = page("", { url: URL_EN });
     load(w, "js/friend-menu.js");
-    const { proto, instance } = fakeSubMenu([el(null), el(null)], [{ key: "trading" }]);
+    const inventory = { key: null, type: "St", props: { friend: {} } };
+    const offer = { key: null, type: "L", props: { onSelected() {}, children: "x" } };
+    const extra = { key: null, type: "L", props: { somethingElse: true } };
+    for (const rows of [[inventory, offer], [offer, inventory]]) {
+        const { proto, instance } = fakeSubMenu(rows, [{ key: "trading" }]);
+        w.__lumenFriendMenu.patchSubMenu(proto);
+        const keys = Object.fromEntries(Array.from(instance.render(), c => [c.type, c.key]));
+        assert.deepStrictEqual(keys, { St: "lumen-inventory", L: "lumen-tradeoffer" });
+    }
+    const { proto, instance } = fakeSubMenu([inventory, extra, offer], [{ key: "trading" }]);
     w.__lumenFriendMenu.patchSubMenu(proto);
-    assert.deepStrictEqual(Array.from(instance.render(), c => c.key), ["lumen-inventory", "lumen-tradeoffer"]);
+    assert.deepStrictEqual(Array.from(instance.render(), c => c.key), ["lumen-inventory", null, "lumen-tradeoffer"]);
+});
+
+test("the patch can be undone and is then installed again from a live window", () => {
+    const w = page("", { url: URL_EN });
+    load(w, "js/friend-menu.js");
+    const { proto, instance } = fakeSubMenu([el("setnickname")]);
+    const original = proto.render;
+    w.__lumenFriendMenu.patchSubMenu(proto);
+    w.__lumenFriendMenu.restore();
+    assert.strictEqual(proto.render, original);
+    assert.strictEqual(instance.render(), "orig");
+    assert.strictEqual(w.__lumenFriendMenu.patchSubMenu(proto), true);
+    assert.strictEqual(instance.render().length, 1);
+});
+
+test("the styles key on the data attribute, which React never rewrites, not on a class", () => {
+    const css = fs.readFileSync(path.join(__dirname, "..", "client.css"), "utf8");
+    const section = css.slice(css.indexOf("/* ---- Friend menu"), css.indexOf("/* ---- Friends list and chat"));
+    assert.ok(section.length > 500);
+    assert.strictEqual(/\.lumen-fm(?![-\w])/.test(section), false);
+    const { menu } = menuPage();
+    menu.className = "contextMenu visible ready";
+    assert.ok(menu.hasAttribute("data-lumen-fm"));
+});
+
+test("an offline friend's flat menu has the closing divider only", () => {
+    const w = page(fixture("friend-menu-offline.html"), { url: URL_EN });
+    w.document.querySelector(".contextMenuContents").insertAdjacentHTML(
+        "beforeend",
+        '<div role="menuitem" class="contextMenuItem" data-key="setnickname">Add Nickname</div>' +
+            '<div role="menuitem" class="contextMenuItem" data-key="block">Block</div>',
+    );
+    load(w, "js/friend-menu.js");
+    const menu = w.document.querySelector(".contextMenu");
+    w.__lumenFriendMenu.build(menu);
+    assert.deepStrictEqual(Array.from(menu.querySelectorAll(".lumen-fm-divider"), d => d.dataset.lumenAfter), ["rest"]);
+});
+
+test("flatten patches the submenu class found from a live row and redraws each instance once", () => {
+    const w = page(
+        '<div class="contextMenu"><div class="contextMenuContents"><div class="SubMenu" role="menuitem"></div></div></div>',
+        { url: URL_EN },
+    );
+    load(w, "js/friend-menu.js");
+    const proto = { render() { return "orig"; } };
+    let redraws = 0;
+    const instance = Object.create(proto);
+    instance.constructor = { prototype: proto };
+    instance.forceUpdate = () => { redraws++; };
+    instance.props = { label: "Manage", children: [] };
+    const row = w.document.querySelector(".SubMenu");
+    row["__reactFiber$x"] = { tag: 5, return: { tag: 1, memoizedProps: instance.props, stateNode: instance, return: null } };
+    const menu = w.document.querySelector(".contextMenu");
+    assert.strictEqual(w.__lumenFriendMenu.flatten(menu), true);
+    assert.strictEqual(w.__lumenFriendMenu.flatten(menu), true);
+    assert.strictEqual(redraws, 1);
+    assert.ok(proto.__lumenOriginalRender);
 });
 
 test("any other submenu keeps rendering as Steam draws it", () => {

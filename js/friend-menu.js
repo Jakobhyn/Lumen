@@ -78,14 +78,21 @@
     // a second window). Inside a friend menu its render returns the rows instead. The class
     // is found from a live row, so no module names are needed, and it is wrapped once.
     // Manage's rows have React keys; Trading's two rows get the keys the kinds table knows.
-    const TRADING_KEYS = ["lumen-inventory", "lumen-tradeoffer"];
     const flat = list => [].concat(list).flat(5).filter(Boolean);
+
+    // Trading's rows have no keys. The inventory row is a component that takes the friend; the trade offer row is the item with an onSelected handler.
+    function tradingKey(row) {
+        const props = row.props || {};
+        if (props.onSelected) return { ...row, key: "lumen-tradeoffer" };
+        if (props.friend) return { ...row, key: "lumen-inventory" };
+        return row;
+    }
 
     function submenuRows(instance) {
         const rows = flat(instance.props && instance.props.children);
         if (rows.some(r => r.key === "setnickname")) return rows;
         for (let fiber = instance._reactInternals; fiber; fiber = fiber.return) {
-            if (fiber.key === "trading") return rows.map((r, i) => (TRADING_KEYS[i] ? { ...r, key: TRADING_KEYS[i] } : r));
+            if (fiber.key === "trading") return rows.map(tradingKey);
         }
         return null;
     }
@@ -95,12 +102,23 @@
         if (typeof proto.render !== "function") return false;
         const original = proto.render;
         proto.__lumenOriginalRender = original;
+        patchedClasses.add(proto);
         proto.render = function render() {
             let rows = null;
             try { rows = submenuRows(this); } catch { /* Steam's own rendering takes over */ }
             return rows || original.call(this);
         };
         return true;
+    }
+
+    // Undo the patch (the window that made it is closing); the next friend menu patches again.
+    const patchedClasses = new Set();
+    function restore() {
+        for (const proto of patchedClasses) {
+            if (proto.__lumenOriginalRender) proto.render = proto.__lumenOriginalRender;
+            delete proto.__lumenOriginalRender;
+        }
+        patchedClasses.clear();
     }
 
     // From a live submenu row up to its component; patch its class, redraw the ones on screen.
@@ -139,7 +157,6 @@
         if (menu.dataset.lumenFm === signature) return;
         clear(menu);
         menu.dataset.lumenFm = signature;
-        menu.classList.add("lumen-fm");
 
         // Rows inside a wrapper (Steam groups the game rows) lay out as if they were direct children.
         for (const child of contents.children) {
@@ -188,7 +205,8 @@
         requestAnimationFrame(() => { queued = false; scan(); });
     }
 
-    window.__lumenFriendMenu = { keyOf, kindOf, build, patchSubMenu, flatten };
+    window.__lumenFriendMenu = { keyOf, kindOf, build, patchSubMenu, flatten, restore };
+    window.addEventListener("pagehide", restore);
     new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
     scan();
 })();
