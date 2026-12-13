@@ -1787,6 +1787,9 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
    label below. */
 .friendlist .titleBarContainer .online .AvatarAndUser { padding-left: 16px !important; box-sizing: border-box; }
 
+/* Your own name in Lumen's type, not Steam's 16px medium Motiva. */
+.friendlist .titleBarContainer .AvatarAndUser .playerName { font: 600 var(--lumen-fs-body) var(--lumen-font) !important; }
+
 /* Round avatars with the status as a ring (friends) or a dot (you),
    instead of Steam's thin bar beside the picture. Steam's own status
    colours: in game green, online blue, offline grey; away is dimmed. */
@@ -2027,7 +2030,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 }
 
 :is(.SuperNavMenu .MenuButton, .AppDetailsMain .PlayButton, .lumen-continue__play, .lumen-continue__page,
-    .lumen-download-sort, .friendlist .friend, .lumen-more, .lumen-top):focus-visible {
+    .lumen-sort-queue, .friendlist .friend, .lumen-more, .lumen-top):focus-visible {
     outline: var(--lumen-focus-ring) !important;
     outline-offset: var(--lumen-focus-offset);
 }
@@ -2057,6 +2060,14 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     border-radius: var(--lumen-radius) !important;
 }
 /* ---- Notifications menu ---- */
+
+/* Header, titles and times in Lumen's type scale; Steam sets them in 16px
+   bold, 13px and 11px medium Motiva. */
+.NotificationsMenu .NotificationHeader > div { font: 600 var(--lumen-fs-body) var(--lumen-font) !important; }
+.NotificationsMenu .NotificationHeader button { font-size: var(--lumen-fs-body) !important; }
+.NotificationsMenu .StandardTemplateDesktop .Header :is(.Title, .TimestampDesktop) {
+    font: 400 var(--lumen-fs-small) var(--lumen-font) !important;
+}
 
 .NotificationsMenu .AllNotificationsButton {
     background: var(--lumen-card-hover) !important;
