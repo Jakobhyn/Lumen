@@ -162,3 +162,10 @@ html.lumen-dock-collapsed #lumen-friends-dock .friendGroup + .friendGroup { marg
 #lumen-friends-dock .friendlist.friendlist .chatSectionTitle:hover { color: var(--lumen-text) !important; }
 
 html.lumen-dock-collapsed #lumen-friends-dock .friendlist.friendlist .FriendsListChatSection { display: none; }
+
+/* The two grey layers Steam keeps behind the list: the list's own container and the focus bar on top */
+#lumen-friends-dock .chat_main .friendsListContainer.friendsListContainer { background: transparent !important; }
+#lumen-friends-dock .singleWindowFocusBar.singleWindowFocusBar { display: none !important; }
+
+/* Quick access has nothing in it: Steam's empty drop hint would only leave a gap */
+#lumen-friends-dock .quickAccessFriends.emptyQuickAccess { display: none !important; }
