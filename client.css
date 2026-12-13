@@ -2364,6 +2364,10 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 .lumen-settings__swatch:hover { outline-color: var(--lumen-stroke); }
 .lumen-settings__swatch[aria-checked="true"] { outline-color: var(--lumen-text); }
+.lumen-settings__swatch:focus-visible {
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
+}
 
 /* "Game" changes with each game, so its dot shows more than one color. */
 .lumen-settings__swatch.is-game { background: conic-gradient(#5EE6B5, #F5B544, #F58FB0, #A78BFA, #5EE6B5); }
