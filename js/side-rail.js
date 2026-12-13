@@ -43,7 +43,7 @@
         const i = TABS.indexOf(key);
         if (i >= 0) return tabs()[i]?.querySelector(".MenuButton")?.click();
         if (key === "downloads") return steam().SteamUIStore?.Navigate("/library/downloads");
-        if (key === "friends") return document.querySelector(".FriendsButton")?.click();
+        if (key === "friends") return document.getElementById("lumen-friends-dock") && window.__lumenFriendsDock?.toggle ? window.__lumenFriendsDock.toggle() : document.querySelector(".FriendsButton")?.click();
         if (key === "lumen") return window.LumenSettings?.toggle();
         window.LumenSettings?.close();
         if (key === "settings") return steam().SteamClient?.URL?.ExecuteSteamURL("steam://open/settings");

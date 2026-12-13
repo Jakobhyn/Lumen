@@ -1,0 +1,34 @@
+/* Friends panel: Right side. Steam's friends list lives in a column on the
+   right of the main window (mounted by js/friends-dock.js). While the column
+   is open, html.lumen-dock-on shrinks the page, the floating buttons and the
+   start page by the column's width, so nothing hides behind it. */
+
+:root {
+    --lumen-dock-w: 320px;
+    --lumen-dock-gap: 8px;
+    --lumen-dock-top: 48px;   /* the header's height */
+}
+
+#lumen-friends-dock {
+    position: fixed;
+    top: var(--lumen-dock-top);
+    right: var(--lumen-dock-gap);
+    bottom: var(--lumen-dock-gap);
+    z-index: 950;   /* above the start page (900) */
+    width: var(--lumen-dock-w);
+    overflow: hidden;
+    background: var(--lumen-bg);
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius-panel);
+}
+
+#lumen-friends-dock[hidden] { display: none; }
+
+html.lumen-dock-on.lumen-dock-on .OuterFrame > .ContentFrame.ContentFrame {
+    margin-right: calc(var(--lumen-dock-w) + 2 * var(--lumen-dock-gap)) !important;
+}
+
+html.lumen-dock-on.lumen-dock-on .BottomBar.BottomBar { right: calc(var(--lumen-dock-w) + 2 * var(--lumen-dock-gap)); }
+
+html.lumen-dock-on .lumen-start,
+html.lumen-dock-on .lumen-settings { right: calc(var(--lumen-dock-w) + 2 * var(--lumen-dock-gap)); }

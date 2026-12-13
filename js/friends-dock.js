@@ -103,6 +103,14 @@
         return true;
     }
 
+    // Once the column is there, Steam's Friends button (bottom bar) shows and hides it instead of opening the window.
+    document.addEventListener("click", event => {
+        if (!host || !event.target.closest || !event.target.closest(".FriendsButton")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        toggle();
+    }, true);
+
     function start(options) {
         if (!starting) starting = run(options);
         return starting;

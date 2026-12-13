@@ -143,3 +143,24 @@ test("a column closed last time stays closed after a restart", async () => {
     assert.strictEqual(w.__lumenFriendsDock.isOpen(), false);
     assert.strictEqual(w.document.documentElement.classList.contains("lumen-dock-on"), false);
 });
+
+test("Steam's own Friends button opens and closes the column once it is mounted", async () => {
+    const s = steam();
+    const w = main({}, s);
+    w.document.body.insertAdjacentHTML("beforeend", '<div class="BottomBar"><div class="FriendsButton"></div></div>');
+    let reached = false;
+    w.document.querySelector(".BottomBar").addEventListener("click", () => { reached = true; });
+    await w.__lumenFriendsDock.start();
+    w.document.querySelector(".FriendsButton").click();
+    assert.strictEqual(w.__lumenFriendsDock.isOpen(), false);
+    assert.strictEqual(reached, false, "Steam's own handler is not reached");
+});
+
+test("before the column is mounted Steam's Friends button is left alone", () => {
+    const w = main({ withMount: false });
+    w.document.body.insertAdjacentHTML("beforeend", '<div class="BottomBar"><div class="FriendsButton"></div></div>');
+    let reached = false;
+    w.document.querySelector(".BottomBar").addEventListener("click", () => { reached = true; });
+    w.document.querySelector(".FriendsButton").click();
+    assert.strictEqual(reached, true);
+});
