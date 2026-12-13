@@ -20,6 +20,9 @@ body {
     letter-spacing: 0 !important;
 }
 
+/* Steam paints these filter headings in its own blue. */
+.FilterBucketLabel { color: var(--lumen-text-2) !important; }
+
 /* The card that opens when hovering a game in the grid */
 .AppPortraitHover {
     background: var(--lumen-layer) !important;
@@ -535,6 +538,14 @@ textarea:placeholder-shown { font-style: normal !important; }
 }
 
 .AppDetailsMain .PlayBar .Row { min-height: 64px; }
+
+/* In a narrow window the stats wrap onto a second line; Steam caps this row
+   at 32px and hides the overflow, which cut the values off. */
+.AppDetailsMain .PlayBar .StatusAndStats { max-height: none !important; }
+
+/* Steam lifts, tilts and shadows a game capsule on hover; Lumen only
+   brightens it. */
+.LibraryItemBox:hover { transform: none !important; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5) !important; }
 
 /* "From your Steam library. Change preferred copy" under shared games: one quiet line. */
 .AppDetailsMain .PlayBar .Row.SharedLibrary {
@@ -1165,14 +1176,10 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     border-radius: var(--lumen-radius);
     background: var(--lumen-card);
     overflow: hidden;
-    transition: background var(--lumen-dur-fast) ease, transform var(--lumen-dur) var(--lumen-ease), box-shadow var(--lumen-dur-fast) ease;
+    transition: background var(--lumen-dur-fast) ease;
 }
 
-.PartnerEventRowCapsule.PartnerEventRowCapsule:hover {
-    background: var(--lumen-card-hover);
-    transform: translateY(-2px);
-    box-shadow: var(--lumen-shadow-pop);
-}
+.PartnerEventRowCapsule.PartnerEventRowCapsule:hover { background: var(--lumen-card-hover); }
 
 /* "This week", "Yesterday" or an event's dates sit under the picture, where
    they cover none of its lettering. */
@@ -1315,7 +1322,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-continue__play:hover { background: color-mix(in srgb, var(--lumen-accent) 86%, var(--lumen-on-accent)); }
 .lumen-continue__page:hover { background: var(--lumen-layer-2); }
 .lumen-continue__play:active,
-.lumen-continue__page:active { transform: scale(0.97); box-shadow: none; }
+.lumen-continue__page:active { box-shadow: none; }
 
 /* ---- Library home: shelf headers ("My games", Sort by) ---- */
 
@@ -1424,7 +1431,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .AppPartnerEventsPage .ControlSectionRightSide .ScrollButton:hover { background: var(--lumen-glass-hover) !important; }
 
 .AppPartnerEventsPage .ControlSectionRightSide .CloseButton:active,
-.AppPartnerEventsPage .ControlSectionRightSide .ScrollButton:active { transform: scale(0.95); }
+.AppPartnerEventsPage .ControlSectionRightSide .ScrollButton:active { translate: 0 1px; }
 
 /* Achievements in activity: Steam shows an achievement's details only when
    the pointer is on its icon. The icon's hover area is stretched over the
@@ -1557,6 +1564,21 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 .DownloadsPage .HeroAndLogo.Empty { background: var(--lumen-selection) !important; }
 
+/* The banner fades into the card instead of Steam's blue. */
+.DownloadsPage .TopSection .HeroGradient {
+    background: linear-gradient(to right, transparent 15%, var(--lumen-layer) 90%) !important;
+}
+
+/* Queue status ("Next", "1% complete") and the auto-update note: Lumen's
+   font and sentence case, not Steam's bold caps in Motiva. */
+.DownloadsPage :is(.SectionItemStatus .State, .AutoUpdate),
+.DownloadsPage :is(.SectionItemStatus .State, .AutoUpdate) * {
+    font-family: var(--lumen-font) !important;
+    font-weight: 600 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+}
+
 .DownloadsPage .TopSection .HoverRing { display: none; }
 
 /* Steam's blue network bars and legend in the accent */
@@ -1588,7 +1610,6 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .DownloadsPage .DetailsProgressContainer.ProgressBar {
     height: 6px !important;
     border-radius: 999px;
-    background: var(--lumen-stroke-strong) !important;
     overflow: hidden;
 }
 
@@ -1620,7 +1641,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .DownloadsPage .SectionItemButtons .DialogButton:hover,
 .DownloadsPage .TopSection > .SettingsButton .DialogButton:hover { background: var(--lumen-card-hover) !important; }
 
-.DownloadsPage .SectionItemButtons .DialogButton:active { transform: scale(0.94); }
+.DownloadsPage .SectionItemButtons .DialogButton:active { translate: 0 1px; }
 .DownloadsPage .SectionItemButtons .DialogButton svg,
 .DownloadsPage .TopSection > .SettingsButton .DialogButton svg { width: 16px !important; height: 16px !important; }
 
@@ -1628,10 +1649,9 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     border-color: transparent !important;
     background: var(--lumen-accent) !important;
     color: var(--lumen-on-accent) !important;
-    box-shadow: 0 4px 16px color-mix(in srgb, var(--lumen-accent) 35%, transparent);
 }
 
-.DownloadsPage .TopSection .SectionItemButtons .DialogButton:not(.RemoveFromQueue):hover { filter: brightness(1.12); }
+.DownloadsPage .TopSection .SectionItemButtons .DialogButton:not(.RemoveFromQueue):hover { background: var(--lumen-accent-hover) !important; }
 
 .DownloadsPage .TopSection > .SettingsButton { top: 12px !important; right: 12px !important; }
 
@@ -1732,21 +1752,21 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     height: 30px;
     margin-left: 16px;
     padding: 0 16px 0 12px;
-    border: 1px solid color-mix(in srgb, var(--lumen-accent) 40%, transparent);
+    border: 1px solid var(--lumen-stroke);
     border-radius: var(--lumen-radius-control);
-    background: color-mix(in srgb, var(--lumen-accent) 12%, transparent);
+    background: var(--lumen-card);
     color: var(--lumen-text);
     font: 600 var(--lumen-fs-small) var(--lumen-font);
     cursor: pointer;
-    transition: background var(--lumen-dur-fast) ease, border-color var(--lumen-dur-fast) ease, transform var(--lumen-dur) var(--lumen-ease);
+    transition: background var(--lumen-dur-fast) ease, border-color var(--lumen-dur-fast) ease;
 }
 
 .lumen-sort-queue:hover {
-    border-color: var(--lumen-accent);
-    background: color-mix(in srgb, var(--lumen-accent) 22%, transparent);
+    border-color: var(--lumen-stroke-strong);
+    background: var(--lumen-card-hover);
 }
 
-.lumen-sort-queue:active { transform: scale(0.97); }
+.lumen-sort-queue:active { translate: 0 1px; }
 .lumen-sort-queue:disabled { opacity: 0.5; cursor: default; }
 .lumen-sort-queue svg { width: 14px; height: 14px; color: var(--lumen-text-2); }
 
@@ -1766,6 +1786,9 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 /* Your picture and name sit a little further in, closer to the "Friends"
    label below. */
 .friendlist .titleBarContainer .online .AvatarAndUser { padding-left: 16px !important; box-sizing: border-box; }
+
+/* Your own name in Lumen's type, not Steam's 16px medium Motiva. */
+.friendlist .titleBarContainer .AvatarAndUser .playerName { font: 600 var(--lumen-fs-body) var(--lumen-font) !important; }
 
 /* Round avatars with the status as a ring (friends) or a dot (you),
    instead of Steam's thin bar beside the picture. Steam's own status
@@ -2007,7 +2030,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 }
 
 :is(.SuperNavMenu .MenuButton, .AppDetailsMain .PlayButton, .lumen-continue__play, .lumen-continue__page,
-    .lumen-download-sort, .friendlist .friend, .lumen-more, .lumen-top):focus-visible {
+    .lumen-sort-queue, .friendlist .friend, .lumen-more, .lumen-top):focus-visible {
     outline: var(--lumen-focus-ring) !important;
     outline-offset: var(--lumen-focus-offset);
 }
@@ -2037,6 +2060,14 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
     border-radius: var(--lumen-radius) !important;
 }
 /* ---- Notifications menu ---- */
+
+/* Header, titles and times in Lumen's type scale; Steam sets them in 16px
+   bold, 13px and 11px medium Motiva. */
+.NotificationsMenu .NotificationHeader > div { font: 600 var(--lumen-fs-body) var(--lumen-font) !important; }
+.NotificationsMenu .NotificationHeader button { font-size: var(--lumen-fs-body) !important; }
+.NotificationsMenu .StandardTemplateDesktop .Header :is(.Title, .TimestampDesktop) {
+    font: 400 var(--lumen-fs-small) var(--lumen-font) !important;
+}
 
 .NotificationsMenu .AllNotificationsButton {
     background: var(--lumen-card-hover) !important;
