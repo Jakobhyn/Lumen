@@ -1,5 +1,6 @@
-// Lumen: Steam's friends list in a column on the right of the main window
-// (setting "Friends panel: Right side"). Steam's own Friends & Chat tree is
+// Lumen: Steam's friends list in a column on the right of the main window,
+// in the dark frame around the page (setting "Friends panel: Right side").
+// The column folds to just the pictures and unfolds again. Steam's own Friends & Chat tree is
 // mounted into a div Lumen owns, so groups, search, drag and drop, presence
 // and the right-click menu are all Steam's. A click on a friend still opens
 // Steam's chat window. If Steam's internals have changed and the mount
@@ -13,16 +14,22 @@
     let host = null;
     let starting = null;
 
-    const isOpen = () => localStorage.getItem(KEY) !== "closed";
+    const de = (new URLSearchParams(location.search).get("LANGUAGE") || "english") === "german";
+    const LABEL = de ? { fold: "Freunde einklappen", unfold: "Freunde ausklappen" } : { fold: "Fold friends", unfold: "Unfold friends" };
+
+    const isOpen = () => localStorage.getItem(KEY) !== "collapsed";
 
     function apply() {
         if (!host) return;
-        host.hidden = !isOpen();
-        root.classList.toggle("lumen-dock-on", isOpen());
+        root.classList.add("lumen-dock-on");
+        root.classList.toggle("lumen-dock-collapsed", !isOpen());
+        const button = host.querySelector(".lumen-dock-toggle");
+        button.setAttribute("aria-expanded", String(isOpen()));
+        button.setAttribute("aria-label", isOpen() ? LABEL.fold : LABEL.unfold);
     }
 
     function toggle() {
-        localStorage.setItem(KEY, isOpen() ? "closed" : "open");
+        localStorage.setItem(KEY, isOpen() ? "collapsed" : "open");
         apply();
         return isOpen();
     }
@@ -90,9 +97,16 @@
         const restore = keepTitle();
         host = document.createElement("div");
         host.id = "lumen-friends-dock";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "lumen-dock-toggle";
+        button.addEventListener("click", toggle);
+        const tree = document.createElement("div");
+        tree.className = "lumen-dock-tree";
+        host.append(button, tree);
         document.body.append(host);
         try {
-            mount(app.m_FriendStore, app.m_ChatStore, host);
+            mount(app.m_FriendStore, app.m_ChatStore, tree);
         } catch {
             host.remove();
             host = null;

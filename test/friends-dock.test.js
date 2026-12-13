@@ -70,7 +70,7 @@ test("start mounts Steam's tree with both stores into one Lumen div and turns th
     assert.strictEqual(s.mounts.length, 1);
     assert.deepStrictEqual(s.mounts[0].friends, { name: "friends" });
     assert.deepStrictEqual(s.mounts[0].chats, { name: "chats" });
-    assert.strictEqual(s.mounts[0].target, w.document.getElementById("lumen-friends-dock"));
+    assert.strictEqual(s.mounts[0].target, w.document.querySelector("#lumen-friends-dock > .lumen-dock-tree"));
     assert.ok(w.document.documentElement.classList.contains("lumen-dock-on"));
 });
 
@@ -120,31 +120,55 @@ test("the mount that renames the title is undone right away", async () => {
     assert.strictEqual(w.document.title, "Steam");
 });
 
-test("toggle closes and opens the column and remembers it", async () => {
+test("toggle folds the column to the pictures and back, and remembers it", async () => {
     const s = steam();
     const w = main({}, s);
     await w.__lumenFriendsDock.start();
+    const html = w.document.documentElement;
     assert.strictEqual(w.__lumenFriendsDock.isOpen(), true);
+    assert.strictEqual(html.classList.contains("lumen-dock-collapsed"), false);
     assert.strictEqual(w.__lumenFriendsDock.toggle(), false);
-    assert.strictEqual(w.document.documentElement.classList.contains("lumen-dock-on"), false);
-    assert.strictEqual(w.document.getElementById("lumen-friends-dock").hidden, true);
-    assert.strictEqual(w.localStorage.getItem("lumen-friends-dock"), "closed");
+    assert.ok(html.classList.contains("lumen-dock-collapsed"));
+    assert.ok(html.classList.contains("lumen-dock-on"), "the column stays, only narrower");
+    assert.strictEqual(w.document.getElementById("lumen-friends-dock").hidden, false);
+    assert.strictEqual(w.localStorage.getItem("lumen-friends-dock"), "collapsed");
     assert.strictEqual(w.__lumenFriendsDock.toggle(), true);
-    assert.ok(w.document.documentElement.classList.contains("lumen-dock-on"));
+    assert.strictEqual(html.classList.contains("lumen-dock-collapsed"), false);
 });
 
-test("a column closed last time stays closed after a restart", async () => {
+test("the fold button says what it does, in Steam's language", async () => {
+    const w = main({});
+    await w.__lumenFriendsDock.start();
+    const button = w.document.querySelector("#lumen-friends-dock > .lumen-dock-toggle");
+    assert.strictEqual(button.getAttribute("aria-expanded"), "true");
+    assert.strictEqual(button.getAttribute("aria-label"), "Fold friends");
+    button.click();
+    assert.strictEqual(button.getAttribute("aria-expanded"), "false");
+    assert.strictEqual(button.getAttribute("aria-label"), "Unfold friends");
+    assert.strictEqual(w.__lumenFriendsDock.isOpen(), false);
+});
+
+test("in German the fold button speaks German", async () => {
+    const s = steam();
+    const w = page("", { url: "https://steamloopback.host/index.html?LANGUAGE=german" });
+    Object.defineProperty(w, "opener", { value: s.opener });
+    load(w, "js/friends-dock.js");
+    await w.__lumenFriendsDock.start();
+    assert.strictEqual(w.document.querySelector(".lumen-dock-toggle").getAttribute("aria-label"), "Freunde einklappen");
+});
+
+test("a column folded last time stays folded after a restart", async () => {
     const s = steam();
     const w = page("", { url: URL_MAIN });
-    w.localStorage.setItem("lumen-friends-dock", "closed");
+    w.localStorage.setItem("lumen-friends-dock", "collapsed");
     Object.defineProperty(w, "opener", { value: s.opener });
     load(w, "js/friends-dock.js");
     await w.__lumenFriendsDock.start();
     assert.strictEqual(w.__lumenFriendsDock.isOpen(), false);
-    assert.strictEqual(w.document.documentElement.classList.contains("lumen-dock-on"), false);
+    assert.ok(w.document.documentElement.classList.contains("lumen-dock-collapsed"));
 });
 
-test("Steam's own Friends button opens and closes the column once it is mounted", async () => {
+test("Steam's own Friends button folds and unfolds the column once it is mounted", async () => {
     const s = steam();
     const w = main({}, s);
     w.document.body.insertAdjacentHTML("beforeend", '<div class="BottomBar"><div class="FriendsButton"></div></div>');
