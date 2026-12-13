@@ -29,6 +29,7 @@
     }
 
     function toggle() {
+        if (!host) return isOpen();
         localStorage.setItem(KEY, isOpen() ? "collapsed" : "open");
         apply();
         return isOpen();
@@ -69,7 +70,7 @@
                 const app = opener.g_FriendsUIApp;
                 if (app && app.m_bReadyToRender && app.m_FriendStore && app.m_ChatStore) resolve(app);
                 else if (performance.now() - start > timeout) resolve(null);
-                else setTimeout(poll, 50);
+                else setTimeout(poll, 250);
             })();
         });
     }
@@ -79,11 +80,12 @@
         const title = document.title;
         const restore = () => { if (document.title !== title) document.title = title; };
         const element = document.querySelector("title") || document.head.appendChild(document.createElement("title"));
-        new MutationObserver(restore).observe(element, { childList: true, characterData: true, subtree: true });
-        return restore;
+        const observer = new MutationObserver(restore);
+        observer.observe(element, { childList: true, characterData: true, subtree: true });
+        return { restore, stop: () => observer.disconnect() };
     }
 
-    async function run({ timeout = 10000 } = {}) {
+    async function run({ timeout = 120000 } = {}) {
         const opener = window.opener;
         if (!opener) return false;
         let mount = null;
@@ -94,7 +96,7 @@
         if (!mount) return false;
         const app = await waitForApp(opener, timeout);
         if (!app) return false;
-        const restore = keepTitle();
+        const title = keepTitle();
         host = document.createElement("div");
         host.id = "lumen-friends-dock";
         const button = document.createElement("button");
@@ -110,9 +112,11 @@
         } catch {
             host.remove();
             host = null;
+            title.restore();
+            title.stop();
             return false;
         }
-        restore();
+        title.restore();
         apply();
         return true;
     }

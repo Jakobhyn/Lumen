@@ -188,3 +188,22 @@ test("before the column is mounted Steam's Friends button is left alone", () => 
     w.document.querySelector(".FriendsButton").click();
     assert.strictEqual(reached, true);
 });
+
+test("a mount that throws leaves nothing behind, not even a title guard", async () => {
+    const s = steam();
+    const w = main({}, s);
+    s.hooks.onMount = () => { w.document.title = "Friends List"; throw new Error("Steam changed"); };
+    assert.strictEqual(await w.__lumenFriendsDock.start(), false);
+    assert.strictEqual(w.document.getElementById("lumen-friends-dock"), null);
+    assert.strictEqual(w.document.documentElement.classList.contains("lumen-dock-on"), false);
+    assert.strictEqual(w.document.title, "Steam");
+    w.document.title = "Other";
+    await tick(20);
+    assert.strictEqual(w.document.title, "Other", "no observer is left behind");
+});
+
+test("toggle does nothing while there is no column", () => {
+    const w = main({ withMount: false });
+    assert.strictEqual(w.__lumenFriendsDock.toggle(), true);
+    assert.strictEqual(w.localStorage.getItem("lumen-friends-dock"), null);
+});
