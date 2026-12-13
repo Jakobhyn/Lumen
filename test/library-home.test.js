@@ -286,3 +286,19 @@ test("the page takes the hero art as its backdrop", async () => {
     w.document.querySelector(".lumen-continue__art").dispatchEvent(new w.Event("load"));
     assert.match(w.document.querySelector(".lumen-start").style.getPropertyValue("--lumen-start-art"), /library_hero\.jpg/);
 });
+
+test("Steam starting on the store still opens the start page, after going to the library", async () => {
+    const calls = [];
+    const w = client(games, { rail: true, calls, extra: extras() });
+    const local = w.document.createElement("div");
+    local.className = "LocalContentContainer";
+    local.style.display = "none";
+    w.document.body.append(local);
+    load(w, "js/library-home.js");
+    const list = w.document.createElement("div");
+    list.className = "LeftListSizableContainer";
+    w.document.body.append(list);
+    await tick(30);
+    assert.ok(w.document.querySelector(".lumen-start"));
+    assert.deepStrictEqual(calls.filter(c => c[0] === "nav"), [["nav", "/library/home"]]);
+});

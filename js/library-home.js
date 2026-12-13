@@ -425,15 +425,14 @@
 
     window.LumenStart = { open, close, toggle: () => (overlay ? close() : open()) };
 
-    // Steam opens on this page: once the library is up, open it, unless
-    // Steam starts on another page (store, community).
+    // Steam opens on this page: once the library is up, open it, also when
+    // Steam itself would start on another page (open() goes to the library first).
     const started = Date.now();
     function openAtStart() {
         if (window.__lumenStartOpened || Date.now() - started > 20000) return;
         if (!railOn() || !document.querySelector(".LeftListSizableContainer")) return;
         window.__lumenStartOpened = true;
-        const local = document.querySelector(".LocalContentContainer");
-        if (!local || getComputedStyle(local).display !== "none") open();
+        open();
     }
 
     // ---- Without the sidebar: above What's New ----
