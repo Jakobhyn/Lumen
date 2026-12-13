@@ -59,7 +59,7 @@ div:has(> .BottomBar) {
     color: var(--lumen-text) !important;
     pointer-events: auto;
     cursor: pointer;
-    transition: background var(--lumen-dur-fast) ease, transform var(--lumen-dur) var(--lumen-ease);
+    transition: background var(--lumen-dur-fast) ease;
 }
 
 .BottomBar .AddGameButton:hover,
@@ -68,7 +68,7 @@ div:has(> .BottomBar) {
 
 .BottomBar .AddGameButton:active,
 .BottomBar .FriendsButton:active,
-.BottomBar .DownloadStatus > div:active { transform: scale(0.95); }
+.BottomBar .DownloadStatus > div:active { translate: 0 1px; }
 
 .BottomBar .AddGameButton,
 .BottomBar .FriendsButton { width: 42px; }
