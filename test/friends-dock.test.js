@@ -222,3 +222,11 @@ test("the folded column's group labels come in Steam's language", async () => {
     await de.__lumenFriendsDock.start();
     assert.strictEqual(de.document.getElementById("lumen-friends-dock").style.getPropertyValue("--lumen-dock-l-playing"), '"Spielt"');
 });
+
+test("the mount tells Steam's shared context that the column is there", async () => {
+    const s = steam();
+    const w = main({}, s);
+    assert.notStrictEqual(s.opener.__lumenFriendsDockMounted, true);
+    await w.__lumenFriendsDock.start();
+    assert.strictEqual(s.opener.__lumenFriendsDockMounted, true);
+});

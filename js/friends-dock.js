@@ -119,6 +119,7 @@
         }
         title.restore();
         apply();
+        opener.__lumenFriendsDockMounted = true;   // js/friends-dock-hide.js waits for this
         return true;
     }
 
