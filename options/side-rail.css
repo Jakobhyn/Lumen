@@ -127,3 +127,10 @@ html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important
 /* The Lumen settings page and the start page sit right of the rail. */
 html.lumen-rail-on .lumen-settings,
 html.lumen-rail-on .lumen-start { left: var(--lumen-rail-w); }
+
+/* Both pages carry the content frame's rounded top left corner and edge. */
+html.lumen-rail-on .lumen-settings,
+html.lumen-rail-on .lumen-start {
+    border-left: 1px solid var(--lumen-stroke);
+    border-top-left-radius: 12px;
+}
