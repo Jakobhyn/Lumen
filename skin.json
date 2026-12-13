@@ -105,7 +105,7 @@
                 "Right side": {
                     "TargetCss": {
                         "affects": [
-                            "^(Steam|Steam Games List)$"
+                            "^(Steam|Steam Games List|Friends List)$"
                         ],
                         "src": "options/friends-dock.css"
                     },
@@ -298,6 +298,10 @@
         {
             "MatchRegexString": "^(Steam|Steam Games List|Friends List|.* Menu|Menu|.*Supernav)$",
             "TargetCss": "client.css"
+        },
+        {
+            "MatchRegexString": "^Friends List$",
+            "TargetJs": "js/friends-dock-hide.js"
         },
         {
             "MatchRegexString": "^Menu$",
