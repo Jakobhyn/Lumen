@@ -23,7 +23,9 @@ body.v6 .game_page_background.game { background-image: none !important; }
 input::placeholder,
 textarea::placeholder,
 input:placeholder-shown,
-textarea:placeholder-shown { font-style: normal !important; }
+textarea:placeholder-shown,
+.community_home_search_app_input,
+.community_home_search_players_input { font-style: normal !important; }
 
 /* Front page sale art: it fades into the page instead of ending in hard
    edges and black bars (Steam's art is 1850px wide, centred). */
@@ -61,11 +63,16 @@ textarea:placeholder-shown { font-style: normal !important; }
 }
 
 /* Community Activity and the shared game hub feed. */
-.responsive_page_content:has(.community_home_header) .apphub_background,
 .community_home_header_bg,
 .apphub_CardBG.workshop,
 .apphub_CardAnnouncementBG {
     display: none;
+}
+
+/* On Community Activity .apphub_background wraps the whole page, so only its
+   game art goes; hiding the element would hide the page. */
+.responsive_page_content:has(.community_home_header) .apphub_background {
+    background-image: none !important;
 }
 
 .community_home_app_shortcuts,
@@ -75,6 +82,19 @@ textarea:placeholder-shown { font-style: normal !important; }
     border-radius: var(--lumen-radius);
     box-shadow: inset 0 0 0 1px var(--lumen-stroke);
 }
+
+/* Steam paints card titles and sources in a flat grey (#636363) that is hard
+   to read on the card surface. */
+.apphub_Card .apphub_CardContentTitle,
+.apphub_Card .apphub_CardContentAuthorName a,
+.apphub_Card .apphub_CardContentAppName a { color: var(--lumen-text) !important; }
+
+.apphub_Card .apphub_CardContentAuthorName,
+.apphub_Card .apphub_CardContentAppName,
+.apphub_Card .apphub_CardContentType { color: var(--lumen-text-2) !important; }
+
+/* The footer sits in the page's column instead of the window's corner. */
+#footer.compact .footer_content { padding: 16px 24px; }
 
 .community_home_title { color: var(--lumen-text); }
 .community_home_subtitle,
@@ -143,6 +163,13 @@ body:has(#BG_top_workshop) :is(.searchApps, .primary_panel, .announcement.detail
 }
 
 .browseApps .searchApps { background-image: none !important; }
+
+/* The hub's friends and stats bar is a card, not a black band. */
+.apphub_HeaderBottom {
+    background: var(--lumen-layer);
+    border-radius: var(--lumen-radius);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke);
+}
 
 .browseApps :is(.browseOption, .workshop_apps_paging_pagelink) {
     border-radius: var(--lumen-radius-control);
