@@ -31,6 +31,9 @@
 
     const shared = () => window.opener || window;
 
+    // Leaving the start page for a game or the downloads page closes it.
+    const go = path => { close(); shared().SteamUIStore?.Navigate(path); };
+
     // Games that show in the game list, most recently played first.
     function recentGames() {
         const s = shared();
@@ -133,10 +136,10 @@
         const installed = app.installed ?? app.per_client_data?.[0]?.installed;
         const play = el("button", "lumen-continue__play", installed === false ? t.install : t.play);
         play.type = "button";
-        play.onclick = () => shared().SteamClient?.Apps?.RunGame(String(app.appid), "", -1, 100);
+        play.onclick = () => { close(); shared().SteamClient?.Apps?.RunGame(String(app.appid), "", -1, 100); };
         const page = el("button", "lumen-continue__page", t.page);
         page.type = "button";
-        page.onclick = () => shared().SteamUIStore?.Navigate(`/library/app/${app.appid}`);
+        page.onclick = () => go(`/library/app/${app.appid}`);
         actions.append(play, page);
 
         body.append(name, meta, actions);
@@ -224,7 +227,7 @@
             }
             card.append(rows);
         }
-        card.onclick = () => shared().SteamUIStore?.Navigate("/downloads");
+        card.onclick = () => go("/downloads");
         return card;
     }
 
@@ -252,7 +255,7 @@
             const button = el("button", "lumen-recent__game");
             button.type = "button";
             button.title = app.display_name;
-            button.onclick = () => shared().SteamUIStore?.Navigate(`/library/app/${app.appid}`);
+            button.onclick = () => go(`/library/app/${app.appid}`);
             const cover = el("img", "lumen-recent__cover");
             cover.alt = "";
             cover.loading = "lazy";

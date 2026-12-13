@@ -233,3 +233,18 @@ test("Escape closes the start page", async () => {
     w.document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" }));
     assert.strictEqual(w.document.querySelector(".lumen-start"), null);
 });
+
+test("leaving the start page for a game closes it", async () => {
+    const calls = [];
+    const w = client(games, { rail: true, calls, extra: extras() });
+    load(w, "js/library-home.js");
+    w.LumenStart.open();
+    await tick(30);
+    w.document.querySelector(".lumen-continue__page").click();
+    assert.strictEqual(w.document.querySelector(".lumen-start"), null);
+    w.LumenStart.open();
+    await tick(30);
+    w.document.querySelector(".lumen-continue__play").click();
+    assert.strictEqual(w.document.querySelector(".lumen-start"), null);
+    assert.deepStrictEqual(calls.filter(c => c[0] === "nav"), [["nav", "/library/app/20"]]);
+});
