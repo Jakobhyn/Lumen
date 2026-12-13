@@ -155,8 +155,11 @@
     color: var(--lumen-text);
     font: 600 var(--lumen-fs-body) var(--lumen-font);
     cursor: pointer;
-    transition: opacity var(--lumen-dur) ease, background var(--lumen-dur-fast) ease;
 }
+
+/* Doubled class: tokens.css gives every button a color-only transition, which
+   would cut this fade to the short color duration. */
+.lumen-more.lumen-more { transition: opacity var(--lumen-dur) ease, background var(--lumen-dur-fast) ease; }
 
 .lumen-more:hover { background: var(--lumen-float-hover); }
 .lumen-more.is-away { opacity: 0; pointer-events: none; }
@@ -195,8 +198,9 @@
     opacity: 0;
     pointer-events: none;
     transform: translateY(10px);
-    transition: opacity var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease), background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
 }
+
+.lumen-top.lumen-top { transition: opacity var(--lumen-dur) ease, transform var(--lumen-dur) var(--lumen-ease), background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease; }
 
 .lumen-top.is-shown { opacity: 1; pointer-events: auto; transform: none; }
 .lumen-top:hover { background: var(--lumen-float-hover); color: var(--lumen-text); }
