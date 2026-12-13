@@ -1036,6 +1036,152 @@ textarea:placeholder-shown { font-style: normal !important; }
 
 .MenuItem.Separator { border-color: var(--lumen-stroke) !important; margin: 4px 8px !important; }
 
+/* ---- Friend menu (js/friend-menu.js) ----
+   A friend's right-click menu: a bar of quick actions, then flat rows with a
+   glyph and a hint line, Block in red at the end. The script marks Steam's
+   rows with data-lumen-kind; the order here is the order on screen. Rows it
+   does not know keep Steam's look and sit before Block. */
+
+.contextMenu[data-lumen-fm] { --lumen-fm-danger: #ff8a8a; }
+
+[data-lumen-fm] .contextMenuContents {
+    display: flex;
+    flex-direction: column;
+    padding: 8px !important;
+    min-width: 280px;
+}
+
+[data-lumen-fm] [data-lumen-wrap] { display: contents; }
+
+.lumen-fm-bar {
+    order: 0;
+    display: flex;
+    gap: 4px;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--lumen-stroke);
+}
+
+.lumen-fm-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 4px;
+    background: transparent;
+    border: 0;
+    border-radius: var(--lumen-radius-control);
+    color: var(--lumen-text-2);
+    font: 400 var(--lumen-fs-small) var(--lumen-font);
+    cursor: pointer;
+    transition: background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
+}
+
+.lumen-fm-btn:hover,
+.lumen-fm-btn:focus-visible {
+    background: var(--lumen-card-hover);
+    color: var(--lumen-text);
+}
+
+.lumen-fm-btn:focus-visible { outline: var(--lumen-focus-ring); outline-offset: calc(-1 * var(--lumen-focus-offset)); }
+.lumen-fm-btn[data-lumen-kind="remove"] { color: var(--lumen-fm-danger); }
+
+.lumen-fm-glyph,
+[data-lumen-fm] .contextMenuItem[data-lumen-kind]::before {
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: var(--lumen-fm-glyph) center / 16px no-repeat;
+}
+
+.lumen-fm-glyph { display: block; }
+
+/* Rows: glyph, label, hint line under the label */
+[data-lumen-fm] .contextMenuItem {
+    display: grid;
+    grid-template-columns: 16px 1fr;
+    column-gap: 12px;
+    align-items: center;
+    padding: 8px 12px;
+    order: 50;
+    color: var(--lumen-text-2);
+    transition: background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
+}
+
+[data-lumen-fm] .contextMenuItem[data-lumen-kind]::before {
+    content: "";
+    grid-row: 1 / span 2;
+    align-self: center;
+}
+
+[data-lumen-fm] .contextMenuItem > svg { display: none; }
+/* A row the script does not know lines its label up with the others */
+[data-lumen-fm] .contextMenuItem:not([data-lumen-kind]) { display: flex; align-items: center; justify-content: space-between; padding-left: calc(12px + 16px + 12px); }
+[data-lumen-fm] .contextMenuItem:not(:hover, .active) { background: transparent !important; }
+[data-lumen-fm] [data-lumen-kind="gametitle"]::before { display: none; }
+.lumen-fm-hint { grid-column: 2; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
+
+[data-lumen-fm] .contextMenuItem:hover { color: var(--lumen-text); }
+
+[data-lumen-fm] [data-lumen-bar],
+[data-lumen-fm] [data-lumen-kind="separator"] { display: none; }
+
+/* The friend's game as a heading, Launch as the one accent row */
+[data-lumen-fm] [data-lumen-kind="gametitle"] {
+    display: flex;
+    gap: 8px;
+    pointer-events: none;
+    color: var(--lumen-text) !important;
+    font-weight: 600;
+}
+
+[data-lumen-fm] [data-lumen-kind="gametitle"] img { width: 16px; height: 16px; border-radius: var(--lumen-radius-sm); }
+[data-lumen-fm] [data-lumen-kind="launch"],
+[data-lumen-fm] [data-lumen-kind="launch"]:hover { color: var(--lumen-accent) !important; }
+[data-lumen-fm] [data-lumen-kind="remove"],
+[data-lumen-fm] [data-lumen-kind="block"] { color: var(--lumen-fm-danger) !important; }
+
+.lumen-fm-divider { height: 1px; margin: 4px 8px; background: var(--lumen-stroke); }
+
+/* Order on screen */
+[data-lumen-fm] [data-lumen-kind="gametitle"] { order: 10; }
+[data-lumen-fm] [data-lumen-kind="join"] { order: 11; }
+[data-lumen-fm] [data-lumen-kind="launch"] { order: 12; }
+[data-lumen-fm] [data-lumen-kind="watch"] { order: 13; }
+[data-lumen-fm] [data-lumen-kind="info"] { order: 14; }
+[data-lumen-fm] [data-lumen-kind="store"] { order: 15; }
+[data-lumen-fm] [data-lumen-kind="hub"] { order: 16; }
+[data-lumen-fm] [data-lumen-kind="together"] { order: 17; }
+.lumen-fm-divider[data-lumen-after="game"] { order: 18; }
+[data-lumen-fm] [data-lumen-kind="nickname"] { order: 30; }
+[data-lumen-fm] [data-lumen-kind="categorize"] { order: 31; }
+[data-lumen-fm] [data-lumen-kind="notifications"] { order: 32; }
+[data-lumen-fm] [data-lumen-kind="inventory"] { order: 33; }
+[data-lumen-fm] [data-lumen-kind="tradeoffer"] { order: 34; }
+.lumen-fm-divider[data-lumen-after="rest"] { order: 89; }
+[data-lumen-fm] [data-lumen-kind="block"] { order: 90; }
+
+/* Glyphs */
+[data-lumen-kind="message"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%206.5A2.5%202.5%200%200%201%207.5%204h9A2.5%202.5%200%200%201%2019%206.5v6a2.5%202.5%200%200%201-2.5%202.5H11l-4%203.5V15h0a2%202%200%200%201-2-2Z%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="voice"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%279%27%20y%3D%273%27%20width%3D%276%27%20height%3D%2711%27%20rx%3D%273%27%2F%3E%3Cpath%20d%3D%27M5%2011a7%207%200%200%200%2014%200M12%2018v3%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="profile"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%274%27%2F%3E%3Cpath%20d%3D%27M4%2020c1-4%204-6%208-6s7%202%208%206%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="favorite"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2020s-7-4.4-7-10a4%204%200%200%201%207-2.6A4%204%200%200%201%2019%2010c0%205.600-7%2010-7%2010Z%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="remove"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%207h14M10%207V4h4v3M7%207l1%2013h8l1-13M10%2011v6M14%2011v6%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="together"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.500%27%2F%3E%3Cpath%20d%3D%27M3%2020c.8-3.500%203-5%206-5s5.200%201.500%206%205M16%205a3.500%203.500%200%200%201%200%207M18%2015c1.800.6%202.800%202.200%203%205%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="nickname"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020l1-4L16%205l3%203L8%2019Z%27%2F%3E%3Cpath%20d%3D%27m14%207%203%203%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="categorize"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204h8l8%208-8%208-8-8Z%27%2F%3E%3Ccircle%20cx%3D%278.500%27%20cy%3D%278.500%27%20r%3D%271%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="notifications"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%2016V11a6%206%200%200%201%2012%200v5l2%202H4Z%27%2F%3E%3Cpath%20d%3D%27M10%2021h4%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="inventory"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203%204%207v10l8%204%208-4V7Z%27%2F%3E%3Cpath%20d%3D%27m4%207%208%204%208-4M12%2011v10%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="tradeoffer"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M21%203%203%2010l7%203%203%207Z%27%2F%3E%3Cpath%20d%3D%27m10%2013%2011-10%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="block"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%2F%3E%3Cpath%20d%3D%27M8%2012h8%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="launch"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M7%204.500v15l12-7.500Z%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="join"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M7%204.500v15l12-7.500Z%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="watch"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2712%27%20rx%3D%272%27%2F%3E%3Cpath%20d%3D%27M8%2020h8M12%2016v4%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="info"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%2F%3E%3Cpath%20d%3D%27M12%2011v6M12%207.500v.1%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="store"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%208h14l-1%2012H6Z%27%2F%3E%3Cpath%20d%3D%27M9%208V6a3%203%200%200%201%206%200v2%27%2F%3E%3C%2Fsvg%3E"); }
+[data-lumen-kind="hub"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%205h11a2%202%200%200%201%202%202v5a2%202%200%200%201-2%202H9l-3%203v-3H4Z%27%2F%3E%3Cpath%20d%3D%27M19%209h1a1%201%200%200%201%201%201v6l-2-2h-5%27%2F%3E%3C%2Fsvg%3E"); }
+
 /* ---- Friends list and chat ---- */
 
 .friendsui-container,
