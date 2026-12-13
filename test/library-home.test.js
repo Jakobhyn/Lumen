@@ -184,7 +184,7 @@ test("a click on Downloads opens the downloads page", async () => {
     load(w, "js/library-home.js");
     await tick(30);
     w.document.querySelector(".lumen-card--downloads").click();
-    assert.deepStrictEqual(calls.filter(c => c[0] === "nav"), [["nav", "/downloads"]]);
+    assert.deepStrictEqual(calls.filter(c => c[0] === "nav"), [["nav", "/library/downloads"]]);
 });
 
 test("recently played lists the games after the one being continued, newest first", async () => {

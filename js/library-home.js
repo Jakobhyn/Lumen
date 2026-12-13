@@ -254,7 +254,7 @@
             }
             card.append(rows);
         }
-        card.onclick = () => go("/downloads");
+        card.onclick = () => go("/library/downloads");
         return card;
     }
 
