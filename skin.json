@@ -278,6 +278,10 @@
             "TargetCss": "client.css"
         },
         {
+            "MatchRegexString": "^Menu$",
+            "TargetJs": "js/friend-menu.js"
+        },
+        {
             "MatchRegexString": ".friendsui-container",
             "TargetCss": "client.css"
         },
