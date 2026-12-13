@@ -207,3 +207,18 @@ test("toggle does nothing while there is no column", () => {
     assert.strictEqual(w.__lumenFriendsDock.toggle(), true);
     assert.strictEqual(w.localStorage.getItem("lumen-friends-dock"), null);
 });
+
+test("the folded column's group labels come in Steam's language", async () => {
+    const en = main({});
+    await en.__lumenFriendsDock.start();
+    const host = en.document.getElementById("lumen-friends-dock");
+    assert.strictEqual(host.style.getPropertyValue("--lumen-dock-l-playing"), '"Playing"');
+    assert.strictEqual(host.style.getPropertyValue("--lumen-dock-l-online"), '"Online"');
+    assert.strictEqual(host.style.getPropertyValue("--lumen-dock-l-offline"), '"Offline"');
+    const s = steam();
+    const de = page("", { url: "https://steamloopback.host/index.html?LANGUAGE=german" });
+    Object.defineProperty(de, "opener", { value: s.opener });
+    load(de, "js/friends-dock.js");
+    await de.__lumenFriendsDock.start();
+    assert.strictEqual(de.document.getElementById("lumen-friends-dock").style.getPropertyValue("--lumen-dock-l-playing"), '"Spielt"');
+});

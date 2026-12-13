@@ -172,3 +172,19 @@ html.lumen-dock-collapsed #lumen-friends-dock .friendlist.friendlist .FriendsLis
 
 /* The header keeps no room for the profile card that is gone */
 #lumen-friends-dock .chat_main .friendListHeaderContainer.friendListHeaderContainer { height: auto !important; min-height: 0 !important; }
+
+/* Folded: each group gets a short label above its pictures (Playing, Online,
+   Offline); a group with no pictures showing (Offline while collapsed) is left out. */
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.friendGroup { border-top: 0 !important; margin-top: 0; padding-top: 0; }
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup:not(:has(.friend)) { display: none; }
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup::before {
+    display: block;
+    padding: 12px 0 4px;
+    text-align: center;
+    color: var(--lumen-text-3);
+    font: 600 var(--lumen-fs-small) var(--lumen-font);
+}
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.gameGroup::before { content: var(--lumen-dock-l-playing); }
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.onlineFriends::before { content: var(--lumen-dock-l-online); }
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.offlineFriends::before { content: var(--lumen-dock-l-offline); }
+html.lumen-dock-collapsed #lumen-friends-dock .groupName { display: none; }

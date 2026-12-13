@@ -15,7 +15,7 @@
     let starting = null;
 
     const de = (new URLSearchParams(location.search).get("LANGUAGE") || "english") === "german";
-    const LABEL = de ? { fold: "Freunde einklappen", unfold: "Freunde ausklappen" } : { fold: "Fold friends", unfold: "Unfold friends" };
+    const LABEL = de ? { fold: "Freunde einklappen", unfold: "Freunde ausklappen", playing: "Spielt", online: "Online", offline: "Offline" } : { fold: "Fold friends", unfold: "Unfold friends", playing: "Playing", online: "Online", offline: "Offline" };
 
     const isOpen = () => localStorage.getItem(KEY) !== "collapsed";
 
@@ -99,6 +99,7 @@
         const title = keepTitle();
         host = document.createElement("div");
         host.id = "lumen-friends-dock";
+        for (const key of ["playing", "online", "offline"]) host.style.setProperty("--lumen-dock-l-" + key, JSON.stringify(LABEL[key]));
         const button = document.createElement("button");
         button.type = "button";
         button.className = "lumen-dock-toggle";
