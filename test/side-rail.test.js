@@ -116,3 +116,17 @@ test("while the start page is open, only Start is marked active", async () => {
     assert.ok(btn(w, "start").classList.contains("is-active"));
     assert.ok(!btn(w, "library").classList.contains("is-active"));
 });
+
+test("with the friends dock mounted the Friends button opens and closes the dock, not Steam's window", async () => {
+    const { w } = client();
+    let friends = false;
+    let toggled = 0;
+    w.document.querySelector(".FriendsButton").addEventListener("click", () => { friends = true; });
+    w.document.body.insertAdjacentHTML("beforeend", '<div id="lumen-friends-dock"></div>');
+    w.__lumenFriendsDock = { toggle: () => { toggled++; return true; } };
+    load(w, "js/side-rail.js");
+    await tick(30);
+    btn(w, "friends").click();
+    assert.strictEqual(toggled, 1);
+    assert.strictEqual(friends, false);
+});

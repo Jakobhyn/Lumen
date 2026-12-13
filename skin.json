@@ -97,6 +97,28 @@
                 }
             }
         },
+        "Friends panel": {
+            "description": "Right side keeps your friends list in a column on the right of the main window. Window opens it as its own window, like Steam does",
+            "tab": "Window",
+            "default": "Right side",
+            "values": {
+                "Right side": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/friends-dock.css"
+                    },
+                    "TargetJs": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "js/friends-dock.js"
+                    }
+                },
+                "Window": {}
+            }
+        },
         "Bottom bar": {
             "description": "Floating swaps Steam's bottom bar for three round buttons in the corner",
             "tab": "Window",

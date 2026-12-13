@@ -1,0 +1,140 @@
+// Lumen: Steam's friends list in a column on the right of the main window,
+// in the dark frame around the page (setting "Friends panel: Right side").
+// The column folds to just the pictures and unfolds again. Steam's own Friends & Chat tree is
+// mounted into a div Lumen owns, so groups, search, drag and drop, presence
+// and the right-click menu are all Steam's. A click on a friend still opens
+// Steam's chat window. If Steam's internals have changed and the mount
+// function is not found, nothing is added and the Friends button keeps
+// opening Steam's own window.
+(() => {
+    if (window.__lumenFriendsDock) return;
+
+    const KEY = "lumen-friends-dock";
+    const root = document.documentElement;
+    let host = null;
+    let starting = null;
+
+    const de = (new URLSearchParams(location.search).get("LANGUAGE") || "english") === "german";
+    const LABEL = de ? { fold: "Freunde einklappen", unfold: "Freunde ausklappen", playing: "Spielt", online: "Online", offline: "Offline" } : { fold: "Fold friends", unfold: "Unfold friends", playing: "Playing", online: "Online", offline: "Offline" };
+
+    const isOpen = () => localStorage.getItem(KEY) !== "collapsed";
+
+    function apply() {
+        if (!host) return;
+        root.classList.add("lumen-dock-on");
+        root.classList.toggle("lumen-dock-collapsed", !isOpen());
+        const button = host.querySelector(".lumen-dock-toggle");
+        button.setAttribute("aria-expanded", String(isOpen()));
+        button.setAttribute("aria-label", isOpen() ? LABEL.fold : LABEL.unfold);
+    }
+
+    function toggle() {
+        if (!host) return isOpen();
+        localStorage.setItem(KEY, isOpen() ? "collapsed" : "open");
+        apply();
+        return isOpen();
+    }
+
+    // Steam's mount function: in the module that knows PopupFriendsListDimensions and elTarget, the
+    // export that is a plain function of three arguments (friends, chats, target) mentioning elTarget.
+    // Module ids and export names change with every Steam build, so it is found by that shape.
+    function findMount(req) {
+        for (const id of Object.keys(req.m || {})) {
+            let source;
+            try { source = String(req.m[id]); } catch { continue; }
+            if (!source.includes("PopupFriendsListDimensions") || !source.includes("elTarget")) continue;
+            let exported;
+            try { exported = req(id); } catch { continue; }
+            for (const name of Object.keys(exported || {})) {
+                let fn;
+                try { fn = exported[name]; } catch { continue; }
+                if (typeof fn !== "function" || (fn.prototype && fn.prototype.render) || fn.length !== 3) continue;
+                if (Function.prototype.toString.call(fn).includes("elTarget")) return fn;
+            }
+        }
+        return null;
+    }
+
+    function webpackRequire(opener) {
+        const chunk = opener && opener.webpackChunksteamui;
+        if (!chunk || typeof chunk.push !== "function") return null;
+        let req = null;
+        chunk.push([[Symbol("lumen-friends-dock")], {}, r => { req = r; }]);
+        return req;
+    }
+
+    function waitForApp(opener, timeout) {
+        return new Promise(resolve => {
+            const start = performance.now();
+            (function poll() {
+                const app = opener.g_FriendsUIApp;
+                if (app && app.m_bReadyToRender && app.m_FriendStore && app.m_ChatStore) resolve(app);
+                else if (performance.now() - start > timeout) resolve(null);
+                else setTimeout(poll, 250);
+            })();
+        });
+    }
+
+    // Steam's mount renames the window "Friends List"; Lumen's own scripts and patches know it as "Steam".
+    function keepTitle() {
+        const title = document.title;
+        const restore = () => { if (document.title !== title) document.title = title; };
+        const element = document.querySelector("title") || document.head.appendChild(document.createElement("title"));
+        const observer = new MutationObserver(restore);
+        observer.observe(element, { childList: true, characterData: true, subtree: true });
+        return { restore, stop: () => observer.disconnect() };
+    }
+
+    async function run({ timeout = 120000 } = {}) {
+        const opener = window.opener;
+        if (!opener) return false;
+        let mount = null;
+        try {
+            const req = webpackRequire(opener);
+            mount = req && findMount(req);
+        } catch { /* Steam changed: no dock */ }
+        if (!mount) return false;
+        const app = await waitForApp(opener, timeout);
+        if (!app) return false;
+        const title = keepTitle();
+        host = document.createElement("div");
+        host.id = "lumen-friends-dock";
+        for (const key of ["playing", "online", "offline"]) host.style.setProperty("--lumen-dock-l-" + key, JSON.stringify(LABEL[key]));
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "lumen-dock-toggle";
+        button.addEventListener("click", toggle);
+        const tree = document.createElement("div");
+        tree.className = "lumen-dock-tree";
+        host.append(button, tree);
+        document.body.append(host);
+        try {
+            mount(app.m_FriendStore, app.m_ChatStore, tree);
+        } catch {
+            host.remove();
+            host = null;
+            title.restore();
+            title.stop();
+            return false;
+        }
+        title.restore();
+        apply();
+        return true;
+    }
+
+    // Once the column is there, Steam's Friends button (bottom bar) shows and hides it instead of opening the window.
+    document.addEventListener("click", event => {
+        if (!host || !event.target.closest || !event.target.closest(".FriendsButton")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        toggle();
+    }, true);
+
+    function start(options) {
+        if (!starting) starting = run(options);
+        return starting;
+    }
+
+    window.__lumenFriendsDock = { findMount, start, toggle, isOpen };
+    start(window.__lumenFriendsDockOptions);
+})();

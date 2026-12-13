@@ -1,0 +1,190 @@
+/* Friends panel: Right side. Steam's friends list lives in the dark frame on
+   the right of the main window (mounted by js/friends-dock.js), the way the
+   rail lives on the left. The page keeps its rounded panel and gives the
+   column room: wide while unfolded, as wide as the rail while folded, when
+   only the pictures show. */
+
+:root {
+    --lumen-dock-w: 320px;
+    --lumen-dock-rail: 60px;   /* folded: as wide as the rail on the left */
+    --lumen-dock-gap: 8px;
+    --lumen-dock-top: 48px;    /* the header's height */
+}
+
+#lumen-friends-dock {
+    position: fixed;
+    top: var(--lumen-dock-top);
+    right: 0;
+    bottom: 0;
+    z-index: 950;   /* above the start page (900) */
+    box-sizing: border-box;
+    width: var(--lumen-dock-w);
+    padding-left: var(--lumen-dock-gap);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--lumen-frame);
+}
+
+html.lumen-dock-collapsed #lumen-friends-dock { width: var(--lumen-dock-rail); padding-left: 0; }
+
+.lumen-dock-tree { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+
+/* The fold button: a chevron that points to the edge it folds toward */
+.lumen-dock-toggle {
+    flex: none;
+    align-self: flex-start;
+    width: 32px;
+    height: 32px;
+    margin: 4px 4px 0;
+    border: 0;
+    border-radius: var(--lumen-radius-control);
+    background: transparent;
+    color: var(--lumen-text-3);
+    cursor: pointer;
+    transition: background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
+}
+
+.lumen-dock-toggle::before {
+    content: "";
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin: 0 auto;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+
+html.lumen-dock-collapsed .lumen-dock-toggle { align-self: center; margin-left: 0; margin-right: 0; }
+html.lumen-dock-collapsed .lumen-dock-toggle::before { transform: scaleX(-1); }
+.lumen-dock-toggle:hover { background: var(--lumen-card-hover); color: var(--lumen-text); }
+.lumen-dock-toggle:focus-visible { outline: var(--lumen-focus-ring); outline-offset: calc(-1 * var(--lumen-focus-offset)); }
+
+/* Steam's tree sits on the frame, not on a surface of its own */
+#lumen-friends-dock :is(.friendsui-container, .chat_main, .chat_main_flex, .FriendsListContent, .friendlistListContainer, .listContentContainer, .titleBarContainer, .currentUserContainer) {
+    background: transparent !important;
+}
+
+/* The page makes room */
+html.lumen-dock-on.lumen-dock-on .OuterFrame > .ContentFrame.ContentFrame {
+    margin-right: var(--lumen-dock-w) !important;
+}
+
+html.lumen-dock-collapsed.lumen-dock-collapsed .OuterFrame > .ContentFrame.ContentFrame {
+    margin-right: var(--lumen-dock-rail) !important;
+}
+
+/* The bottom bar (classic or floating) ends where the column starts */
+html.lumen-dock-on.lumen-dock-on .OuterFrame > .BottomBarContainer.BottomBarContainer { margin-right: var(--lumen-dock-w); }
+html.lumen-dock-collapsed.lumen-dock-collapsed .OuterFrame > .BottomBarContainer.BottomBarContainer { margin-right: var(--lumen-dock-rail); }
+
+html.lumen-dock-on.lumen-dock-on .lumen-start,
+html.lumen-dock-on.lumen-dock-on .lumen-settings { right: var(--lumen-dock-w); }
+
+html.lumen-dock-collapsed.lumen-dock-collapsed .lumen-start,
+html.lumen-dock-collapsed.lumen-dock-collapsed .lumen-settings { right: var(--lumen-dock-rail); }
+
+/* Folded: only the pictures */
+html.lumen-dock-collapsed #lumen-friends-dock :is(.labelHolder, .friendListFooter, .FriendsListChatSection, .socialTabSearchContainer, .quickAccessFriends, .friendListButtons, .groupHeaderContainer, .groupName > :not(hr), .ContextMenuButton) {
+    display: none !important;
+}
+
+html.lumen-dock-collapsed #lumen-friends-dock :is(.friend, .AvatarAndUser, .currentUserAvatar) {
+    justify-content: center;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+html.lumen-dock-collapsed #lumen-friends-dock .groupName { height: 8px; overflow: hidden; font-size: 0; }
+
+/* Seamless: nothing in the tree draws a surface or a rule of its own; it
+   reads as part of the frame. Steam's glow behind the profile, the tab card
+   around Friends and the lines between groups go. */
+#lumen-friends-dock .chat_main .friendlist.friendlist { background: transparent !important; }
+#lumen-friends-dock .currentUserContainer > svg { display: none; }
+#lumen-friends-dock .socialTabContainer .friendTab.friendTab { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+#lumen-friends-dock .groupName hr { display: none; }
+#lumen-friends-dock .friendGroup { border: 0 !important; }
+
+/* Pictures are rounded squares, like every other tile in Lumen */
+#lumen-friends-dock :is(.avatarHolder, .avatar, .avatarFrame, .avatarFrameImg, .avatarHolder img) { border-radius: var(--lumen-radius-control) !important; }
+
+/* Folded: the game a friend plays becomes a small badge on the picture */
+html.lumen-dock-collapsed #lumen-friends-dock .friend { position: relative; }
+html.lumen-dock-collapsed #lumen-friends-dock .friend .FriendInGameIcon {
+    display: block !important;
+    position: absolute;
+    left: calc(50% + 6px);
+    bottom: 2px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    z-index: 1;
+}
+html.lumen-dock-collapsed #lumen-friends-dock .friend .FriendInGameIcon img {
+    margin: 0 !important;
+    position: static !important;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--lumen-radius-sm);
+    outline: 2px solid var(--lumen-frame);
+}
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup + .friendGroup { margin-top: 8px; border-top: 1px solid var(--lumen-stroke) !important; padding-top: 8px; }
+
+/* The column shows friends, not you: Steam's own profile card stays out */
+#lumen-friends-dock .currentUserContainer.currentUserContainer { display: none !important; }
+
+/* One surface: the frame. Steam's bands, shadows and rules inside the tree go,
+   so nothing reads as a panel of its own. */
+#lumen-friends-dock .friendlist.friendlist :is(.FriendsListChatSection, .chatRoomListContainer, .chatSectionTitle, .friendListFooter, .titleBarContainer, .FriendsListContent, .friendlistListContainer, .listContentContainer) {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+#lumen-friends-dock .friendlist.friendlist :is(.friendListFooter, .titleBarContainer, .FriendsListContent) { border: 0 !important; }
+
+/* Group chats: a flat row on the frame, chevron and name left, add button right */
+#lumen-friends-dock .friendlist.friendlist .FriendsListChatSection { padding: 0 8px; }
+
+#lumen-friends-dock .friendlist.friendlist .chatSectionTitle {
+    border: 0 !important;
+    border-top: 1px solid var(--lumen-stroke) !important;
+    border-radius: 0 !important;
+    padding: 8px 4px;
+    color: var(--lumen-text-3) !important;
+    font: 600 var(--lumen-fs-small) var(--lumen-font) !important;
+    transition: color var(--lumen-dur-fast) ease;
+}
+
+#lumen-friends-dock .friendlist.friendlist .chatSectionTitle:hover { color: var(--lumen-text) !important; }
+
+html.lumen-dock-collapsed #lumen-friends-dock .friendlist.friendlist .FriendsListChatSection { display: none; }
+
+/* The two grey layers Steam keeps behind the list: the list's own container and the focus bar on top */
+#lumen-friends-dock .chat_main .friendsListContainer.friendsListContainer { background: transparent !important; }
+#lumen-friends-dock .singleWindowFocusBar.singleWindowFocusBar { display: none !important; }
+
+/* Quick access has nothing in it: Steam's empty drop hint would only leave a gap */
+#lumen-friends-dock .quickAccessFriends.emptyQuickAccess { display: none !important; }
+
+/* The header keeps no room for the profile card that is gone */
+#lumen-friends-dock .chat_main .friendListHeaderContainer.friendListHeaderContainer { height: auto !important; min-height: 0 !important; }
+
+/* Folded: each group gets a short label above its pictures (Playing, Online,
+   Offline); a group with no pictures showing (Offline while collapsed) is left out. */
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.friendGroup { border-top: 0 !important; margin-top: 0; padding-top: 0; }
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup:not(:has(.friend)) { display: none; }
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup::before {
+    display: block;
+    padding: 12px 0 4px;
+    text-align: center;
+    color: var(--lumen-text-3);
+    font: 600 var(--lumen-fs-small) var(--lumen-font);
+}
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.gameGroup::before { content: var(--lumen-dock-l-playing); }
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.onlineFriends::before { content: var(--lumen-dock-l-online); }
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.offlineFriends::before { content: var(--lumen-dock-l-offline); }
+html.lumen-dock-collapsed #lumen-friends-dock .groupName { display: none; }
