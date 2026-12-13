@@ -132,3 +132,33 @@ html.lumen-dock-collapsed #lumen-friends-dock .friend .FriendInGameIcon img {
     outline: 2px solid var(--lumen-frame);
 }
 html.lumen-dock-collapsed #lumen-friends-dock .friendGroup + .friendGroup { margin-top: 8px; border-top: 1px solid var(--lumen-stroke) !important; padding-top: 8px; }
+
+/* The column shows friends, not you: Steam's own profile card stays out */
+#lumen-friends-dock .currentUserContainer.currentUserContainer { display: none !important; }
+
+/* One surface: the frame. Steam's bands, shadows and rules inside the tree go,
+   so nothing reads as a panel of its own. */
+#lumen-friends-dock .friendlist.friendlist :is(.FriendsListChatSection, .chatRoomListContainer, .chatSectionTitle, .friendListFooter, .titleBarContainer, .FriendsListContent, .friendlistListContainer, .listContentContainer) {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+#lumen-friends-dock .friendlist.friendlist :is(.friendListFooter, .titleBarContainer, .FriendsListContent) { border: 0 !important; }
+
+/* Group chats: a flat row on the frame, chevron and name left, add button right */
+#lumen-friends-dock .friendlist.friendlist .FriendsListChatSection { padding: 0 8px; }
+
+#lumen-friends-dock .friendlist.friendlist .chatSectionTitle {
+    border: 0 !important;
+    border-top: 1px solid var(--lumen-stroke) !important;
+    border-radius: 0 !important;
+    padding: 8px 4px;
+    color: var(--lumen-text-3) !important;
+    font: 600 var(--lumen-fs-small) var(--lumen-font) !important;
+    transition: color var(--lumen-dur-fast) ease;
+}
+
+#lumen-friends-dock .friendlist.friendlist .chatSectionTitle:hover { color: var(--lumen-text) !important; }
+
+html.lumen-dock-collapsed #lumen-friends-dock .friendlist.friendlist .FriendsListChatSection { display: none; }
