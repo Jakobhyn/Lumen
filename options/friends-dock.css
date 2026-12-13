@@ -85,7 +85,7 @@ html.lumen-dock-collapsed.lumen-dock-collapsed .lumen-start,
 html.lumen-dock-collapsed.lumen-dock-collapsed .lumen-settings { right: var(--lumen-dock-rail); }
 
 /* Folded: only the pictures */
-html.lumen-dock-collapsed #lumen-friends-dock :is(.labelHolder, .FriendInGameIcon, .friendListFooter, .FriendsListChatSection, .socialTabSearchContainer, .quickAccessFriends, .friendListButtons, .groupHeaderContainer, .groupName > :not(hr), .ContextMenuButton) {
+html.lumen-dock-collapsed #lumen-friends-dock :is(.labelHolder, .friendListFooter, .FriendsListChatSection, .socialTabSearchContainer, .quickAccessFriends, .friendListButtons, .groupHeaderContainer, .groupName > :not(hr), .ContextMenuButton) {
     display: none !important;
 }
 
@@ -98,3 +98,37 @@ html.lumen-dock-collapsed #lumen-friends-dock :is(.friend, .AvatarAndUser, .curr
 }
 
 html.lumen-dock-collapsed #lumen-friends-dock .groupName { height: 8px; overflow: hidden; font-size: 0; }
+
+/* Seamless: nothing in the tree draws a surface or a rule of its own; it
+   reads as part of the frame. Steam's glow behind the profile, the tab card
+   around Friends and the lines between groups go. */
+#lumen-friends-dock .chat_main .friendlist.friendlist { background: transparent !important; }
+#lumen-friends-dock .currentUserContainer > svg { display: none; }
+#lumen-friends-dock .socialTabContainer .friendTab.friendTab { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+#lumen-friends-dock .groupName hr { display: none; }
+#lumen-friends-dock .friendGroup { border: 0 !important; }
+
+/* Pictures are rounded squares, like every other tile in Lumen */
+#lumen-friends-dock :is(.avatarHolder, .avatar, .avatarFrame, .avatarFrameImg, .avatarHolder img) { border-radius: var(--lumen-radius-control) !important; }
+
+/* Folded: the game a friend plays becomes a small badge on the picture */
+html.lumen-dock-collapsed #lumen-friends-dock .friend { position: relative; }
+html.lumen-dock-collapsed #lumen-friends-dock .friend .FriendInGameIcon {
+    display: block !important;
+    position: absolute;
+    left: calc(50% + 6px);
+    bottom: 2px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    z-index: 1;
+}
+html.lumen-dock-collapsed #lumen-friends-dock .friend .FriendInGameIcon img {
+    margin: 0 !important;
+    position: static !important;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--lumen-radius-sm);
+    outline: 2px solid var(--lumen-frame);
+}
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup + .friendGroup { margin-top: 8px; border-top: 1px solid var(--lumen-stroke) !important; padding-top: 8px; }
