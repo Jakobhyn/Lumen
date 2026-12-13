@@ -72,12 +72,67 @@
         });
     }
 
+
+    // ---- Flat menu: Trading and Manage as rows of their own ----
+    // Both are Steam's submenu component (a class whose render draws the item that opens
+    // a second window). Inside a friend menu its render returns the rows instead. The class
+    // is found from a live row, so no module names are needed, and it is wrapped once.
+    // Manage's rows have React keys; Trading's two rows get the keys the kinds table knows.
+    const TRADING_KEYS = ["lumen-inventory", "lumen-tradeoffer"];
+    const flat = list => [].concat(list).flat(5).filter(Boolean);
+
+    function submenuRows(instance) {
+        const rows = flat(instance.props && instance.props.children);
+        if (rows.some(r => r.key === "setnickname")) return rows;
+        for (let fiber = instance._reactInternals; fiber; fiber = fiber.return) {
+            if (fiber.key === "trading") return rows.map((r, i) => (TRADING_KEYS[i] ? { ...r, key: TRADING_KEYS[i] } : r));
+        }
+        return null;
+    }
+
+    function patchSubMenu(proto) {
+        if (proto.__lumenOriginalRender) return true;
+        if (typeof proto.render !== "function") return false;
+        const original = proto.render;
+        proto.__lumenOriginalRender = original;
+        proto.render = function render() {
+            let rows = null;
+            try { rows = submenuRows(this); } catch { /* Steam's own rendering takes over */ }
+            return rows || original.call(this);
+        };
+        return true;
+    }
+
+    // From a live submenu row up to its component; patch its class, redraw the ones on screen.
+    const redrawn = new WeakSet();
+    function flatten(menu) {
+        let patched = false;
+        for (const row of menu.querySelectorAll(".SubMenu")) {
+            const prop = Object.keys(row).find(k => k.startsWith("__reactFiber"));
+            let fiber = prop && row[prop];
+            while (fiber && !(fiber.tag === 1 && fiber.memoizedProps && "label" in fiber.memoizedProps && "children" in fiber.memoizedProps)) fiber = fiber.return;
+            const instance = fiber && fiber.stateNode;
+            if (!instance || !instance.constructor || !instance.constructor.prototype) continue;
+            try {
+                if (!patchSubMenu(instance.constructor.prototype)) continue;
+                if (!redrawn.has(instance)) {
+                    redrawn.add(instance);
+                    instance.forceUpdate();
+                }
+                patched = true;
+            } catch { /* the submenus stay as Steam draws them */ }
+        }
+        return patched;
+    }
+
     function build(menu) {
         const contents = menu.querySelector(".contextMenuContents");
         if (!contents) return;
         const rows = [...contents.querySelectorAll('[role="menuitem"], [role="separator"]')];
         const keys = rows.map(keyOf);
         if (!keys.includes("chat") || !keys.includes("viewprofile")) return;
+
+        flatten(menu);
 
         const lang = language();
         const signature = lang + "|" + keys.join(",");
@@ -133,7 +188,7 @@
         requestAnimationFrame(() => { queued = false; scan(); });
     }
 
-    window.__lumenFriendMenu = { keyOf, kindOf, build };
+    window.__lumenFriendMenu = { keyOf, kindOf, build, patchSubMenu, flatten };
     new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
     scan();
 })();

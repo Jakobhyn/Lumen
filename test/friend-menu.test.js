@@ -88,3 +88,70 @@ test("a menu rendered after load is rebuilt by the observer", async () => {
     await tick(80);
     assert.strictEqual(w.document.querySelectorAll(".lumen-fm-bar").length, 1);
 });
+
+// ---- flattening Trading and Manage (the submenu class's render) ----
+
+function fakeSubMenu(children, ancestors = []) {
+    const proto = {
+        render() { return "orig"; },
+    };
+    // a fiber chain: ancestors are listed from the nearest outward
+    let fiber = null;
+    for (const spec of [...ancestors].reverse()) fiber = { return: fiber, ...spec };
+    const instance = Object.create(proto, {});
+    instance.props = { label: "x", children };
+    instance._reactInternals = { return: fiber };
+    return { proto, instance };
+}
+
+const el = key => ({ key, type: "L", props: {} });
+
+test("a submenu with Manage's rows renders its rows instead of itself", () => {
+    const w = page("", { url: URL_EN });
+    load(w, "js/friend-menu.js");
+    const { proto, instance } = fakeSubMenu([el("setnickname"), el("removefriend")]);
+    assert.strictEqual(w.__lumenFriendMenu.patchSubMenu(proto), true);
+    assert.deepStrictEqual(Array.from(instance.render(), c => c.key), ["setnickname", "removefriend"]);
+});
+
+test("Trading's two rows get the keys inventory and trade offer", () => {
+    const w = page("", { url: URL_EN });
+    load(w, "js/friend-menu.js");
+    const { proto, instance } = fakeSubMenu([el(null), el(null)], [{ key: "trading" }]);
+    w.__lumenFriendMenu.patchSubMenu(proto);
+    assert.deepStrictEqual(Array.from(instance.render(), c => c.key), ["lumen-inventory", "lumen-tradeoffer"]);
+});
+
+test("any other submenu keeps rendering as Steam draws it", () => {
+    const w = page("", { url: URL_EN });
+    load(w, "js/friend-menu.js");
+    const { proto, instance } = fakeSubMenu([el("somethingelse")]);
+    w.__lumenFriendMenu.patchSubMenu(proto);
+    assert.strictEqual(instance.render(), "orig");
+});
+
+test("patching the same submenu class twice wraps it once", () => {
+    const w = page("", { url: URL_EN });
+    load(w, "js/friend-menu.js");
+    const { proto, instance } = fakeSubMenu([el("setnickname")]);
+    w.__lumenFriendMenu.patchSubMenu(proto);
+    const once = proto.render;
+    assert.strictEqual(w.__lumenFriendMenu.patchSubMenu(proto), true);
+    assert.strictEqual(proto.render, once);
+    assert.strictEqual(instance.render().length, 1);
+});
+
+test("with the rows already flat the bar shows all five blocks", () => {
+    const w = page(fixture("friend-menu.html"), { url: URL_EN });
+    w.document.querySelector(".contextMenuContents").insertAdjacentHTML(
+        "beforeend",
+        '<div role="menuitem" class="contextMenuItem" data-key="quickaccess">Favorite</div>' +
+            '<div role="menuitem" class="contextMenuItem" data-key="removefriend">Remove</div>',
+    );
+    load(w, "js/friend-menu.js");
+    w.__lumenFriendMenu.build(w.document.querySelector(".contextMenu"));
+    assert.deepStrictEqual(
+        bar(w.document.querySelector(".contextMenu")).map(b => b.dataset.lumenKind),
+        ["message", "voice", "profile", "favorite", "remove"],
+    );
+});

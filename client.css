@@ -1036,14 +1036,6 @@ textarea:placeholder-shown { font-style: normal !important; }
 
 .MenuItem.Separator { border-color: var(--lumen-stroke) !important; margin: 4px 8px !important; }
 
-/* ---- Friends list and chat ---- */
-
-.friendsui-container,
-.friendsListContainer,
-.friendlist,
-.chatEntry,
-.chatWindow,
-.ChatTabContent,
 /* ---- Friend menu (js/friend-menu.js) ----
    A friend's right-click menu: a bar of quick actions, then flat rows with a
    glyph and a hint line, Block in red at the end. The script marks Steam's
@@ -1124,6 +1116,10 @@ textarea:placeholder-shown { font-style: normal !important; }
 }
 
 .lumen-fm .contextMenuItem > svg { display: none; }
+/* A row the script does not know lines its label up with the others */
+.lumen-fm .contextMenuItem:not([data-lumen-kind]) { display: flex; align-items: center; justify-content: space-between; padding-left: calc(12px + 16px + 12px); }
+.lumen-fm .contextMenuItem:not(:hover, .active) { background: transparent !important; }
+.lumen-fm [data-lumen-kind="gametitle"]::before { display: none; }
 .lumen-fm-hint { grid-column: 2; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
 
 .lumen-fm .contextMenuItem:hover { color: var(--lumen-text); }
@@ -1136,15 +1132,15 @@ textarea:placeholder-shown { font-style: normal !important; }
     display: flex;
     gap: 8px;
     pointer-events: none;
-    color: var(--lumen-text);
+    color: var(--lumen-text) !important;
     font-weight: 600;
 }
 
 .lumen-fm [data-lumen-kind="gametitle"] img { width: 16px; height: 16px; border-radius: var(--lumen-radius-sm); }
-.lumen-fm [data-lumen-kind="launch"] { color: var(--lumen-accent); }
-.lumen-fm [data-lumen-kind="launch"]:hover { color: var(--lumen-accent); }
+.lumen-fm [data-lumen-kind="launch"],
+.lumen-fm [data-lumen-kind="launch"]:hover { color: var(--lumen-accent) !important; }
 .lumen-fm [data-lumen-kind="remove"],
-.lumen-fm [data-lumen-kind="block"] { color: var(--lumen-fm-danger); }
+.lumen-fm [data-lumen-kind="block"] { color: var(--lumen-fm-danger) !important; }
 
 .lumen-fm-divider { height: 1px; margin: 4px 8px; background: var(--lumen-stroke); }
 
@@ -1186,6 +1182,14 @@ textarea:placeholder-shown { font-style: normal !important; }
 [data-lumen-kind="store"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%208h14l-1%2012H6Z%27%2F%3E%3Cpath%20d%3D%27M9%208V6a3%203%200%200%201%206%200v2%27%2F%3E%3C%2Fsvg%3E"); }
 [data-lumen-kind="hub"] { --lumen-fm-glyph: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%205h11a2%202%200%200%201%202%202v5a2%202%200%200%201-2%202H9l-3%203v-3H4Z%27%2F%3E%3Cpath%20d%3D%27M19%209h1a1%201%200%200%201%201%201v6l-2-2h-5%27%2F%3E%3C%2Fsvg%3E"); }
 
+/* ---- Friends list and chat ---- */
+
+.friendsui-container,
+.friendsListContainer,
+.friendlist,
+.chatEntry,
+.chatWindow,
+.ChatTabContent,
 .chatTabSetContainer {
     background: var(--lumen-bg) !important;
     background-image: none !important;
