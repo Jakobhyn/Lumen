@@ -18,6 +18,8 @@
         queue: n => `${n} in queue`, recent: "Recently played",
         twoWeeks: "Last 2 weeks", installed: "Installed", owned: "In your library", unplayed: "Not played yet",
         hoursShort: n => `${n} h`, disk: n => `${n} GB on disk`,
+        lastPlayedOn: "Last played", total: "Total playtime", notInstalled: "Not installed",
+        playing: "Playing", yours: n => `You have played it for ${n} h`, notOwned: "Not in your library",
     };
     const t = {
         german: {
@@ -28,6 +30,8 @@
             queue: n => `${n} in der Warteschlange`, recent: "Zuletzt gespielt",
             twoWeeks: "Letzte 2 Wochen", installed: "Installiert", owned: "In deiner Bibliothek", unplayed: "Noch nicht gespielt",
             hoursShort: n => `${n} Std.`, disk: n => `${n} GB belegt`,
+            lastPlayedOn: "Zuletzt gespielt", total: "Gesamte Spielzeit", notInstalled: "Nicht installiert",
+            playing: "Spielt", yours: n => `Du hast es ${n} Std. gespielt`, notOwned: "Nicht in deiner Bibliothek",
         },
     }[language] || english;
     const locale = { german: "de", french: "fr", spanish: "es", italian: "it", dutch: "nl", polish: "pl" }[language] || "en";
@@ -37,6 +41,63 @@
 
     // Leaving the start page for a game or the downloads page closes it.
     const go = path => { close(); shared().SteamUIStore?.Navigate(path); };
+
+    // ---- A small card with more about what the pointer is on ----
+
+    let tipEl = null;
+
+    function hideTip() { tipEl?.remove(); tipEl = null; }
+
+    // lines: [[text, class?], ...]; the first is the title.
+    function showTip(target, lines) {
+        hideTip();
+        const tip = el("div", "lumen-tip");
+        tip.setAttribute("role", "tooltip");
+        lines.forEach(([text, cls], i) => tip.append(el("div", i === 0 ? "lumen-tip__title" : `lumen-tip__line${cls ? ` ${cls}` : ""}`, text)));
+        document.body.append(tip);
+        const r = target.getBoundingClientRect();
+        const w = tip.offsetWidth, h = tip.offsetHeight;
+        const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+        const top = r.bottom + 8 + h > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8;
+        tip.style.left = `${left}px`;
+        tip.style.top = `${top}px`;
+        tipEl = tip;
+    }
+
+    function hover(target, lines) {
+        if (!target.hasAttribute("tabindex") && target.tagName !== "BUTTON") target.tabIndex = 0;
+        target.addEventListener("mouseenter", () => showTip(target, lines()));
+        target.addEventListener("focus", () => showTip(target, lines()));
+        target.addEventListener("mouseleave", hideTip);
+        target.addEventListener("blur", hideTip);
+    }
+
+    const hoursOf = minutes => (Math.round((minutes || 0) / 6) / 10).toLocaleString(locale);
+    const dateOf = seconds => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(seconds * 1000));
+
+    function friendLines(f) {
+        const lines = [[f.display_name || ""]];
+        const game = f.current_game_name;
+        lines.push([game ? `${t.playing}: ${game}` : (f.localized_online_status || ""), game ? "lumen-tip__line--game" : ""]);
+        const rich = typeof f.current_game_rich_presence === "string" ? f.current_game_rich_presence : "";
+        if (rich) lines.push([rich]);
+        const id = f.persona?.m_unGamePlayedAppID;
+        if (game && id) {
+            const own = shared().appStore?.GetAppOverviewByAppID?.(id);
+            lines.push([own ? t.yours(hoursOf(own.minutes_playtime_forever)) : t.notOwned]);
+        }
+        return lines;
+    }
+
+    function gameLines(app) {
+        const lines = [[app.display_name]];
+        lines.push([`${t.lastPlayedOn}: ${dateOf(app.rt_last_time_played)} (${ago(app.rt_last_time_played)})`]);
+        lines.push([`${t.total}: ${t.hoursShort(hoursOf(app.minutes_playtime_forever))}`]);
+        if (app.minutes_playtime_last_two_weeks) lines.push([`${t.twoWeeks}: ${t.hoursShort(hoursOf(app.minutes_playtime_last_two_weeks))}`]);
+        const gb = Math.round((Number(app.size_on_disk) || 0) / 1073741824);
+        lines.push([isInstalled(app) ? `${t.installed}${gb ? ` · ${t.disk(gb.toLocaleString(locale))}` : ""}` : t.notInstalled]);
+        return lines;
+    }
 
     // Games that show in the game list.
     function allGames() {
@@ -203,6 +264,7 @@
             if (game) status.classList.add("lumen-friend__status--game");
             text.append(status);
             row.append(avatar, text);
+            hover(row, () => friendLines(f));
             rows.append(row);
         }
         card.append(rows);
@@ -284,6 +346,7 @@
             button.type = "button";
             button.title = app.display_name;
             button.onclick = () => go(`/library/app/${app.appid}`);
+            hover(button, () => gameLines(app));
             const cover = el("img", "lumen-recent__cover");
             cover.alt = "";
             cover.loading = "lazy";
@@ -350,6 +413,7 @@
         const holder = wrap.querySelector(`[data-slot="${slot}"]`);
         if (holder.dataset.key === key) return;
         holder.dataset.key = key;
+        hideTip();
         holder.replaceChildren(make());
     }
 
@@ -422,6 +486,7 @@
     }
 
     function close() {
+        hideTip();
         if (!overlay) return;
         document.removeEventListener("keydown", onKey);
         overlay.remove();
