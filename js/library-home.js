@@ -308,18 +308,31 @@
     const recentRow = games => coverRow(t.recent, games, a => ago(a.rt_last_time_played), "played");
     const waitingRow = games => coverRow(t.waiting, games, a => (isInstalled(a) ? t.installedTag : a.rt_purchased_time ? `${t.added} ${ago(a.rt_purchased_time)}` : ""), "waiting");
 
+    const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const STAT_ICONS = {
+        clock: icon('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+        disk: icon('<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>'),
+        grid: icon('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
+        spark: icon('<path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.8 6.8l2.4 2.4M14.8 14.8l2.4 2.4M17.2 6.8l-2.4 2.4M9.2 14.8l-2.4 2.4"/>'),
+    };
+
+    // One panel, four numbers, each with a round icon.
     function statsStrip(stats) {
         const tiles = [
-            [t.twoWeeks, t.hoursShort(stats.twoWeeks.toLocaleString(locale)), ""],
-            [t.installed, String(stats.installed), stats.gb ? t.disk(stats.gb.toLocaleString(locale)) : ""],
-            [t.owned, stats.owned.toLocaleString(locale), ""],
-            [t.unplayed, stats.unplayed.toLocaleString(locale), ""],
+            ["clock", t.twoWeeks, t.hoursShort(stats.twoWeeks.toLocaleString(locale)), ""],
+            ["disk", t.installed, String(stats.installed), stats.gb ? t.disk(stats.gb.toLocaleString(locale)) : ""],
+            ["grid", t.owned, stats.owned.toLocaleString(locale), ""],
+            ["spark", t.unplayed, stats.unplayed.toLocaleString(locale), ""],
         ];
         const strip = el("section", "lumen-stats");
-        for (const [label, value, note] of tiles) {
+        for (const [key, label, value, note] of tiles) {
             const tile = el("div", "lumen-stat");
-            tile.append(el("span", "lumen-stat__value", value), el("span", "lumen-stat__label", label));
-            if (note) tile.append(el("span", "lumen-stat__note", note));
+            const chip = el("span", "lumen-stat__icon");
+            chip.innerHTML = STAT_ICONS[key];
+            const text = el("div", "lumen-stat__text");
+            text.append(el("span", "lumen-stat__value", value), el("span", "lumen-stat__label", label));
+            if (note) text.append(el("span", "lumen-stat__note", note));
+            tile.append(chip, text);
             strip.append(tile);
         }
         return strip;
