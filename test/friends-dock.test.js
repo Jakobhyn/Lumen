@@ -222,3 +222,14 @@ test("the folded column's group labels come in Steam's language", async () => {
     await de.__lumenFriendsDock.start();
     assert.strictEqual(de.document.getElementById("lumen-friends-dock").style.getPropertyValue("--lumen-dock-l-playing"), '"Spielt"');
 });
+
+test("folding and unfolding marks the window as moving for a moment, the first show does not", async () => {
+    const w = main({});
+    await w.__lumenFriendsDock.start();
+    const html = w.document.documentElement;
+    assert.strictEqual(html.classList.contains("lumen-dock-moving"), false);
+    w.__lumenFriendsDock.toggle();
+    assert.ok(html.classList.contains("lumen-dock-moving"));
+    await tick(400);
+    assert.strictEqual(html.classList.contains("lumen-dock-moving"), false);
+});

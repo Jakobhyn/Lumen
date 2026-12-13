@@ -13,6 +13,8 @@
     const root = document.documentElement;
     let host = null;
     let starting = null;
+    let movingTimer = 0;
+    const MOVE_MS = 240;   // a little over --lumen-dur
 
     const de = (new URLSearchParams(location.search).get("LANGUAGE") || "english") === "german";
     const LABEL = de ? { fold: "Freunde einklappen", unfold: "Freunde ausklappen", playing: "Spielt", online: "Online", offline: "Offline" } : { fold: "Fold friends", unfold: "Unfold friends", playing: "Playing", online: "Online", offline: "Offline" };
@@ -31,6 +33,10 @@
     function toggle() {
         if (!host) return isOpen();
         localStorage.setItem(KEY, isOpen() ? "collapsed" : "open");
+        // the CSS eases width and fades the tree while this class is on
+        root.classList.add("lumen-dock-moving");
+        clearTimeout(movingTimer);
+        movingTimer = setTimeout(() => root.classList.remove("lumen-dock-moving"), MOVE_MS);
         apply();
         return isOpen();
     }
