@@ -169,3 +169,6 @@ html.lumen-dock-collapsed #lumen-friends-dock .friendlist.friendlist .FriendsLis
 
 /* Quick access has nothing in it: Steam's empty drop hint would only leave a gap */
 #lumen-friends-dock .quickAccessFriends.emptyQuickAccess { display: none !important; }
+
+/* The header keeps no room for the profile card that is gone */
+#lumen-friends-dock .chat_main .friendListHeaderContainer.friendListHeaderContainer { height: auto !important; min-height: 0 !important; }
