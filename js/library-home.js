@@ -16,7 +16,6 @@
         friends: "Friends online", nobody: "Nobody is online right now", inGame: "In game",
         downloads: "Downloads", idle: "Nothing downloading", updated: "Recently updated", downloading: "Downloading", paused: "Paused",
         queue: n => `${n} in queue`, recent: "Recently played",
-        waiting: "Waiting for you", added: "Added", installedTag: "Installed",
         twoWeeks: "Last 2 weeks", installed: "Installed", owned: "In your library", unplayed: "Not played yet",
         hoursShort: n => `${n} h`, disk: n => `${n} GB on disk`,
     };
@@ -27,7 +26,6 @@
             friends: "Freunde online", nobody: "Gerade ist niemand online", inGame: "Im Spiel",
             downloads: "Downloads", idle: "Nichts im Download", updated: "Zuletzt aktualisiert", downloading: "Lädt herunter", paused: "Pausiert",
             queue: n => `${n} in der Warteschlange`, recent: "Zuletzt gespielt",
-            waiting: "Wartet auf dich", added: "Hinzugefügt", installedTag: "Installiert",
             twoWeeks: "Letzte 2 Wochen", installed: "Installiert", owned: "In deiner Bibliothek", unplayed: "Noch nicht gespielt",
             hoursShort: n => `${n} Std.`, disk: n => `${n} GB belegt`,
         },
@@ -51,15 +49,6 @@
     const recentGames = () => allGames().filter(a => a.rt_last_time_played).sort((a, b) => b.rt_last_time_played - a.rt_last_time_played);
 
     const isInstalled = a => (a.installed ?? a.per_client_data?.[0]?.installed) === true;
-
-    // Never played: installed ones first, then in an order that changes each
-    // day, so the row is not the same list every time.
-    function unplayedGames() {
-        const day = Math.floor(Date.now() / 86400000);
-        const rank = a => Math.imul(a.appid ^ day, 2654435761) >>> 0;
-        return allGames().filter(a => !a.rt_last_time_played)
-            .sort((a, b) => isInstalled(b) - isInstalled(a) || rank(a) - rank(b));
-    }
 
     function libraryStats(games) {
         const twoWeeks = games.reduce((sum, a) => sum + (a.minutes_playtime_last_two_weeks || 0), 0);
@@ -233,7 +222,11 @@
         const active = ov && ov.update_appid > 0 && ov.update_state !== "None";
         if (active) {
             const row = el("div", "lumen-download");
-            row.append(el("span", "lumen-download__name", appName(ov.update_appid)));
+            const art = el("img", "lumen-download__art");
+            art.alt = "";
+            art.src = `${CDN}/${ov.update_appid}/header.jpg`;
+            const info = el("div", "lumen-download__info");
+            info.append(el("span", "lumen-download__name", appName(ov.update_appid)));
             const pct = Math.max(0, Math.min(1, ov.overall_percent_complete || 0));
             const bar = el("div", "lumen-download__bar");
             const fill = el("span", "lumen-download__fill");
@@ -241,7 +234,8 @@
             bar.append(fill);
             const rate = ov.update_network_bytes_per_second || 0;
             const state = ov.paused ? t.paused : `${t.downloading}${rate ? ` · ${(rate / 1048576).toFixed(1)} MB/s` : ""}`;
-            row.append(bar, el("span", "lumen-download__meta", `${state} · ${Math.round(pct * 100)} %`));
+            info.append(bar, el("span", "lumen-download__meta", `${state} · ${Math.round(pct * 100)} %`));
+            row.append(art, info);
             card.append(row);
         } else {
             card.append(el("p", "lumen-card__empty", queued ? t.queue(queued) : t.idle));
@@ -254,7 +248,7 @@
                 const row = el("li", "lumen-updated");
                 const icon = el("img", "lumen-updated__icon");
                 icon.alt = "";
-                icon.src = `${CDN}/${r.appid}/capsule_231x87.jpg`;
+                icon.src = `${CDN}/${r.appid}/header.jpg`;
                 row.append(icon, el("span", "lumen-updated__name", appName(r.appid)), el("span", "lumen-updated__when", ago(r.completed_time)));
                 rows.append(row);
             }
@@ -306,7 +300,6 @@
     }
 
     const recentRow = games => coverRow(t.recent, games, a => ago(a.rt_last_time_played), "played");
-    const waitingRow = games => coverRow(t.waiting, games, a => (isInstalled(a) ? t.installedTag : a.rt_purchased_time ? `${t.added} ${ago(a.rt_purchased_time)}` : ""), "waiting");
 
     const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const STAT_ICONS = {
@@ -375,13 +368,11 @@
         // More than fit: the row shows as many as the width allows.
         const rest = games.slice(1, 13);
         swap(wrap, "recent", rest.map(a => a.appid).join(), () => rest.length ? recentRow(rest) : document.createDocumentFragment());
-        const waiting = unplayedGames().slice(0, 12);
-        swap(wrap, "waiting", waiting.map(a => `${a.appid}${isInstalled(a)}`).join(), () => waiting.length ? waitingRow(waiting) : document.createDocumentFragment());
     }
 
     // The page's own order: one wide stage (hero with the greeting on it), the
     // numbers laid half over its edge, the covers, then friends and
-    // downloads side by side, then the games waiting.
+    // downloads side by side.
     function shell() {
         const wrap = el("div", "lumen-home");
         const slot = name => { const d = el("div"); d.dataset.slot = name; d.style.display = "contents"; return d; };
@@ -389,7 +380,7 @@
         stage.append(slot("hero"), slot("head"));
         const duo = el("div", "lumen-home__duo");
         duo.append(slot("friends"), slot("downloads"));
-        wrap.append(stage, slot("stats"), slot("recent"), duo, slot("waiting"));
+        wrap.append(stage, slot("stats"), slot("recent"), duo);
         return wrap;
     }
 

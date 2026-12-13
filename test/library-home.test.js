@@ -268,16 +268,6 @@ test("library numbers: two weeks of play, installed with disk use, owned and not
     assert.strictEqual(text(w, ".lumen-stat__note"), "2 GB belegt");
 });
 
-test("waiting for you: games never played, installed ones first", async () => {
-    const w = client(library, { extra: extras() });
-    load(w, "js/library-home.js");
-    await tick(30);
-    const row = w.document.querySelector(".lumen-recent--waiting");
-    assert.strictEqual(row.querySelector(".lumen-recent__title").textContent, "Waiting for you");
-    assert.deepStrictEqual([...row.querySelectorAll(".lumen-recent__name")].map(n => n.textContent), ["Fresh", "Backlog"]);
-    assert.deepStrictEqual([...row.querySelectorAll(".lumen-recent__when")].map(n => n.textContent), ["Installed", "Added last year"]);
-});
-
 test("the page takes the hero art as its backdrop", async () => {
     const w = client(games, { rail: true, extra: extras() });
     load(w, "js/library-home.js");
