@@ -16,10 +16,10 @@ html.lumen-hero-on {
     --lumen-hero-panel: 400px;
     --lumen-hero-gap: 12px;
     --lumen-hero-title-size: var(--lumen-fs-display);
-    --lumen-hero-mobile-title-size: 24px;
+    --lumen-hero-mobile-title-size: var(--lumen-fs-title);
     --lumen-hero-price-size: var(--lumen-fs-title);
     --lumen-review-row: 48px;
-    --lumen-review-heading-size: 16px;
+    --lumen-review-heading-size: var(--lumen-fs-body);
     overflow-x: clip;
 }
 
@@ -147,7 +147,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
     border-radius: var(--lumen-radius-control);
     background: var(--lumen-card-hover);
     color: var(--lumen-text-2);
-    font: 500 var(--lumen-fs-small)/16px var(--lumen-font);
+    font: 600 var(--lumen-fs-small)/16px var(--lumen-font);
 }
 
 .lumen-hero__badges .lumen-chip--deal { background: var(--lumen-accent-soft); color: var(--lumen-accent); }
@@ -218,7 +218,7 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
 .lumen-review__panel .lumen-review__heading {
     margin: 0 0 4px;
     color: var(--lumen-text);
-    font: 500 var(--lumen-review-heading-size)/1.4 var(--lumen-font);
+    font: 600 var(--lumen-review-heading-size)/1.4 var(--lumen-font);
     text-transform: none;
 }
 
@@ -323,7 +323,6 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
 }
 
 .lumen-wish.is-on svg { fill: currentColor; }
-.lumen-wish:active svg { transform: scale(0.85); }
 
 .lumen-btn--accent {
     background: var(--lumen-accent);
@@ -336,10 +335,11 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
 
 .lumen-btn--subtle {
     height: 32px;
+    min-height: 32px;
     padding: 0 16px;
     background: var(--lumen-card);
     backdrop-filter: none;
-    font-weight: 500;
+    font-weight: 600;
     text-decoration: none;
 }
 
@@ -507,8 +507,6 @@ html.lumen-hero-on #game_area_purchase { width: auto !important; }
 .lumen-media__nav:hover,
 .lumen-viewer__btn:hover { background: var(--lumen-layer-2); }
 
-.lumen-media__nav:active,
-.lumen-viewer__btn:active { transform: scale(0.94); }
 
 .lumen-media__nav svg,
 .lumen-viewer__btn svg { width: 16px; height: 16px; }
