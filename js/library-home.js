@@ -16,6 +16,9 @@
         friends: "Friends online", nobody: "Nobody is online right now", inGame: "In game",
         downloads: "Downloads", idle: "Nothing downloading", updated: "Recently updated", downloading: "Downloading", paused: "Paused",
         queue: n => `${n} in queue`, recent: "Recently played",
+        waiting: "Waiting for you", added: "Added", installedTag: "Installed",
+        twoWeeks: "Last 2 weeks", installed: "Installed", owned: "In your library", unplayed: "Not played yet",
+        hoursShort: n => `${n} h`, disk: n => `${n} GB on disk`,
     };
     const t = {
         german: {
@@ -24,6 +27,9 @@
             friends: "Freunde online", nobody: "Gerade ist niemand online", inGame: "Im Spiel",
             downloads: "Downloads", idle: "Nichts im Download", updated: "Zuletzt aktualisiert", downloading: "Lädt herunter", paused: "Pausiert",
             queue: n => `${n} in der Warteschlange`, recent: "Zuletzt gespielt",
+            waiting: "Wartet auf dich", added: "Hinzugefügt", installedTag: "Installiert",
+            twoWeeks: "Letzte 2 Wochen", installed: "Installiert", owned: "In deiner Bibliothek", unplayed: "Noch nicht gespielt",
+            hoursShort: n => `${n} Std.`, disk: n => `${n} GB belegt`,
         },
     }[language] || english;
     const locale = { german: "de", french: "fr", spanish: "es", italian: "it", dutch: "nl", polish: "pl" }[language] || "en";
@@ -34,13 +40,38 @@
     // Leaving the start page for a game or the downloads page closes it.
     const go = path => { close(); shared().SteamUIStore?.Navigate(path); };
 
-    // Games that show in the game list, most recently played first.
-    function recentGames() {
+    // Games that show in the game list.
+    function allGames() {
         const s = shared();
         const apps = s.collectionStore?.allAppsCollection?.allApps || s.appStore?.allApps || [];
-        return apps
-            .filter(a => a.app_type === 1 && a.visible_in_game_list !== false && a.rt_last_time_played)
-            .sort((a, b) => b.rt_last_time_played - a.rt_last_time_played);
+        return apps.filter(a => a.app_type === 1 && a.visible_in_game_list !== false);
+    }
+
+    // Most recently played first.
+    const recentGames = () => allGames().filter(a => a.rt_last_time_played).sort((a, b) => b.rt_last_time_played - a.rt_last_time_played);
+
+    const isInstalled = a => (a.installed ?? a.per_client_data?.[0]?.installed) === true;
+
+    // Never played: installed ones first, then in an order that changes each
+    // day, so the row is not the same list every time.
+    function unplayedGames() {
+        const day = Math.floor(Date.now() / 86400000);
+        const rank = a => Math.imul(a.appid ^ day, 2654435761) >>> 0;
+        return allGames().filter(a => !a.rt_last_time_played)
+            .sort((a, b) => isInstalled(b) - isInstalled(a) || rank(a) - rank(b));
+    }
+
+    function libraryStats(games) {
+        const twoWeeks = games.reduce((sum, a) => sum + (a.minutes_playtime_last_two_weeks || 0), 0);
+        const installed = games.filter(isInstalled);
+        const bytes = installed.reduce((sum, a) => sum + (Number(a.size_on_disk) || 0), 0);
+        return {
+            twoWeeks: Math.round(twoWeeks / 6) / 10,
+            installed: installed.length,
+            gb: Math.round(bytes / 1073741824),
+            owned: games.length,
+            unplayed: games.filter(a => !a.rt_last_time_played).length,
+        };
     }
 
     // The part of the day sets the greeting.
@@ -118,6 +149,8 @@
         const art = el("img", "lumen-continue__art");
         art.alt = "";
         art.addEventListener("load", () => {
+            // The start page takes the art as a soft backdrop.
+            banner.closest(".lumen-start")?.style.setProperty("--lumen-start-art", `url("${art.currentSrc || art.src}")`);
             window.LumenGameColor?.fromImage(art.src, app.appid).then(color => { banner.lumenColor = color; tint(banner); });
         });
         load(art, app.appid, "hero", () => { art.src = `${CDN}/${app.appid}/header.jpg`; });
@@ -246,9 +279,10 @@
         return urls;
     }
 
-    function recentRow(games) {
-        const section = el("section", "lumen-recent");
-        section.append(el("h3", "lumen-recent__title", t.recent));
+    // A row of portrait covers: a title, then each game with a line under it.
+    function coverRow(title, games, line, mod) {
+        const section = el("section", `lumen-recent lumen-recent--${mod}`);
+        section.append(el("h3", "lumen-recent__title", title));
         const row = el("ul", "lumen-recent__row");
         for (const app of games) {
             const item = el("li", "lumen-recent__item");
@@ -263,12 +297,32 @@
             let i = 0;
             cover.onerror = () => { if (++i < urls.length) cover.src = urls[i]; else cover.onerror = null; };
             cover.src = urls[0];
-            button.append(cover, el("span", "lumen-recent__name", app.display_name), el("span", "lumen-recent__when", ago(app.rt_last_time_played)));
+            button.append(cover, el("span", "lumen-recent__name", app.display_name), el("span", "lumen-recent__when", line(app)));
             item.append(button);
             row.append(item);
         }
         section.append(row);
         return section;
+    }
+
+    const recentRow = games => coverRow(t.recent, games, a => ago(a.rt_last_time_played), "played");
+    const waitingRow = games => coverRow(t.waiting, games, a => (isInstalled(a) ? t.installedTag : a.rt_purchased_time ? `${t.added} ${ago(a.rt_purchased_time)}` : ""), "waiting");
+
+    function statsStrip(stats) {
+        const tiles = [
+            [t.twoWeeks, t.hoursShort(stats.twoWeeks.toLocaleString(locale)), ""],
+            [t.installed, String(stats.installed), stats.gb ? t.disk(stats.gb.toLocaleString(locale)) : ""],
+            [t.owned, stats.owned.toLocaleString(locale), ""],
+            [t.unplayed, stats.unplayed.toLocaleString(locale), ""],
+        ];
+        const strip = el("section", "lumen-stats");
+        for (const [label, value, note] of tiles) {
+            const tile = el("div", "lumen-stat");
+            tile.append(el("span", "lumen-stat__value", value), el("span", "lumen-stat__label", label));
+            if (note) tile.append(el("span", "lumen-stat__note", note));
+            strip.append(tile);
+        }
+        return strip;
     }
 
     // ---- The home ----
@@ -303,8 +357,13 @@
         const ov = store?.CurrentViewingDownloadOverview;
         const dKey = [ov?.update_appid, ov?.update_state, ov?.paused, Math.round((ov?.overall_percent_complete || 0) * 200), store?.QueuedTransfers?.length, (store?.RecentlyCompleted || []).filter(r => r.completed).slice(0, 3).map(r => r.appid).join()].join("|");
         swap(wrap, "downloads", dKey, downloadCard);
-        const rest = games.slice(1, 9);
+        const stats = libraryStats(allGames());
+        swap(wrap, "stats", JSON.stringify(stats), () => statsStrip(stats));
+        // More than fit: the row shows as many as the width allows.
+        const rest = games.slice(1, 13);
         swap(wrap, "recent", rest.map(a => a.appid).join(), () => rest.length ? recentRow(rest) : document.createDocumentFragment());
+        const waiting = unplayedGames().slice(0, 12);
+        swap(wrap, "waiting", waiting.map(a => `${a.appid}${isInstalled(a)}`).join(), () => waiting.length ? waitingRow(waiting) : document.createDocumentFragment());
     }
 
     function shell() {
@@ -315,8 +374,8 @@
         const hero = el("div"); hero.dataset.slot = "hero"; hero.style.display = "contents";
         top.append(hero, side);
         const head = el("div"); head.dataset.slot = "head"; head.style.display = "contents";
-        const recent = el("div"); recent.dataset.slot = "recent"; recent.style.display = "contents";
-        wrap.append(head, top, recent);
+        const slots = ["stats", "recent", "waiting"].map(name => { const d = el("div"); d.dataset.slot = name; d.style.display = "contents"; return d; });
+        wrap.append(head, top, ...slots);
         return wrap;
     }
 

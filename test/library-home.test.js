@@ -248,3 +248,39 @@ test("leaving the start page for a game closes it", async () => {
     assert.strictEqual(w.document.querySelector(".lumen-start"), null);
     assert.deepStrictEqual(calls.filter(c => c[0] === "nav"), [["nav", "/library/app/20"]]);
 });
+
+const library = [
+    ...games,
+    { appid: 50, display_name: "Fresh", app_type: 1, rt_last_time_played: 0, installed: true, rt_purchased_time: now - 86400 * 3, size_on_disk: 2 * 1073741824 },
+    { appid: 60, display_name: "Backlog", app_type: 1, rt_last_time_played: 0, installed: false, rt_purchased_time: now - 86400 * 400 },
+];
+
+test("library numbers: two weeks of play, installed with disk use, owned and not played yet", async () => {
+    const apps = library.map(a => ({ ...a }));
+    apps[1].minutes_playtime_last_two_weeks = 90;
+    const w = client(apps, { language: "german", extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    const tiles = [...w.document.querySelectorAll(".lumen-stat")].map(t => [t.querySelector(".lumen-stat__label").textContent, t.querySelector(".lumen-stat__value").textContent]);
+    assert.deepStrictEqual(tiles, [["Letzte 2 Wochen", "1,5 Std."], ["Installiert", "3"], ["In deiner Bibliothek", "4"], ["Noch nicht gespielt", "2"]]);
+    assert.strictEqual(text(w, ".lumen-stat__note"), "2 GB belegt");
+});
+
+test("waiting for you: games never played, installed ones first", async () => {
+    const w = client(library, { extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    const row = w.document.querySelector(".lumen-recent--waiting");
+    assert.strictEqual(row.querySelector(".lumen-recent__title").textContent, "Waiting for you");
+    assert.deepStrictEqual([...row.querySelectorAll(".lumen-recent__name")].map(n => n.textContent), ["Fresh", "Backlog"]);
+    assert.deepStrictEqual([...row.querySelectorAll(".lumen-recent__when")].map(n => n.textContent), ["Installed", "Added last year"]);
+});
+
+test("the page takes the hero art as its backdrop", async () => {
+    const w = client(games, { rail: true, extra: extras() });
+    load(w, "js/library-home.js");
+    w.LumenStart.open();
+    await tick(30);
+    w.document.querySelector(".lumen-continue__art").dispatchEvent(new w.Event("load"));
+    assert.match(w.document.querySelector(".lumen-start").style.getPropertyValue("--lumen-start-art"), /library_hero\.jpg/);
+});
