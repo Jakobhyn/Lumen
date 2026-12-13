@@ -54,7 +54,7 @@ div:has(> .BottomBar) {
     background: var(--lumen-float) !important;
     backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
     border: 1px solid var(--lumen-float-edge) !important;
-    border-radius: var(--lumen-radius-pill) !important;
+    border-radius: var(--lumen-radius) !important;
     box-shadow: var(--lumen-shadow-pop) !important;
     color: var(--lumen-text) !important;
     pointer-events: auto;
@@ -125,7 +125,7 @@ div:has(> .BottomBar) {
     height: 30px !important;
     flex: none;
     margin: 0 !important;
-    border-radius: 50%;
+    border-radius: var(--lumen-radius);
     overflow: hidden;
     object-fit: cover;
 }

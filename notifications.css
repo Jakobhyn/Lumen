@@ -17,7 +17,7 @@
 
 /* DesktopToastTemplate, StandardLogoDimensions and AvatarStatus. */
 ._2NdiftmP-B3C4LPWnNGTCB:has(._10165iFPxrqzt0kfV00tbu) ._1VRx9qVxigUC4qeM0NWNMR {
-    border-radius: 50%;
+    border-radius: var(--lumen-radius);
     outline: 1px solid var(--lumen-accent);
     overflow: hidden;
 }

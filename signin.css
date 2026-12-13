@@ -34,7 +34,7 @@ div:has(> .Show.FadeIn) {
 
 .Login .UserList .User .Icon {
     border: 0 !important;
-    border-radius: 50% !important;
+    border-radius: var(--lumen-radius) !important;
     background: var(--lumen-layer) !important;
     box-shadow: none !important;
     overflow: hidden;
@@ -43,7 +43,7 @@ div:has(> .Show.FadeIn) {
     transition: transform var(--lumen-dur) var(--lumen-ease), outline-color var(--lumen-dur-fast) ease, box-shadow var(--lumen-dur-fast) ease;
 }
 
-.Login .UserList .User .Icon img { border-radius: 50%; }
+.Login .UserList .User .Icon img { border-radius: var(--lumen-radius); }
 
 .Login .UserList .User:hover .Icon,
 .Login .UserList .User:focus-visible .Icon,
@@ -53,7 +53,7 @@ div:has(> .Show.FadeIn) {
 
 /* The "…" button on an avatar, and "Add Account" as a round tile */
 .Login .UserList .User .MoreMenuButton {
-    border-radius: 50% !important;
+    border-radius: var(--lumen-radius) !important;
     background: var(--lumen-bg) !important;
 }
 

@@ -148,7 +148,7 @@
     margin: 0;
     padding: 12px 16px 12px 24px;
     border: 1px solid var(--lumen-float-edge);
-    border-radius: var(--lumen-radius-pill);
+    border-radius: var(--lumen-radius);
     background: var(--lumen-float);
     backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
     box-shadow: var(--lumen-shadow-pop);
@@ -188,7 +188,7 @@
     gap: 1px;
     padding: 8px 16px 8px;
     border: 1px solid var(--lumen-float-edge);
-    border-radius: var(--lumen-radius-pill);
+    border-radius: var(--lumen-radius);
     background: var(--lumen-float);
     backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4);
     box-shadow: var(--lumen-shadow-pop);
@@ -219,7 +219,7 @@
     background-image: none !important;
     backdrop-filter: blur(var(--lumen-float-blur)) saturate(1.4) !important;
     border: 1px solid var(--lumen-float-edge) !important;
-    border-radius: var(--lumen-radius-pill);
+    border-radius: var(--lumen-radius);
     box-shadow: var(--lumen-shadow-pop) !important;
 }
 
@@ -234,7 +234,7 @@
     background: var(--lumen-accent) !important;
     background-image: none !important;
     color: var(--lumen-on-accent) !important;
-    border-radius: var(--lumen-radius-pill) !important;
+    border-radius: var(--lumen-radius) !important;
     box-shadow: none !important;
     transition: var(--lumen-button-transition) !important;
 }
@@ -242,12 +242,12 @@
 /* With a device or action picker beside it (Install, Update, Stream), the two
    halves make one pill. */
 .AppDetailsMain .PlayBar .PlayButton.PlayButton:has(+ .StreamingSelector) {
-    border-radius: var(--lumen-radius-pill) 0 0 var(--lumen-radius-pill) !important;
+    border-radius: var(--lumen-radius) 0 0 var(--lumen-radius) !important;
 }
 
 /* A shared game's second line needs a rounded panel instead of a pill, or the
    curve would cut into it. The radius still follows the Play button's. */
-.AppDetailsMain .InPage .PlayBar.Glassy:has(.Row.SharedLibrary) { border-radius: 36px; }
+.AppDetailsMain .InPage .PlayBar.Glassy:has(.Row.SharedLibrary) { border-radius: var(--lumen-radius); }
 
 /* The ring must not vanish into a button of the same colour. */
 .AppDetailsMain .PlayBar .PlayButton.PlayButton:focus-visible {

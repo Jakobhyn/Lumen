@@ -75,11 +75,11 @@
     --lumen-negative: #ff99a4;
     --lumen-warning: #e2b450;
 
-    --lumen-radius: 8px;
-    --lumen-radius-panel: 12px;
-    --lumen-radius-sm: 4px;
-    --lumen-radius-control: 6px;
-    /* Buttons, search fields and floating bars: fully rounded */
+    --lumen-radius: 6px;                          /* every rounded-square surface: friends list, buttons, cards, avatars */
+    --lumen-radius-panel: var(--lumen-radius);
+    --lumen-radius-control: var(--lumen-radius);
+    --lumen-radius-sm: 4px;                       /* small nested details only */
+    /* Only for progress tracks, toggles and dots; surfaces use --lumen-radius */
     --lumen-radius-pill: 999px;
     /* Spacing: padding, margin and gap stay on the 4px grid
        (4, 8, 12, 16, 24, 32, 48); tools/check.js enforces it. */

@@ -88,7 +88,7 @@ html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important
     display: grid;
     place-items: center;
     border: 0;
-    border-radius: var(--lumen-radius-pill);
+    border-radius: var(--lumen-radius);
     background: transparent;
     color: var(--lumen-text-3);
     cursor: pointer;
@@ -96,7 +96,7 @@ html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important
 }
 
 .lumen-rail__btn svg { width: 16px; height: 16px; }
-.lumen-rail__btn img { width: 26px; height: 26px; border-radius: 50%; }
+.lumen-rail__btn img { width: 26px; height: 26px; border-radius: var(--lumen-radius); }
 
 .lumen-rail__btn:hover {
     background: var(--lumen-card-hover);
@@ -135,5 +135,5 @@ html.lumen-rail-on .lumen-start {
 html.lumen-rail-on .lumen-settings,
 html.lumen-rail-on .lumen-start {
     border: 1px solid var(--lumen-stroke);
-    border-radius: 12px;
+    border-radius: var(--lumen-radius);
 }
