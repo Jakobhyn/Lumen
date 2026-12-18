@@ -101,8 +101,6 @@ html.lumen-dock-collapsed #lumen-friends-dock :is(.friend, .AvatarAndUser, .curr
     margin-right: 0 !important;
 }
 
-html.lumen-dock-collapsed #lumen-friends-dock .groupName { height: 8px; overflow: hidden; font-size: 0; }
-
 /* Seamless: nothing in the tree draws a surface or a rule of its own; it
    reads as part of the frame. Steam's glow behind the profile, the tab card
    around Friends and the lines between groups go. */
@@ -191,7 +189,28 @@ html.lumen-dock-collapsed #lumen-friends-dock .friendGroup::before {
 html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.gameGroup::before { content: var(--lumen-dock-l-playing); }
 html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.onlineFriends::before { content: var(--lumen-dock-l-online); }
 html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.offlineFriends::before { content: var(--lumen-dock-l-offline); }
-html.lumen-dock-collapsed #lumen-friends-dock .groupName { display: none; }
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup > .groupName { display: none; }
+
+/* A game's group is headed by its icon alone, centred above the pictures; the
+   icon says "playing" on its own. */
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.gameGroup:has(.groupIcon)::before { display: none; }
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.gameGroup > .groupName:has(.groupIcon) {
+    display: flex;
+    justify-content: center;
+    min-height: 0;
+    margin: 0;
+    padding: 12px 0 4px;
+    background: transparent;
+    font-size: 0 !important;
+}
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.gameGroup > .groupName > .gameGroupContainer { display: flex !important; width: auto; margin: 0; }
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.gameGroup .gameGroupContainer > :not(.groupIcon) { display: none; }
+html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.gameGroup .gameGroupContainer > .groupIcon {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    border-radius: var(--lumen-radius-sm);
+}
 
 /* Folding and unfolding: the column and the page switch width at once and the tree
    slides and fades in at its new layout. Only opacity and transform animate, so the
