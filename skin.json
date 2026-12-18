@@ -310,6 +310,10 @@
         },
         {
             "MatchRegexString": "^(Steam|Steam Games List)$",
+            "TargetJs": "js/downloads-graph.js"
+        },
+        {
+            "MatchRegexString": "^(Steam|Steam Games List)$",
             "TargetJs": "js/lumen-settings.js"
         },
         {

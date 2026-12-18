@@ -136,8 +136,9 @@ html.lumen-rail-on .BottomBar .AddGameButton.AddGameButton {
 .lumen-rail__btn:focus-visible { outline: var(--lumen-focus-ring); outline-offset: var(--lumen-focus-offset); }
 
 .lumen-rail__btn.is-active {
-    background: color-mix(in srgb, var(--lumen-accent) 9%, var(--lumen-frame));
-    color: var(--lumen-text);
+    background: var(--lumen-accent-fade), var(--lumen-selection);
+    color: var(--lumen-pastel);
+    box-shadow: inset 0 0 0 1px var(--lumen-accent-edge);
 }
 
 .lumen-rail__btn.is-active::before {
