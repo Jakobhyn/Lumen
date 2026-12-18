@@ -23,14 +23,6 @@ body {
 /* Steam paints these filter headings in its own blue. */
 .FilterBucketLabel { color: var(--lumen-text-2) !important; }
 
-/* The card that opens when hovering a game in the grid */
-.AppPortraitHover {
-    background: var(--lumen-layer) !important;
-    border-radius: var(--lumen-radius);
-    box-shadow: var(--lumen-shadow-pop);
-    overflow: hidden;
-}
-
 /* Event dates on What's New cards: Steam paints them cyan. */
 .EventTimeSpan {
     background: var(--lumen-glass) !important;
@@ -1406,63 +1398,114 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
     -webkit-mask-image: none !important;
 }
 
+/* A shared reading order for both sizes: date, headline, game. */
 .lumen-news > .Panel {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: 39% minmax(0, 1fr);
     position: relative !important;
     left: auto !important;
     width: auto !important;
     height: auto !important;
     min-width: 0;
     margin: 0 !important;
-    padding: 8px !important;
+    padding: 0 !important;
     box-sizing: border-box;
     overflow: hidden;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius);
-    background: var(--lumen-card);
-    transition: background var(--lumen-dur-fast) ease;
+    background: var(--lumen-layer);
+    transition: background var(--lumen-dur-fast) ease, border-color var(--lumen-dur-fast) ease;
 }
 
-.lumen-news > .Panel:hover { background: var(--lumen-card-hover); }
-.lumen-news > .Panel:focus-within { border-color: var(--lumen-accent); }
+.lumen-news > .Panel:hover {
+    background: var(--lumen-layer-2);
+    border-color: color-mix(in srgb, var(--lumen-accent) 32%, var(--lumen-stroke));
+}
 
-/* Only three cards show; the paging arrows have nothing to page. */
+.lumen-news > .Panel:focus-within { border-color: var(--lumen-accent); }
 .lumen-news > .Panel:nth-child(n+4) { display: none !important; }
 .Panel:has(> div > .lumen-news) > :first-child > :last-child { display: none; }
 
-/* The large card: picture on top, taking what is left. */
 .lumen-news > .Panel:first-child {
     grid-row: 1 / span 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
+}
+
+.lumen-news > .Panel > :is(:nth-child(1), :nth-child(3), :nth-child(4)) {
+    margin: 0 16px !important;
+    padding: 0 !important;
+    min-width: 0;
+}
+
+.lumen-news > .Panel > :nth-child(1) {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px !important;
+    color: var(--lumen-text-2) !important;
+    font: 400 var(--lumen-fs-small)/16px var(--lumen-font);
 }
 
-.lumen-news > .Panel:first-child > :nth-child(2) { flex: 1 1 0; order: 1; width: auto !important; height: auto !important; min-height: 0; }
-.lumen-news > .Panel:first-child > :nth-child(1) { order: 2; margin: 12px 8px 0; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
-.lumen-news > .Panel:first-child > :nth-child(3) { order: 3; margin: 4px 8px 0; font: 600 var(--lumen-fs-section)/24px var(--lumen-font-display); }
-.lumen-news > .Panel:first-child > :nth-child(4) { order: 4; margin: 8px 8px 4px; }
-
-/* The small cards: picture left, text right. */
-.lumen-news > .Panel:not(:first-child) {
-    display: grid;
-    grid-template-columns: 40% minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
-    column-gap: 12px;
+.lumen-news > .Panel > :nth-child(1)::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    flex: none;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.lumen-news > .Panel:not(:first-child) > :nth-child(2) { grid-column: 1; grid-row: 1 / span 3; width: auto !important; height: 100% !important; }
-.lumen-news > .Panel:not(:first-child) > :nth-child(1) { grid-column: 2; grid-row: 1; margin-top: 4px; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
-.lumen-news > .Panel:not(:first-child) > :nth-child(3) { grid-column: 2; grid-row: 2; margin: 4px 4px 0 0; font: 600 var(--lumen-fs-body)/18px var(--lumen-font); overflow: hidden; }
-.lumen-news > .Panel:not(:first-child) > :nth-child(4) { grid-column: 2; grid-row: 3; margin: 0 4px 4px 0; }
+.lumen-news > .Panel > :nth-child(2) {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    overflow: hidden;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0;
+    border-radius: 0;
+}
 
-/* The text inside the title block takes the card's size and color. */
-.lumen-news > .Panel > :nth-child(3) * { font: inherit !important; color: var(--lumen-text) !important; }
-.lumen-news > .Panel:first-child > :nth-child(1) { padding: 0 !important; }
-.lumen-news > .Panel:first-child > :nth-child(4) { padding: 0 !important; }
-
-/* Every picture fills its frame. */
-.lumen-news > .Panel > :nth-child(2) { overflow: hidden; border-radius: var(--lumen-radius-sm); }
+.lumen-news > .Panel:first-child > :nth-child(2) { grid-row: 1; }
 .lumen-news > .Panel > :nth-child(2) > :last-child { width: 100% !important; height: 100% !important; }
 .lumen-news > .Panel > :nth-child(2) img { width: 100% !important; height: 100% !important; object-fit: cover; }
+
+.lumen-news > .Panel > :nth-child(3) {
+    margin-block: 8px 8px !important;
+    font: 600 var(--lumen-fs-body)/20px var(--lumen-font);
+    overflow: hidden;
+}
+
+.lumen-news > .Panel:first-child > :nth-child(3) { font: 600 var(--lumen-fs-section)/24px var(--lumen-font-display); }
+.lumen-news > .Panel > :nth-child(3) * { font: inherit !important; color: var(--lumen-text) !important; }
+.lumen-news > .Panel > :nth-child(3) > div > div { -webkit-line-clamp: 4 !important; max-height: 80px !important; }
+.lumen-news > .Panel:first-child > :nth-child(3) > div > div { -webkit-line-clamp: 2; }
+
+.lumen-news > .Panel > :nth-child(4) {
+    align-items: center;
+    padding-block: 8px 12px !important;
+    border-top: 1px solid var(--lumen-stroke);
+    width: auto !important;
+    justify-self: stretch;
+}
+
+.lumen-news > .Panel > :nth-child(4) img { border-radius: var(--lumen-radius-sm); }
+.lumen-news > .Panel > :nth-child(4) span {
+    color: color-mix(in srgb, #57cbde 68%, var(--lumen-accent)) !important;
+    font: 500 var(--lumen-fs-small)/18px var(--lumen-font);
+}
+
+.lumen-news > .Panel > :nth-child(4)::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex: none;
+    margin-inline: auto 4px;
+    border-block-start: 1.5px solid var(--lumen-text-3);
+    border-inline-end: 1.5px solid var(--lumen-text-3);
+    transform: rotate(45deg);
+}
 
 /* ---- Library home: "Recently played" shelf (js/library-home.js, shelf()) ---- */
 
@@ -1922,14 +1965,13 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
     z-index: 1000;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    max-width: 300px;
+    gap: 8px;
+    max-width: min(320px, 100vw - 16px);
+    overflow-wrap: anywhere;
     box-sizing: border-box;
     padding: 12px 16px;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius-panel);
-    background: var(--lumen-glass);
-    backdrop-filter: blur(24px);
     box-shadow: var(--lumen-shadow-pop);
     color: var(--lumen-text);
     font-family: var(--lumen-font);
@@ -1939,9 +1981,96 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 
 @keyframes lumen-tip-in { from { opacity: 0; } }
 
-.lumen-tip__title { font: 600 var(--lumen-fs-body)/18px var(--lumen-font); }
-.lumen-tip__line { color: var(--lumen-text-2); font-size: var(--lumen-fs-small); line-height: 16px; }
-.lumen-tip__line--game { color: var(--lumen-ingame); font-weight: 600; }
+/* Library previews: the native grid, Lumen shelves and achievement details. */
+.lumen-tip,
+.AppPortraitHover,
+.HoverPosition .AppDetailsHover {
+    background: var(--lumen-layer) !important;
+    border: 1px solid var(--lumen-stroke-strong);
+    border-radius: var(--lumen-radius);
+    box-shadow: var(--lumen-shadow-pop);
+    color: var(--lumen-text);
+    font-family: var(--lumen-font);
+}
+
+.AppPortraitHover {
+    width: min(260px, 100vw - 16px) !important;
+    overflow: hidden;
+}
+.AppPortraitHover .ScreenshotCrossfade {
+    height: auto !important;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--lumen-radius);
+    overflow: hidden;
+}
+
+.lumen-tip__title,
+.AppPortraitHover .AppTitleContainer > div,
+.AppDetailsHover .AchievementTitle {
+    font: 600 var(--lumen-fs-body)/19px var(--lumen-font) !important;
+    color: var(--lumen-text) !important;
+}
+
+.lumen-tip__title {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--lumen-stroke);
+}
+
+.lumen-tip__line,
+.AppPortraitHover .Owners,
+.AppDetailsHover .AchievementDescription {
+    font: 400 var(--lumen-fs-small)/17px var(--lumen-font);
+    color: var(--lumen-text-2);
+}
+
+/* Steam's playtime group follows the screenshot and ownership/update row. */
+.AppPortraitHover .ScreenshotCrossfade + div + div > div:has(> div:nth-child(3)) {
+    margin: 4px 0 0 !important;
+    padding: 8px 0 0 24px !important;
+    border-top: 1px solid var(--lumen-stroke);
+    font: 400 var(--lumen-fs-small)/17px var(--lumen-font);
+    color: var(--lumen-text-2);
+}
+
+.AppPortraitHover .ScreenshotCrossfade + div + div > div:has(> div:nth-child(3)) > div:first-child {
+    margin-inline-start: -24px;
+    font: 500 var(--lumen-fs-small)/18px var(--lumen-font) !important;
+    color: var(--lumen-text) !important;
+}
+
+.lumen-tip__line,
+.AppPortraitHover .Owners:not(:empty),
+.AppPortraitHover .ScreenshotCrossfade + div + div > div:has(> div:nth-child(3)) > div:first-child {
+    --lumen-tip-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2'/%3E%3C/svg%3E");
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.lumen-tip__line::before,
+.AppPortraitHover .Owners:not(:empty)::before,
+.AppPortraitHover .ScreenshotCrossfade + div + div > div:has(> div:nth-child(3)) > div:first-child::before {
+    content: "";
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 2px;
+    background: var(--lumen-text-2);
+    mask: var(--lumen-tip-icon) center / contain no-repeat;
+}
+
+.lumen-tip__line:nth-child(2) { --lumen-tip-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v16H4zM8 3v4m8-4v4M4 10h16'/%3E%3C/svg%3E"); }
+.lumen-tip__line:last-child { --lumen-tip-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 14l3-9h12l3 9v5H3zM3 14h18M7 16.5h.1M11 16.5h.1'/%3E%3C/svg%3E"); }
+.AppPortraitHover .Owners:not(:empty) { --lumen-tip-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21v-2q0-5 8-5t8 5v2M17 5q6 3 0 6M19 15q3 1 3 5'/%3E%3C/svg%3E"); }
+
+.lumen-tip__line:nth-child(3),
+.AppPortraitHover .ScreenshotCrossfade + div + div > div:has(> div:nth-child(3)) > div:last-child,
+.AppDetailsHover .AchievementGlobalPercentage {
+    --lumen-tip-highlight: color-mix(in srgb, #57cbde 68%, var(--lumen-accent));
+    color: var(--lumen-tip-highlight) !important;
+    -webkit-text-fill-color: var(--lumen-tip-highlight);
+    font-weight: 500;
+}
 
 /* ---- Library home: shelf headers ("My games", Sort by) ---- */
 
