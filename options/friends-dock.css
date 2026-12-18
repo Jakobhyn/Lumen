@@ -189,17 +189,14 @@ html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.onlineFriends::before
 html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.offlineFriends::before { content: var(--lumen-dock-l-offline); }
 html.lumen-dock-collapsed #lumen-friends-dock .groupName { display: none; }
 
-/* Folding and unfolding: the column and the page ease to their new width
-   together, and the tree fades in at its new layout instead of popping.
-   html.lumen-dock-moving is on only for that moment (js/friends-dock.js). */
+/* Folding and unfolding: the column and the page switch width at once and the tree
+   slides and fades in at its new layout. Only opacity and transform animate, so the
+   page behind is not laid out again on every frame (animating width or margins
+   made the whole window stutter). html.lumen-dock-moving is on only for that
+   moment (js/friends-dock.js). */
 @media (prefers-reduced-motion: no-preference) {
-    html.lumen-dock-moving #lumen-friends-dock { transition: width var(--lumen-dur) var(--lumen-ease), padding var(--lumen-dur) var(--lumen-ease); }
-    html.lumen-dock-moving .OuterFrame > .ContentFrame.ContentFrame { transition: margin-right var(--lumen-dur) var(--lumen-ease); }
-    html.lumen-dock-moving .OuterFrame > .BottomBarContainer.BottomBarContainer { transition: margin-right var(--lumen-dur) var(--lumen-ease); }
-    html.lumen-dock-moving .lumen-start,
-    html.lumen-dock-moving .lumen-settings { transition: right var(--lumen-dur) var(--lumen-ease); }
     html.lumen-dock-moving .lumen-dock-tree { animation: lumen-dock-swap var(--lumen-dur) var(--lumen-ease) both; }
     html.lumen-dock-moving .lumen-dock-toggle::before { transition: transform var(--lumen-dur) var(--lumen-ease); }
 }
 
-@keyframes lumen-dock-swap { from { opacity: 0; } }
+@keyframes lumen-dock-swap { from { opacity: 0; transform: translateX(var(--lumen-dock-gap)); } }
