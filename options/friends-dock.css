@@ -277,3 +277,7 @@ html.lumen-dock-collapsed #lumen-friends-dock .groupName { display: none; }
 #lumen-friends-dock .ChatRoomListContainerParent.Collapsed .chatSectionTitle .ToggleGroupChatList::before { transform: none; }
 #lumen-friends-dock .chatSectionTitle .voiceRoomDragBar { padding: 0; }
 #lumen-friends-dock .chatSectionTitle .groupChatSectionTitle { margin: 0; padding: 0; line-height: 1; }
+
+/* No scrollbars inside the column; the list still scrolls with the wheel and keys */
+#lumen-friends-dock, #lumen-friends-dock * { scrollbar-width: none; }
+#lumen-friends-dock ::-webkit-scrollbar { display: none !important; }
