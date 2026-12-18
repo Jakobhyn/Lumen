@@ -152,3 +152,9 @@ test("--unmatched leaves out selectors that cannot be looked for", () => {
     } finally { console.log = log; }
     assert.deepStrictEqual(lines, ["unmatched client.css: .gone:hover"]);
 });
+
+test("a view is prepared before it is read, so content that renders on scrolling counts", async () => {
+    const more = { prepare: 'document.body.insertAdjacentHTML("beforeend", \'<i class="late"></i>\')' };
+    const r = await runViews(fake(), [view("one", more)], { "a.css": [".a", ".late"] }, 4000);
+    assert.deepStrictEqual(r.views.one.files["a.css"].matched, [".a", ".late"]);
+});

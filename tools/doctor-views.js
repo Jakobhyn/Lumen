@@ -21,6 +21,14 @@ module.exports = [
     {
         name: "library-game", path: "/library/app/{app}",
         ready: `${clientAt("/library/app/{app}")} && ${has(".AppDetailsMain .PlayBar")}`,
+        // the activity feed renders only as far as the page is scrolled
+        prepare: `(async () => {
+            for (let i = 0; i < 4; i++) {
+                const days = document.querySelectorAll(LumenSel(".AppDetailsMain .AppActivityDay"));
+                days[days.length - 1]?.scrollIntoView();
+                await new Promise(done => setTimeout(done, 1000));
+            }
+        })()`,
     },
     { name: "library-downloads", path: "/library/downloads", ready: clientAt("/library/downloads") },
     {

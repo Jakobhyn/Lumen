@@ -45,6 +45,7 @@ const matchExpression = probes => `${JSON.stringify(probes)}.map(s => {
 })`;
 
 async function look(driver, view, files) {
+    if (view.prepare) await driver.evaluate(view, view.prepare);
     const loaded = new Set(await driver.loadedFiles(view));
     const seen = {};
     for (const [rel, selectors] of Object.entries(files)) {
