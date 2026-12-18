@@ -37,6 +37,20 @@ html.lumen-rail-on .ContentFrame > .BrowserWrapper > .Browser {
     clip-path: inset(0 round calc(var(--lumen-content-corner) - 1px));
 }
 
+/* Store and community pages are a native surface that the clip above cannot
+   reach. The page rounds itself: a fixed frame-colored border around a
+   rounded viewport covers the four corners and stays put while it scrolls.
+   Loaded into those pages through the Sidebar entry's "affects" in skin.json. */
+html.MillenniumWindow_SteamBrowser::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    border-radius: 11px;
+    box-shadow: 0 0 0 24px var(--lumen-frame);
+    pointer-events: none;
+    z-index: 2147483647;
+}
+
 /* The logo box spans the rail's width, right above it. */
 html.lumen-rail-on .TopBar.TopBar {
     padding-left: 0 !important;
@@ -56,6 +70,22 @@ html.lumen-rail-on .TopBar.TopBar .AccountMenu { display: none !important; }
 
 /* The Lumen settings button is in the rail too. */
 html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important; }
+
+/* Add a Game, Downloads and Friends & Chat are in the rail, so the floating
+   bar drops them. The buttons stay in the DOM because the rail drives them
+   (js/side-rail.js); Add a Game is invisible and moved onto its rail button
+   so Steam's menu opens there. While something downloads, the progress pill
+   stays. */
+html.lumen-rail-on .BottomBar .FriendsButton.FriendsButton,
+html.lumen-rail-on .BottomBar .DownloadStatus > div:has(.Queue) {
+    display: none !important;
+}
+
+html.lumen-rail-on .BottomBar .AddGameButton.AddGameButton {
+    position: fixed;
+    opacity: 0;
+    pointer-events: none;
+}
 
 .lumen-rail {
     position: absolute;

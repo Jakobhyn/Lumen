@@ -241,3 +241,44 @@ test("folding and unfolding marks the window as moving for a moment, the first s
     await tick(400);
     assert.strictEqual(html.classList.contains("lumen-dock-moving"), false);
 });
+
+// Newer Steam builds ship native ES modules instead of webpack: the chunk is found among the
+// resources the shared context loaded, and imported inside that context.
+function esmSteam({ withMount = true } = {}) {
+    const mounts = [];
+    function mountFriends(friends, chats, target) { mounts.push({ friends, chats, target }); const s = "elTarget"; return s; }
+    const chunks = {
+        "https://steamloopback.host/chunk~aaa.js?contenthash=1": "export const x = 1;",
+        "https://steamloopback.host/chunk~bbb.js?contenthash=2": withMount ? "PopupFriendsListDimensions elTarget" : "nothing",
+    };
+    const names = [...Object.keys(chunks), "https://steamloopback.host/css/chunk~c.css?contenthash=3"];
+    const opener = {
+        g_FriendsUIApp: { m_bReadyToRender: true, m_FriendStore: { name: "friends" }, m_ChatStore: { name: "chats" } },
+        performance: { getEntriesByType: () => names.map(name => ({ name })) },
+        eval: () => async url => (url.includes("bbb") ? { Window: class { render() {} }, other() {}, mountFriends } : {}),
+    };
+    return { mounts, opener, chunks };
+}
+
+function esmMain(options) {
+    const s = esmSteam(options);
+    const w = page("", { url: URL_MAIN });
+    w.document.title = "Steam";
+    Object.defineProperty(w, "opener", { value: s.opener });
+    w.fetch = async url => ({ text: async () => s.chunks[url] || "" });
+    load(w, "js/friends-dock.js");
+    return { w, s };
+}
+
+test("without webpack the mount is found in the ES module chunk and mounted", async () => {
+    const { w, s } = esmMain();
+    assert.strictEqual(await w.__lumenFriendsDock.start(), true);
+    assert.strictEqual(s.mounts.length, 1);
+    assert.strictEqual(s.mounts[0].target, w.document.querySelector("#lumen-friends-dock > .lumen-dock-tree"));
+});
+
+test("without webpack and without the chunk nothing is added", async () => {
+    const { w } = esmMain({ withMount: false });
+    assert.strictEqual(await w.__lumenFriendsDock.start(), false);
+    assert.strictEqual(w.document.getElementById("lumen-friends-dock"), null);
+});

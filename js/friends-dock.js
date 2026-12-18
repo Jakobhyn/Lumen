@@ -51,12 +51,35 @@
             if (!source.includes("PopupFriendsListDimensions") || !source.includes("elTarget")) continue;
             let exported;
             try { exported = req(id); } catch { continue; }
-            for (const name of Object.keys(exported || {})) {
-                let fn;
-                try { fn = exported[name]; } catch { continue; }
-                if (typeof fn !== "function" || (fn.prototype && fn.prototype.render) || fn.length !== 3) continue;
-                if (Function.prototype.toString.call(fn).includes("elTarget")) return fn;
-            }
+            const fn = pickMount(exported);
+            if (fn) return fn;
+        }
+        return null;
+    }
+
+    function pickMount(exported) {
+        for (const name of Object.keys(exported || {})) {
+            let fn;
+            try { fn = exported[name]; } catch { continue; }
+            if (typeof fn !== "function" || (fn.prototype && fn.prototype.render) || fn.length !== 3) continue;
+            if (Function.prototype.toString.call(fn).includes("elTarget")) return fn;
+        }
+        return null;
+    }
+
+    // Newer Steam builds ship native ES modules (steamui/chunk~hash.js) instead of webpack. The chunk
+    // is found among the scripts Steam's shared context loaded and imported inside that context, so
+    // it is the module Steam itself runs (a copy imported here would be a second, separate one).
+    async function findMountEsm(opener) {
+        const urls = opener.performance.getEntriesByType("resource").map(e => e.name).filter(n => /\/chunk~[0-9a-f]+\.js(\?|$)/.test(n));
+        for (const url of urls) {
+            let text;
+            try { text = await (await fetch(url)).text(); } catch { continue; }
+            if (!text.includes("PopupFriendsListDimensions") || !text.includes("elTarget")) continue;
+            try {
+                const mount = pickMount(await opener.eval("(u => import(u))")(url));
+                if (mount) return mount;
+            } catch { /* not importable: try the next */ }
         }
         return null;
     }
@@ -98,6 +121,7 @@
         try {
             const req = webpackRequire(opener);
             mount = req && findMount(req);
+            if (!mount) mount = await findMountEsm(opener);
         } catch { /* Steam changed: no dock */ }
         if (!mount) return false;
         const app = await waitForApp(opener, timeout);
@@ -142,6 +166,6 @@
         return starting;
     }
 
-    window.__lumenFriendsDock = { findMount, start, toggle, isOpen };
+    window.__lumenFriendsDock = { findMount, findMountEsm, start, toggle, isOpen };
     start(window.__lumenFriendsDockOptions);
 })();
