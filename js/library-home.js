@@ -1,6 +1,6 @@
 // Lumen: the start page. A greeting that follows the time of day, the game
-// you played last (art, logo, when, Play), who is online, what is
-// downloading and a row of recently played games.
+// you played last (art, logo, when, Play), a row of recently played games
+// and what is downloading.
 // With the sidebar (side-rail.js) it is a page of its own, opened by the
 // rail's Start button and shown when Steam opens; without the sidebar it
 // sits above What's New on the library home.
@@ -13,25 +13,21 @@
     const english = {
         label: "Continue playing", play: "Play", install: "Install", page: "Game page", hours: n => `${n} h played`, last: "Last played",
         morning: "Good morning", day: "Good afternoon", evening: "Good evening", night: "Good night",
-        friends: "Friends online", nobody: "Nobody is online right now", inGame: "In game",
         downloads: "Downloads", idle: "Nothing downloading", updated: "Recently updated", downloading: "Downloading", paused: "Paused",
-        queue: n => `${n} in queue`, recent: "Recently played",
-        twoWeeks: "Last 2 weeks", installed: "Installed", owned: "In your library", unplayed: "Not played yet",
+        queue: n => `${n} in queue`, recent: "Recently played", ready: "Ready to play",
+        twoWeeks: "Last 2 weeks", installed: "Installed", unplayed: "Not played yet",
         hoursShort: n => `${n} h`, disk: n => `${n} GB on disk`,
         lastPlayedOn: "Last played", total: "Total playtime", notInstalled: "Not installed",
-        playing: "Playing", yours: n => `You have played it for ${n} h`, notOwned: "Not in your library",
     };
     const t = {
         german: {
             label: "Weiterspielen", play: "Spielen", install: "Installieren", page: "Spieleseite", hours: n => `${n} Std. gespielt`, last: "Zuletzt gespielt",
             morning: "Guten Morgen", day: "Guten Tag", evening: "Guten Abend", night: "Gute Nacht",
-            friends: "Freunde online", nobody: "Gerade ist niemand online", inGame: "Im Spiel",
             downloads: "Downloads", idle: "Nichts im Download", updated: "Zuletzt aktualisiert", downloading: "Lädt herunter", paused: "Pausiert",
-            queue: n => `${n} in der Warteschlange`, recent: "Zuletzt gespielt",
-            twoWeeks: "Letzte 2 Wochen", installed: "Installiert", owned: "In deiner Bibliothek", unplayed: "Noch nicht gespielt",
+            queue: n => `${n} in der Warteschlange`, recent: "Zuletzt gespielt", ready: "Bereit zum Spielen",
+            twoWeeks: "Letzte 2 Wochen", installed: "Installiert", unplayed: "Noch nicht gespielt",
             hoursShort: n => `${n} Std.`, disk: n => `${n} GB belegt`,
             lastPlayedOn: "Zuletzt gespielt", total: "Gesamte Spielzeit", notInstalled: "Nicht installiert",
-            playing: "Spielt", yours: n => `Du hast es ${n} Std. gespielt`, notOwned: "Nicht in deiner Bibliothek",
         },
     }[language] || english;
     const locale = { german: "de", french: "fr", spanish: "es", italian: "it", dutch: "nl", polish: "pl" }[language] || "en";
@@ -75,20 +71,6 @@
     const hoursOf = minutes => (Math.round((minutes || 0) / 6) / 10).toLocaleString(locale);
     const dateOf = seconds => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(seconds * 1000));
 
-    function friendLines(f) {
-        const lines = [[f.display_name || ""]];
-        const game = f.current_game_name;
-        lines.push([game ? `${t.playing}: ${game}` : (f.localized_online_status || ""), game ? "lumen-tip__line--game" : ""]);
-        const rich = typeof f.current_game_rich_presence === "string" ? f.current_game_rich_presence : "";
-        if (rich) lines.push([rich]);
-        const id = f.persona?.m_unGamePlayedAppID;
-        if (game && id) {
-            const own = shared().appStore?.GetAppOverviewByAppID?.(id);
-            lines.push([own ? t.yours(hoursOf(own.minutes_playtime_forever)) : t.notOwned]);
-        }
-        return lines;
-    }
-
     function gameLines(app) {
         const lines = [[app.display_name]];
         lines.push([`${t.lastPlayedOn}: ${dateOf(app.rt_last_time_played)} (${ago(app.rt_last_time_played)})`]);
@@ -110,19 +92,6 @@
     const recentGames = () => allGames().filter(a => a.rt_last_time_played).sort((a, b) => b.rt_last_time_played - a.rt_last_time_played);
 
     const isInstalled = a => (a.installed ?? a.per_client_data?.[0]?.installed) === true;
-
-    function libraryStats(games) {
-        const twoWeeks = games.reduce((sum, a) => sum + (a.minutes_playtime_last_two_weeks || 0), 0);
-        const installed = games.filter(isInstalled);
-        const bytes = installed.reduce((sum, a) => sum + (Number(a.size_on_disk) || 0), 0);
-        return {
-            twoWeeks: Math.round(twoWeeks / 6) / 10,
-            installed: installed.length,
-            gb: Math.round(bytes / 1073741824),
-            owned: games.length,
-            unplayed: games.filter(a => !a.rt_last_time_played).length,
-        };
-    }
 
     // The part of the day sets the greeting.
     function greeting(hour) {
@@ -236,41 +205,6 @@
 
     const appName = id => shared().appStore?.GetAppOverviewByAppID?.(id)?.display_name || "";
 
-    function onlineFriends() {
-        let list = [];
-        try { list = shared().friendStore?.m_FriendsUIFriendStore?.online_friends || []; } catch { /* not loaded */ }
-        // Friends in a game first, then by name.
-        return [...list].sort((a, b) => !!b.current_game_name - !!a.current_game_name || (a.display_name || "").localeCompare(b.display_name || ""));
-    }
-
-    function friendsCard() {
-        const list = onlineFriends();
-        const card = el("section", "lumen-card lumen-card--friends");
-        const head = el("h3", "lumen-card__title", t.friends);
-        head.append(el("span", "lumen-card__count", String(list.length)));
-        card.append(head);
-        if (!list.length) { card.append(el("p", "lumen-card__empty", t.nobody)); return card; }
-        const rows = el("ul", "lumen-card__list");
-        for (const f of list.slice(0, 6)) {
-            const row = el("li", f.current_game_name ? "lumen-friend lumen-friend--playing" : "lumen-friend");
-            const hash = f.persona?.m_strAvatarHash;
-            const avatar = el("img", "lumen-friend__avatar");
-            avatar.alt = "";
-            if (hash) avatar.src = `https://avatars.steamstatic.com/${hash}_medium.jpg`;
-            const text = el("div", "lumen-friend__text");
-            text.append(el("span", "lumen-friend__name", f.display_name || ""));
-            const game = f.current_game_name;
-            const status = el("span", "lumen-friend__status", game || f.localized_online_status || "");
-            if (game) status.classList.add("lumen-friend__status--game");
-            text.append(status);
-            row.append(avatar, text);
-            hover(row, () => friendLines(f));
-            rows.append(row);
-        }
-        card.append(rows);
-        return card;
-    }
-
     function downloadCard() {
         const store = shared().downloadsStore;
         const card = el("section", "lumen-card lumen-card--downloads");
@@ -364,35 +298,17 @@
 
     const recentRow = games => coverRow(t.recent, games, a => ago(a.rt_last_time_played), "played");
 
-    const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-    const STAT_ICONS = {
-        clock: icon('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
-        disk: icon('<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>'),
-        grid: icon('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
-        spark: icon('<path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.8 6.8l2.4 2.4M14.8 14.8l2.4 2.4M17.2 6.8l-2.4 2.4M9.2 14.8l-2.4 2.4"/>'),
-    };
-
-    // One panel, four numbers, each with a round icon.
-    function statsStrip(stats) {
-        const tiles = [
-            ["clock", t.twoWeeks, t.hoursShort(stats.twoWeeks.toLocaleString(locale)), ""],
-            ["disk", t.installed, String(stats.installed), stats.gb ? t.disk(stats.gb.toLocaleString(locale)) : ""],
-            ["grid", t.owned, stats.owned.toLocaleString(locale), ""],
-            ["spark", t.unplayed, stats.unplayed.toLocaleString(locale), ""],
-        ];
-        const strip = el("section", "lumen-stats");
-        for (const [key, label, value, note] of tiles) {
-            const tile = el("div", "lumen-stat");
-            const chip = el("span", "lumen-stat__icon");
-            chip.innerHTML = STAT_ICONS[key];
-            const text = el("div", "lumen-stat__text");
-            text.append(el("span", "lumen-stat__value", value), el("span", "lumen-stat__label", label));
-            if (note) text.append(el("span", "lumen-stat__note", note));
-            tile.append(chip, text);
-            strip.append(tile);
-        }
-        return strip;
+    // Installed games that are not above yet: never played first, then the
+    // ones left alone the longest.
+    function readyGames(shown) {
+        const last = a => a.rt_last_time_played || 0;
+        return allGames()
+            .filter(a => isInstalled(a) && !shown.has(a.appid))
+            .sort((a, b) => last(a) - last(b) || (a.display_name || "").localeCompare(b.display_name || ""))
+            .slice(0, 12);
     }
+
+    const readyRow = games => coverRow(t.ready, games, a => (a.rt_last_time_played ? ago(a.rt_last_time_played) : t.unplayed), "ready");
 
     // ---- The home ----
 
@@ -421,30 +337,25 @@
         const now = new Date();
         const name = ownName();
         swap(wrap, "head", `${greeting(now.getHours())}|${name}|${dateLine(now)}`, () => head(now));
-        const friends = onlineFriends();
-        swap(wrap, "friends", friends.slice(0, 6).map(f => `${f.display_name}:${f.current_game_name || f.localized_online_status}`).join("|") + friends.length, friendsCard);
         const store = shared().downloadsStore;
         const ov = store?.CurrentViewingDownloadOverview;
         const dKey = [ov?.update_appid, ov?.update_state, ov?.paused, Math.round((ov?.overall_percent_complete || 0) * 200), store?.QueuedTransfers?.length, (store?.RecentlyCompleted || []).filter(r => r.completed).slice(0, 4).map(r => r.appid).join()].join("|");
         swap(wrap, "downloads", dKey, downloadCard);
-        const stats = libraryStats(allGames());
-        swap(wrap, "stats", JSON.stringify(stats), () => statsStrip(stats));
         // More than fit: the row shows as many as the width allows.
         const rest = games.slice(1, 13);
         swap(wrap, "recent", rest.map(a => a.appid).join(), () => rest.length ? recentRow(rest) : document.createDocumentFragment());
+        const ready = readyGames(new Set(games.slice(0, 13).map(a => a.appid)));
+        swap(wrap, "ready", ready.map(a => a.appid).join(), () => ready.length ? readyRow(ready) : document.createDocumentFragment());
     }
 
     // The page's own order: one wide stage (hero with the greeting on it), the
-    // numbers laid half over its edge, the covers, then friends and
-    // downloads side by side.
+    // covers, games to pick from, then downloads.
     function shell() {
         const wrap = el("div", "lumen-home");
         const slot = name => { const d = el("div"); d.dataset.slot = name; d.style.display = "contents"; return d; };
         const stage = el("div", "lumen-home__stage");
         stage.append(slot("hero"), slot("head"));
-        const duo = el("div", "lumen-home__duo");
-        duo.append(slot("friends"), slot("downloads"));
-        wrap.append(stage, slot("stats"), slot("recent"), duo);
+        wrap.append(stage, slot("recent"), slot("ready"), slot("downloads"));
         return wrap;
     }
 
