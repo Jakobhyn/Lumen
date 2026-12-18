@@ -51,7 +51,7 @@ test("a file that is not loaded now, because a setting changed, is not broken", 
 });
 
 test("a view that was skipped is reported as not checked", () => {
-    const { cart, ...views } = result().views;
+    const views = { home: result().views.home };   // no cart this time
     const report = compare(baseline(), result({ views, skipped: { cart: "did not load" } }));
     assert.deepStrictEqual(report.notChecked, [{ view: "cart", reason: "did not load" }]);
     assert.deepStrictEqual(report.broken, []);
