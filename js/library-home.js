@@ -297,6 +297,57 @@
         return section;
     }
 
+    // The library's "Recently played" shelf: the last five games as large covers,
+    // each with the time it was played and a Play button.
+    function shelf(games) {
+        const section = el("section", "lumen-shelf");
+        section.dataset.key = games.map(a => a.appid).join();
+        section.append(el("h3", "lumen-shelf__title", t.recent));
+        const row = el("ul", "lumen-shelf__row");
+        for (const app of games) {
+            const item = el("li", "lumen-shelf__item");
+            const button = el("button", "lumen-shelf__game");
+            button.type = "button";
+            button.title = app.display_name;
+            button.onclick = () => go(`/library/app/${app.appid}`);
+            hover(button, () => gameLines(app));
+            const cover = el("img", "lumen-shelf__cover");
+            cover.alt = "";
+            cover.loading = "lazy";
+            const urls = coverUrls(app);
+            let i = 0;
+            cover.onerror = () => { if (++i < urls.length) cover.src = urls[i]; else cover.onerror = null; };
+            cover.src = urls[0];
+            button.append(cover, el("span", "lumen-shelf__name", app.display_name), el("span", "lumen-shelf__when", ago(app.rt_last_time_played)));
+            const play = el("button", "lumen-shelf__play", t.play);
+            play.type = "button";
+            play.onclick = () => shared().SteamClient?.Apps?.RunGame(String(app.appid), "", -1, 100);
+            item.append(button, play);
+            row.append(item);
+        }
+        section.append(row);
+        return section;
+    }
+
+    // First in Steam's shelf container, so it sits right above My games. It is
+    // only replaced when the list of games changed, and never twice.
+    function mountShelf(games, shelves) {
+        if (!shelves) return;
+        const top = games.slice(0, 5);
+        const all = shelves.querySelectorAll(":scope > .lumen-shelf");
+        all.forEach((e, i) => { if (i > 0) e.remove(); });
+        const current = all[0];
+        if (!top.length) { current?.remove(); return; }
+        const key = top.map(a => a.appid).join();
+        if (current && current.dataset.key === key) {
+            if (shelves.firstElementChild !== current) shelves.prepend(current);
+            return;
+        }
+        hideTip();
+        current?.remove();
+        shelves.prepend(shelf(top));
+    }
+
     const recentRow = games => coverRow(t.recent, games, a => ago(a.rt_last_time_played), "played");
 
     // Installed games that are not above yet: never played first, then the
@@ -447,8 +498,9 @@
     }
 
     function mount() {
-        tagLibrary();
+        const { shelves } = tagLibrary();
         const games = recentGames();
+        mountShelf(games, shelves);
         if (railOn()) {
             document.querySelectorAll(".lumen-home--inline").forEach(e => e.remove());
             if (overlay) render(overlay.firstElementChild, games);

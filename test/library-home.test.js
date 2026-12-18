@@ -397,3 +397,67 @@ test("lists that are not the news are not tagged", async () => {
     assert.strictEqual(w.document.querySelectorAll(".lumen-news").length, 1);
     assert.strictEqual(w.document.querySelector(".lumen-news").children.length, 2);
 });
+
+// ---- The "Recently played" shelf in Steam's library home ----
+const played = n => Array.from({ length: n }, (_, i) => ({ appid: 100 + i, display_name: `Game ${i + 1}`, app_type: 1, rt_last_time_played: now - 3600 * (i + 1), minutes_playtime_forever: 60, installed: true }));
+const shelfNames = w => [...w.document.querySelectorAll(".lumen-shelf__name")].map(n => n.textContent);
+
+test("shelf shows the five most recently played games, newest first, before My games", async () => {
+    const w = client(played(7), { html: steamHome(), extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.deepStrictEqual(shelfNames(w), ["Game 1", "Game 2", "Game 3", "Game 4", "Game 5"]);
+    const shelves = w.document.querySelector(".lumen-shelves");
+    assert.strictEqual(shelves.firstElementChild.className, "lumen-shelf");
+    assert.strictEqual(shelves.firstElementChild.nextElementSibling.dataset.id, "3");
+    assert.strictEqual(text(w, ".lumen-shelf__title"), "Recently played");
+    assert.strictEqual(text(w, ".lumen-shelf__when"), "1 hour ago");
+});
+
+test("shelf title follows Steam's language", async () => {
+    const w = client(played(2), { html: steamHome(), extra: extras(), language: "german" });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.strictEqual(text(w, ".lumen-shelf__title"), "Zuletzt gespielt");
+});
+
+test("shelf shows fewer than five games when fewer were played", async () => {
+    const w = client(played(2), { html: steamHome(), extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.strictEqual(shelfNames(w).length, 2);
+});
+
+test("no shelf and no heading when nothing was played yet", async () => {
+    const w = client([{ appid: 1, display_name: "New", app_type: 1 }], { html: steamHome(), extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.strictEqual(w.document.querySelector(".lumen-shelf"), null);
+});
+
+test("the shelf comes back once after Steam re-renders its shelves", async () => {
+    const w = client(played(3), { html: steamHome(), extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    w.document.querySelector(".lumen-shelf").remove();
+    await tick(30);
+    assert.strictEqual(w.document.querySelectorAll(".lumen-shelf").length, 1);
+});
+
+test("a click on a shelf game opens its page and Play runs it", async () => {
+    const calls = [];
+    const w = client(played(3), { html: steamHome(), extra: extras(), calls });
+    load(w, "js/library-home.js");
+    await tick(30);
+    w.document.querySelector(".lumen-shelf__game").click();
+    w.document.querySelector(".lumen-shelf__play").click();
+    assert.deepStrictEqual(calls.filter(c => c[0] === "nav"), [["nav", "/library/app/100"]]);
+    assert.deepStrictEqual(calls.filter(c => c[0] === "run"), [["run", "100", "", -1, 100]]);
+});
+
+test("the shelf is in the library with the sidebar on, too", async () => {
+    const w = client(played(3), { html: steamHome(), extra: extras(), rail: true });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.strictEqual(shelfNames(w).length, 3);
+});
