@@ -6,7 +6,7 @@ const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 const { page, load } = require("./helpers");
-const { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within, withNames } = require("../tools/doctor");
+const { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within, withNames, printUnmatched } = require("../tools/doctor");
 
 const doctor = path.join(__dirname, "..", "tools", "doctor.js");
 
@@ -139,4 +139,16 @@ test("the store app view waits for the reviews, which Steam renders late", () =>
     assert.strictEqual(w.eval(ready), false);
     w.document.querySelector("[data-featuretarget]").innerHTML = '<div role="list"></div>';
     assert.strictEqual(w.eval(ready), true);
+});
+
+test("--unmatched leaves out selectors that cannot be looked for", () => {
+    const lines = [];
+    const log = console.log;
+    console.log = line => lines.push(line);
+    try {
+        printUnmatched(
+            { "client.css": ["::-webkit-scrollbar", "*", ".seen", ".gone:hover"] },
+            { views: { home: { files: { "client.css": { matched: [".seen"] } } } } });
+    } finally { console.log = log; }
+    assert.deepStrictEqual(lines, ["unmatched client.css: .gone:hover"]);
 });

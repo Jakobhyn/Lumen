@@ -228,7 +228,8 @@ function printUnmatched(files, result) {
         const seen = Object.values(result.views).map(v => v.files[rel]).filter(Boolean);
         if (!seen.length) continue;
         const hit = new Set(seen.flatMap(f => f.matched));
-        for (const selector of selectors.filter(s => !hit.has(s))) console.log(`unmatched ${rel}: ${selector}`);
+        // pseudo-element-only selectors name nothing to look for
+        for (const selector of selectors.filter(s => !hit.has(s) && probeSelector(s))) console.log(`unmatched ${rel}: ${selector}`);
     }
 }
 
@@ -272,7 +273,7 @@ async function main(args) {
     }
 }
 
-module.exports = { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within, withNames };
+module.exports = { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within, withNames, printUnmatched };
 
 if (require.main === module) {
     main(process.argv.slice(2)).then(
