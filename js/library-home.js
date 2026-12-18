@@ -429,7 +429,25 @@
         render(wrap, games);
     }
 
+    // ---- Steam's library home: tag what the CSS and the shelf hang on ----
+    // The library home has hashed class names only. What stays is the roles,
+    // `.Panel`, `.Focusable` and the shelves' data-id, so the script finds the
+    // news list and the shelf container by those and tags them for the CSS.
+    function tagLibrary() {
+        const news = [...document.querySelectorAll('[role="list"]')].find(list => {
+            const items = [...list.children];
+            return items.length && items.every(c => c.matches('.Panel[role="listitem"]')) && list.querySelector('img[src*="clan"]');
+        });
+        document.querySelectorAll(".lumen-news").forEach(e => { if (e !== news) e.classList.remove("lumen-news"); });
+        news?.classList.add("lumen-news");
+        const shelves = document.querySelector(".Focusable[data-id]")?.parentElement;
+        document.querySelectorAll(".lumen-shelves").forEach(e => { if (e !== shelves) e.classList.remove("lumen-shelves"); });
+        shelves?.classList.add("lumen-shelves");
+        return { news, shelves };
+    }
+
     function mount() {
+        tagLibrary();
         const games = recentGames();
         if (railOn()) {
             document.querySelectorAll(".lumen-home--inline").forEach(e => e.remove());

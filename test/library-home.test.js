@@ -6,6 +6,11 @@ const { page, load, tick } = require("./helpers");
 const home = `<div class="Body InnerContainer"><div id="home"><div class="UpdatesContainer"></div><div class="Shelf"></div></div></div>`;
 const now = Math.floor(Date.now() / 1000);
 
+// Steam's library home as it is today (trimmed): hashed class names only, the
+// roles, `.Panel`, `.Focusable` and `data-id` are what the theme can hold on to.
+const card = n => `<div class="u7u Panel" role="listitem" tabindex="0"><div class="m1"><div class="x1"><img src="https://clan.fastly.steamstatic.com/images/${n}.jpg"></div></div><div class="t1">News ${n}</div></div>`;
+const steamHome = (cards = 5) => `<div class="Body"><div class="r1"><div class="b300"><div class="Panel"><div class="hd">What's New</div><div role="list" aria-label="What's New" class="flexrow">${Array.from({ length: cards }, (_, i) => card(i + 1)).join("")}</div></div></div><div class="sw"><div class="addrow"></div><div class="shelves"><div class="Focusable" data-id="3"><div class="inner">My games</div></div><div class="Focusable" data-id="0"><div class="inner">Other</div></div></div></div></div></div>`;
+
 // The shared Steam context the library reads its game data from.
 function steam(apps, calls = [], extra = {}) {
     return {
@@ -28,8 +33,8 @@ const games = [
     { appid: 40, display_name: "Hidden", app_type: 1, rt_last_time_played: now - 60, visible_in_game_list: false },
 ];
 
-function client(apps, { language = "english", calls, extra, rail = false, hour } = {}) {
-    const w = page(home, { url: `https://steamloopback.host/index.html?LANGUAGE=${language}` });
+function client(apps, { language = "english", calls, extra, rail = false, hour, html = home } = {}) {
+    const w = page(html, { url: `https://steamloopback.host/index.html?LANGUAGE=${language}` });
     Object.defineProperty(w, "opener", { value: steam(apps, calls, extra), configurable: true });
     if (rail) w.document.documentElement.classList.add("lumen-rail-on");
     if (hour != null) {
@@ -368,4 +373,27 @@ test("downloads appear and go away while the page is open", async () => {
     w.document.body.append(w.document.createElement("div"));
     await tick(30);
     assert.strictEqual(w.document.querySelector(".lumen-card--downloads"), null);
+});
+
+test("tags Steam's news list and the container of its shelves, whatever the language", async () => {
+    const w = client(games, { html: steamHome(), extra: extras() });
+    w.document.querySelector("[role=list]").setAttribute("aria-label", "Neuigkeiten");
+    load(w, "js/library-home.js");
+    await tick(30);
+    const news = w.document.querySelector(".lumen-news");
+    assert.ok(news);
+    assert.strictEqual(news.getAttribute("role"), "list");
+    assert.strictEqual(news.children.length, 5);
+    const shelves = w.document.querySelector(".lumen-shelves");
+    assert.ok(shelves);
+    assert.strictEqual(shelves.querySelector(":scope > .Focusable[data-id='3']").textContent, "My games");
+});
+
+test("lists that are not the news are not tagged", async () => {
+    const html = `<div role="list"><div role="listitem" class="Panel">a</div></div>${steamHome(2)}`;
+    const w = client(games, { html, extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.strictEqual(w.document.querySelectorAll(".lumen-news").length, 1);
+    assert.strictEqual(w.document.querySelector(".lumen-news").children.length, 2);
 });
