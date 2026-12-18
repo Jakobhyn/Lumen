@@ -150,4 +150,4 @@ div:has(> .BottomBar) {
     --lumen-float-cluster: calc(2 * 42px + min(360px, 40vw) + 2 * 12px + 32px);
 }
 
-.AppDetailsMain .Body.ScrollContainer.ScrollContainer { padding-bottom: 72px; }   /* 14 + 42 + 16 */
+.AppDetailsMain .ScrollContainer.ScrollContainer { padding-bottom: 72px; }   /* 14 + 42 + 16 */

@@ -8,6 +8,7 @@
 (() => {
     if (window.__lumenLibraryTrailer) return;
     window.__lumenLibraryTrailer = true;
+    const S = selector => window.LumenSel?.(selector) ?? selector;   // shared/names.js
 
     const cache = new Map();
     const noTrailer = new Set();
@@ -48,7 +49,7 @@
     // The button lives in the header's capsule, not in the picture itself:
     // the Classic header moves the picture with a transform, which would trap
     // the button under Steam's logo controls.
-    const holder = header => header.closest(".TopCapsule") ?? header;
+    const holder = header => header.closest(S(".TopCapsule")) ?? header;
 
     function toggleFor(header, manifest) {
         const button = document.createElement("button");
@@ -69,7 +70,7 @@
         return button;
     }
 
-    const appIdOf = img => (/\/(?:assets|apps)\/(\d+)\//.exec(img?.getAttribute("src") || "") || [])[1];
+    const appIdOf = img => (/\/(?:assets|apps|libraryhero)\/(\d+)\//.exec(img?.getAttribute("src") || "") || [])[1];
 
     async function trailerFor(appid) {
         if (!cache.has(appid)) {
@@ -160,8 +161,8 @@
     function update() {
         if (current && !current.isConnected) drop(current);
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const header = document.querySelector(".AppDetailsMain .HeaderBackgroundImage");
-        const appid = appIdOf(header?.querySelector(".ImgContainer img:not(.ImgBlur)"));
+        const header = document.querySelector(S(".AppDetailsMain .HeaderBackgroundImage"));
+        const appid = appIdOf(header?.querySelector(S(".ImgContainer img:not(.ImgBlur)")));
         if (!header || !appid) { shownFor = null; return; }
         if (appid === shownFor && noTrailer.has(appid)) return;
         // A new game, or Steam re-rendered the header and dropped what we added:

@@ -6,6 +6,7 @@
 (() => {
     if (window.__lumenStartup) return;
     window.__lumenStartup = true;
+    const S = selector => window.LumenSel?.(selector) ?? selector;   // shared/names.js
 
     // Steam creates the main window hidden while you are still signing in,
     // so the safety limit only counts while the window is visible.
@@ -15,7 +16,7 @@
     const HEADER_GRACE_MS = 2500;
 
     const hasHeader = () => !!document.querySelector(".ContentFrame .TopBar, .TopBar");
-    const hasLibrary = () => !!document.querySelector(".AppDetailsMain");
+    const hasLibrary = () => !!document.querySelector(S(".AppDetailsMain"));
 
     // Already drawn (the theme was loaded into a running Steam): nothing to cover.
     if (hasHeader() && hasLibrary()) return;

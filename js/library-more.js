@@ -6,6 +6,7 @@
 (() => {
     if (window.__lumenMore) return;
     window.__lumenMore = true;
+    const S = selector => window.LumenSel?.(selector) ?? selector;   // shared/names.js
 
     const language = new URLSearchParams(location.search).get("LANGUAGE");
     const moreLabels = { german: "Mehr", french: "Plus", spanish: "Más", italian: "Altro", dutch: "Meer", polish: "Więcej" };
@@ -25,7 +26,8 @@
     }
 
     const buildMore = scroller => button("lumen-more", `<span></span>${chevron("M3.5 6l4.5 4.5L12.5 6")}`, moreLabels[language] || "More", () => {
-        const content = scroller.querySelector(".ColumnContainer");
+        // The columns follow the links row (Steam names neither them nor the page body any more).
+        const content = scroller.querySelector(S(".LinksSection"))?.nextElementSibling;
         if (!content) return;
         const top = content.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 16;
         content.tabIndex = -1;
@@ -46,14 +48,14 @@
     const watched = new WeakSet();
 
     function mount() {
-        const page = document.querySelector(".AppDetailsMain");
-        const scroller = page?.querySelector(".Body.ScrollContainer");
+        const page = document.querySelector(S(".AppDetailsMain"));
+        const scroller = page?.querySelector(S(".ScrollContainer"));
         if (!scroller) return;
 
         // More is the last item of the links row; the CSS gives it its own
         // centred line there.
-        const links = scroller.querySelector(".LinksSection");
-        const row = links && (links.querySelector(".LinksSectionBody") ?? links);
+        const links = scroller.querySelector(S(".LinksSection"));
+        const row = links && (links.querySelector(S(".LinksSectionBody")) ?? links);
         if (row && !row.lastElementChild?.classList.contains("lumen-more")) {
             const more = scroller.querySelector(".lumen-more") ?? buildMore(scroller);
             scroller.querySelectorAll(".lumen-more").forEach(m => m !== more && m.remove());

@@ -6,6 +6,7 @@
 (() => {
     if (window.__lumenAchievementHover) return;
     window.__lumenAchievementHover = true;
+    const S = selector => window.LumenSel?.(selector) ?? selector;   // shared/names.js
 
     const GAP = 18;     // between pointer and card
     const MARGIN = 8;   // to the window's edges
@@ -21,8 +22,8 @@
     function place() {
         queued = false;
         if (!overAchievement) return;
-        for (const box of document.querySelectorAll(".HoverPosition")) {
-            if (!box.querySelector(".AppDetailsHover")) continue;
+        for (const box of document.querySelectorAll(S(".HoverPosition"))) {
+            if (!box.querySelector(S(".AppDetailsHover"))) continue;
             const { width, height } = box.getBoundingClientRect();
             let left = x + GAP;
             if (left + width > window.innerWidth - MARGIN) left = Math.max(MARGIN, x - GAP - width);
