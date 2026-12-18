@@ -71,6 +71,22 @@ html.lumen-rail-on .TopBar.TopBar .AccountMenu { display: none !important; }
 /* The Lumen settings button is in the rail too. */
 html.lumen-rail-on .TopBar.TopBar .lumen-settings-btn { display: none !important; }
 
+/* Add a Game, Downloads and Friends & Chat are in the rail, so the floating
+   bar drops them. The buttons stay in the DOM because the rail drives them
+   (js/side-rail.js); Add a Game is invisible and moved onto its rail button
+   so Steam's menu opens there. While something downloads, the progress pill
+   stays. */
+html.lumen-rail-on .BottomBar .FriendsButton.FriendsButton,
+html.lumen-rail-on .BottomBar .DownloadStatus > div:has(.Queue) {
+    display: none !important;
+}
+
+html.lumen-rail-on .BottomBar .AddGameButton.AddGameButton {
+    position: fixed;
+    opacity: 0;
+    pointer-events: none;
+}
+
 .lumen-rail {
     position: absolute;
     left: 0;
