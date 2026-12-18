@@ -65,3 +65,32 @@ The area should be calmer and have a rhythm: one thing is big, the rest is quiet
 - Tests (jsdom) for the shelf; fixtures as trimmed real markup.
 - Workflow: own branch from `main` and own PR (the current branch,
   `feat/rail-add-game`, has other uncommitted work and is not the base).
+
+## Findings (live spike, 2026-12-18)
+
+Measured on the running Steam client (library home, window `^Steam$`).
+
+- **The library home has no semantic class names in this Steam build.**
+  `.UpdatesContainer`, `.PartnerEventRowCapsule`, `.ShowcaseHeader`,
+  `.EventRowCarousel` match nothing; everything is hashed (`xxx-` suffix).
+  Stable hooks that do exist: `role="list"` / `role="listitem"`, `.Panel`,
+  `.Focusable`, `data-id` on shelf wrappers, `img` sources. The old
+  `UpdatesContainer`/`PartnerEventRowCapsule` rules in `client.css` and the
+  "no sidebar" inline mount in `js/library-home.js` are dead on this build
+  (not part of this change, to be raised with the user).
+- **News:** a `div[role=list][aria-label="What's New"]` (label is localized) is a
+  flex row of `.Panel[role=listitem]` cards (18 children, 5 visible). A CSS
+  grid on it works (two columns, first card spanning two rows, cards 4+
+  hidden). Its ancestor chain has a fixed 300px high clipping box, and each
+  card has a fixed 278x156 picture, so both must be overridden.
+- **Games:** the shelves sit in one container whose children are
+  `.Focusable[data-id]` blocks; "My games" is one of them. The
+  "Add shelf" row is a sibling above that container.
+
+**Decision.** The script tags the structure and CSS targets the tags:
+`js/library-home.js` adds `lumen-news` to the news list (the `role=list` whose
+items are `.Panel[role=listitem]` cards with a `clan` picture, found without
+using the localized label) and `lumen-shelves` to the parent of the
+`.Focusable[data-id]` blocks; the new shelf is inserted as the first child of
+`lumen-shelves`. CSS uses `.lumen-news`, `.lumen-shelves` and structural
+selectors for what lies inside a card.
