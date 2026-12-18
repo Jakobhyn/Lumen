@@ -728,8 +728,9 @@ a { color: inherit; }
 .game_page_autocollapse_ctn h2,
 .game_area_description h2 { color: var(--lumen-text-2) !important; border-color: var(--lumen-stroke) !important; }
 
-::-webkit-scrollbar { width: 6px; background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--lumen-stroke-strong); border-radius: 3px; }
+/* No scrollbars on store and community pages either; they still scroll with wheel, touch and keys. */
+* { scrollbar-width: none !important; }
+::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
 
 /* ---- Owned game: "In library" banner, play stats and the review form ---- */
 
