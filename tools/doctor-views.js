@@ -29,7 +29,8 @@ module.exports = [
     },
     {
         name: "store-app", url: `https://store.steampowered.com/app/${PUBLIC_APP}/`,
-        ready: `${webAt(`/app/${PUBLIC_APP}`)} && ${has("#appHubAppName")}`,
+        // the reviews come a few seconds after the page
+        ready: `${webAt(`/app/${PUBLIC_APP}`)} && ${has("#appHubAppName")} && ${has('#app_reviews_hash [data-featuretarget="appreviews"] [role="list"]')}`,
         anchors: { "store hero": has(".lumen-hero") },
     },
     { name: "search", url: "https://store.steampowered.com/search/", ready: has("#search_resultsRows") },

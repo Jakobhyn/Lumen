@@ -130,3 +130,13 @@ test("the doctor translates with this checkout's names.js and leaves the window'
     assert.strictEqual(w.eval(expression), 1);   // evaluating again must not redeclare anything
     assert.strictEqual(w.LumenSel(), "old");
 });
+
+test("the store app view waits for the reviews, which Steam renders late", () => {
+    const { ready } = require("../tools/doctor-views").find(v => v.name === "store-app");
+    const w = page('<div id="appHubAppName">Game</div><div id="app_reviews_hash"><div data-featuretarget="appreviews"></div></div>',
+        { url: "https://store.steampowered.com/app/4000/Garrys_Mod/" });
+    w.LumenSel = selector => selector;
+    assert.strictEqual(w.eval(ready), false);
+    w.document.querySelector("[data-featuretarget]").innerHTML = '<div role="list"></div>';
+    assert.strictEqual(w.eval(ready), true);
+});
