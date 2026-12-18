@@ -37,6 +37,20 @@ html.lumen-rail-on .ContentFrame > .BrowserWrapper > .Browser {
     clip-path: inset(0 round calc(var(--lumen-content-corner) - 1px));
 }
 
+/* Store and community pages are a native surface that the clip above cannot
+   reach. The page rounds itself: a fixed frame-colored border around a
+   rounded viewport covers the four corners and stays put while it scrolls.
+   Loaded into those pages through the Sidebar entry's "affects" in skin.json. */
+html.MillenniumWindow_SteamBrowser::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    border-radius: 11px;
+    box-shadow: 0 0 0 24px var(--lumen-frame);
+    pointer-events: none;
+    z-index: 2147483647;
+}
+
 /* The logo box spans the rail's width, right above it. */
 html.lumen-rail-on .TopBar.TopBar {
     padding-left: 0 !important;

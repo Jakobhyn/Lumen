@@ -1,4 +1,4 @@
-// js/library-home.js: the start page (greeting, Continue playing, friends, downloads, recently played).
+// js/library-home.js: the start page (greeting, Continue playing, recently played, downloads).
 const { test } = require("node:test");
 const assert = require("node:assert");
 const { page, load, tick } = require("./helpers");
@@ -140,29 +140,18 @@ test("without a name in the client the greeting stands alone", async () => {
     assert.strictEqual(text(w, ".lumen-home__greeting"), "Good evening");
 });
 
-test("friends online: the count, friends in a game first, and an empty state", async () => {
-    const w = client(games, { extra: extras() });
+test("downloads: absent when nothing loads and nothing was updated", async () => {
+    const w = client(games, { extra: extras({ downloadsStore: { CurrentViewingDownloadOverview: { update_appid: 0, update_state: "None" }, RecentlyCompleted: [], QueuedTransfers: [] } }) });
     load(w, "js/library-home.js");
     await tick(30);
-    assert.strictEqual(text(w, ".lumen-card--friends .lumen-card__count"), "3");
-    const names = [...w.document.querySelectorAll(".lumen-friend__name")].map(n => n.textContent);
-    assert.deepStrictEqual(names, ["Ann", "Bob", "Zed"]);
-    assert.strictEqual(w.document.querySelector(".lumen-friend__status--game").textContent, "Hades");
-    // Friends in a game are marked, so the page can colour them independent of the accent.
-    assert.deepStrictEqual([...w.document.querySelectorAll(".lumen-friend--playing .lumen-friend__name")].map(n => n.textContent), ["Ann", "Bob"]);
-    assert.strictEqual(w.document.querySelector(".lumen-friend__avatar").src, "https://avatars.steamstatic.com/hash-Ann_medium.jpg");
-
-    const none = client(games, { language: "german", extra: extras({ friendStore: { m_FriendsUIFriendStore: { self: {}, online_friends: [] } } }) });
-    load(none, "js/library-home.js");
-    await tick(30);
-    assert.strictEqual(text(none, ".lumen-card--friends .lumen-card__empty"), "Gerade ist niemand online");
+    assert.strictEqual(w.document.querySelector(".lumen-card--downloads"), null);
 });
 
-test("downloads: idle with recently updated games, then an active download with progress", async () => {
+test("downloads: recently updated games show without an idle line, then an active download with progress", async () => {
     const idle = client(games, { extra: extras() });
     load(idle, "js/library-home.js");
     await tick(30);
-    assert.strictEqual(text(idle, ".lumen-card--downloads .lumen-card__empty"), "Nothing downloading");
+    assert.strictEqual(idle.document.querySelector(".lumen-card--downloads .lumen-card__empty"), null);
     assert.deepStrictEqual([...idle.document.querySelectorAll(".lumen-updated__name")].map(n => n.textContent), ["App 7"]);
     assert.strictEqual(text(idle, ".lumen-updated__when"), "1 hour ago");
 
@@ -257,17 +246,6 @@ const library = [
     { appid: 60, display_name: "Backlog", app_type: 1, rt_last_time_played: 0, installed: false, rt_purchased_time: now - 86400 * 400 },
 ];
 
-test("library numbers: two weeks of play, installed with disk use, owned and not played yet", async () => {
-    const apps = library.map(a => ({ ...a }));
-    apps[1].minutes_playtime_last_two_weeks = 90;
-    const w = client(apps, { language: "german", extra: extras() });
-    load(w, "js/library-home.js");
-    await tick(30);
-    const tiles = [...w.document.querySelectorAll(".lumen-stat")].map(t => [t.querySelector(".lumen-stat__label").textContent, t.querySelector(".lumen-stat__value").textContent]);
-    assert.deepStrictEqual(tiles, [["Letzte 2 Wochen", "1,5 Std."], ["Installiert", "3"], ["In deiner Bibliothek", "4"], ["Noch nicht gespielt", "2"]]);
-    assert.strictEqual(text(w, ".lumen-stat__note"), "2 GB belegt");
-});
-
 test("the page takes the hero art as its backdrop", async () => {
     const w = client(games, { rail: true, extra: extras() });
     load(w, "js/library-home.js");
@@ -295,25 +273,6 @@ test("Steam starting on the store still opens the start page, after going to the
 
 const hoverOn = (w, el) => el.dispatchEvent(new w.MouseEvent("mouseenter"));
 
-test("hovering a friend shows more: status, the game and what you played of it", async () => {
-    const ann = { ...friend("Ann", "Hades"), current_game_rich_presence: "Biome: Tartarus", persona: { m_unGamePlayedAppID: 99 } };
-    const extra = extras({
-        friendStore: { m_FriendsUIFriendStore: { self: {}, online_friends: [ann, friend("Zed")] } },
-        appStore: { GetAppOverviewByAppID: id => (id === 99 ? { display_name: "Hades", minutes_playtime_forever: 600 } : { display_name: `App ${id}` }) },
-    });
-    const w = client(games, { extra });
-    load(w, "js/library-home.js");
-    await tick(30);
-    const rows = [...w.document.querySelectorAll(".lumen-friend")];
-    hoverOn(w, rows[0]);
-    const lines = [...w.document.querySelectorAll(".lumen-tip > div")].map(d => d.textContent);
-    assert.deepStrictEqual(lines, ["Ann", "Playing: Hades", "Biome: Tartarus", "You have played it for 10 h"]);
-    rows[0].dispatchEvent(new w.MouseEvent("mouseleave"));
-    assert.strictEqual(w.document.querySelector(".lumen-tip"), null);
-    hoverOn(w, rows[1]);
-    assert.deepStrictEqual([...w.document.querySelectorAll(".lumen-tip > div")].map(d => d.textContent), ["Zed", "Online"]);
-});
-
 test("hovering a recently played game shows when, how long and whether it is installed", async () => {
     const apps = games.map(g => ({ ...g }));
     apps[0].minutes_playtime_last_two_weeks = 120;
@@ -326,4 +285,87 @@ test("hovering a recently played game shows when, how long and whether it is ins
     assert.strictEqual(lines[0], "Older");
     assert.match(lines[1], /^Zuletzt gespielt: .+ \(letzten Monat\)$/);
     assert.deepStrictEqual(lines.slice(2), ["Gesamte Spielzeit: 10 Std.", "Letzte 2 Wochen: 2 Std.", "Installiert · 3 GB belegt"]);
+});
+
+test("the start page has no friends card and no numbers strip", async () => {
+    const w = client(games, { extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.ok(w.document.querySelector(".lumen-continue"));
+    for (const sel of [".lumen-card--friends", ".lumen-stats", ".lumen-friend"]) assert.strictEqual(w.document.querySelector(sel), null, sel);
+});
+
+// Fourteen games played in the last two weeks: the hero and the recent row take the first thirteen.
+const busy = [
+    ...library,
+    { appid: 70, display_name: "Also fresh", app_type: 1, rt_last_time_played: 0, installed: true },
+    { appid: 80, display_name: "Hidden fresh", app_type: 1, rt_last_time_played: 0, installed: true, visible_in_game_list: false },
+    { appid: 90, display_name: "Fresh tool", app_type: 4, rt_last_time_played: 0, installed: true },
+    ...Array.from({ length: 14 }, (_, i) => ({ appid: 100 + i, display_name: `Played ${i + 1}`, app_type: 1, rt_last_time_played: now - 86400 * (i + 1), installed: true })),
+];
+const readyNames = w => [...w.document.querySelectorAll(".lumen-recent--ready .lumen-recent__name")].map(n => n.textContent);
+
+test("ready to play lists installed games not shown above: never played first, then longest ago", async () => {
+    const w = client(busy, { extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.strictEqual(text(w, ".lumen-recent--ready .lumen-recent__title"), "Ready to play");
+    assert.deepStrictEqual(readyNames(w), ["Also fresh", "Fresh", "Older", "Played 14", "Played 13"]);
+    const lines = [...w.document.querySelectorAll(".lumen-recent--ready .lumen-recent__when")].map(n => n.textContent);
+    assert.deepStrictEqual(lines.slice(0, 3), ["Not played yet", "Not played yet", "last month"]);
+});
+
+test("ready to play never repeats the hero or the recent row", async () => {
+    const w = client(busy, { extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    const above = [text(w, ".lumen-continue__name"), ...[...w.document.querySelectorAll(".lumen-recent--played .lumen-recent__name")].map(n => n.textContent)];
+    assert.ok(above.length > 1);
+    assert.deepStrictEqual(readyNames(w).filter(n => above.includes(n)), []);
+});
+
+test("ready to play skips games that are not installed, tools and hidden games", async () => {
+    const w = client(busy, { extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    for (const name of ["Backlog", "Fresh tool", "Hidden fresh", "A tool", "Hidden"]) assert.ok(!readyNames(w).includes(name), name);
+});
+
+test("ready to play still shows with only one played game", async () => {
+    const w = client([games[1], { appid: 50, display_name: "Fresh", app_type: 1, rt_last_time_played: 0, installed: true }], { extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.strictEqual(w.document.querySelector(".lumen-recent--played"), null);
+    assert.deepStrictEqual(readyNames(w), ["Fresh"]);
+});
+
+test("ready to play is absent, without a heading, when nothing qualifies", async () => {
+    const w = client(games, { extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.strictEqual(w.document.querySelector(".lumen-recent--ready"), null);
+});
+
+test("ready to play speaks German", async () => {
+    const w = client(busy, { language: "german", extra: extras() });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.strictEqual(text(w, ".lumen-recent--ready .lumen-recent__title"), "Bereit zum Spielen");
+    assert.strictEqual(text(w, ".lumen-recent--ready .lumen-recent__when"), "Noch nicht gespielt");
+});
+
+test("downloads appear and go away while the page is open", async () => {
+    const extra = extras({ downloadsStore: { CurrentViewingDownloadOverview: { update_appid: 0, update_state: "None" }, RecentlyCompleted: [], QueuedTransfers: [] } });
+    const w = client(games, { extra });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.strictEqual(w.document.querySelector(".lumen-card--downloads"), null);
+    extra.downloadsStore.CurrentViewingDownloadOverview = { update_appid: 9, update_state: "Downloading", overall_percent_complete: 0.1, paused: false };
+    w.document.body.append(w.document.createElement("div"));
+    await tick(30);
+    assert.ok(w.document.querySelector(".lumen-card--downloads .lumen-download"));
+    extra.downloadsStore.CurrentViewingDownloadOverview = { update_appid: 0, update_state: "None" };
+    w.document.body.append(w.document.createElement("div"));
+    await tick(30);
+    assert.strictEqual(w.document.querySelector(".lumen-card--downloads"), null);
 });
