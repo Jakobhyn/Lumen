@@ -59,7 +59,7 @@ The trailer keeps playing behind the purchase panel. Scroll on to the media stri
 | **Downloads** | Hero card for the current download, queue as cards, *Smallest first*. |
 | **Store** | Cinematic game pages, the game's color on prices and buttons, one card per purchase option, a media viewer. The front page carousel and the hover box. |
 | **Friends list** | A dark header, a quiet tab row, plain group titles with hairlines and rounded hover rows. |
-| **Sign-in and startup** | A calm account chooser with round avatars and a Lumen loading screen while Steam starts. |
+| **Sign-in and startup** | A calm account chooser with round avatars and a Lumen startup screen while Steam starts: a star constellation with a greeting, or a quiet mark. |
 | **Header** | One row: the Lumen logo (it opens the Steam menu), back and forward, Store, Library, Community and profile, a game search in the middle, bell and avatar on the right. Optionally the tabs move into a slim **sidebar**. |
 | **Bottom bar** | Three round buttons in the bottom right corner: Add a Game, Downloads (a progress pill while downloading) and Friends & Chat. |
 | **Everything else** | Menus, dialogs, inputs and buttons in one style. |
@@ -88,7 +88,7 @@ The palette button in the header (or in the left rail) opens **Lumen's own page*
 | Colors | Accent | Game (default), Windows, Sky, Violet, Mint, Amber, Rose, Custom |
 | Window | Layout | Classic (default), Sidebar |
 | Window | Bottom bar | Floating (default), Classic |
-| Window | Startup screen | On (default), Off |
+| Window | Startup screen | Constellation (default): stars trace the mark over a greeting and your library numbers, Quiet: a mark and one line, Off |
 | Window | Trailer autoplay | On (default), Off: the picture stays still and a round button starts the trailer |
 | Library | Library page | Cinematic (default), Classic |
 | Library | Library trailer | On (default), Off |

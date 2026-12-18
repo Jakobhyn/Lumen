@@ -1,0 +1,2 @@
+/* Startup screen: Constellation (js/startup.js reads --lumen-startup). */
+:root { --lumen-startup: constellation; }
