@@ -405,3 +405,17 @@ test("Store trailer: Still has no video and no button", async () => {
     await tick();
     assert.strictEqual(heroToggle(w), null);
 });
+
+test("Steam's tag fitting is skipped while the tag row is hidden", async () => {
+    const w = page(store);
+    const fitted = [];
+    w.AdjustVisibleAppTags = ctn => fitted.push(ctn);
+    load(w, "store/hero.js");
+    await tick();
+    const row = rects => [{ getClientRects: () => rects }];
+    w.AdjustVisibleAppTags(row([]));
+    assert.strictEqual(fitted.length, 0, "a hidden row is not measured");
+    const visible = row([{}]);
+    w.AdjustVisibleAppTags(visible);
+    assert.deepStrictEqual(fitted, [visible]);
+});

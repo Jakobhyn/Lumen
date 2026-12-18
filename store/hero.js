@@ -39,6 +39,17 @@
         return e;
     };
 
+    // Steam fits its tag row to the width on every window resize. The cinematic
+    // page hides that row, where measuring is at its slowest: folding the
+    // friends column froze the page for about a second.
+    function skipHiddenTagFitting() {
+        const fit = window.AdjustVisibleAppTags;
+        if (typeof fit !== "function") return;
+        window.AdjustVisibleAppTags = row => {
+            if (row?.[0]?.getClientRects().length) fit(row);
+        };
+    }
+
     function build() {
         if (getComputedStyle(root).getPropertyValue("--lumen-hero").trim() === "classic") return giveUp();
         const page = document.querySelector(".game_page_background.game");
@@ -142,6 +153,7 @@
         top.before(hero, buildFacts());
         if (mediaSection) top.before(mediaSection);
         root.classList.add("lumen-hero-on");
+        skipHiddenTagFitting();
 
         // With the Game accent the page wears the game's own color.
         const art = still || trailer?.poster;
