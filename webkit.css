@@ -921,6 +921,9 @@ a { color: inherit; }
 }
 
 #review_create textarea.input_box {
+    /* Fill the widened column instead of leaving a gap before the options. */
+    flex: 1;
+    min-width: 0;
     background: var(--lumen-well) !important;
     border: 1px solid var(--lumen-stroke-strong) !important;
     border-radius: var(--lumen-radius-sm);

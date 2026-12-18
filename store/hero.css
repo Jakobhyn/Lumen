@@ -108,7 +108,7 @@ html.lumen-hero-on .game_page_background.game { padding-top: 0 !important; }
 /* Steam's page below the hero is a fixed 1200px column; widen it to Lumen's
    column. The left column (purchase, description, reviews) takes the extra
    room; the right column keeps its width. */
-html.lumen-hero-on .page_content_ctn :is(.page_content, .block_content, .queue_ctn, .queue_actions_ctn, .app_reviews_area, .steam_curators_block) {
+html.lumen-hero-on .page_content_ctn :is(.page_content, .block_content, .queue_ctn, .queue_actions_ctn, .app_reviews_area, .steam_curators_block, .game_area_play_stats) {
     width: var(--lumen-col) !important;
     max-width: none !important;
 }
