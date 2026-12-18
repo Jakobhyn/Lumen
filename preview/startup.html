@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumen startup screen (preview)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../client.css">
+<style>
+    body { margin: 0; background: var(--lumen-bg); color: var(--lumen-text); font: var(--lumen-fs-body) var(--lumen-font); }
+    .controls { position: fixed; right: 16px; bottom: 16px; z-index: 100001; display: flex; gap: 8px; }
+    .controls button { font: inherit; color: var(--lumen-text); background: var(--lumen-layer); border: 1px solid var(--lumen-layer-2); border-radius: 8px; padding: 8px 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+<!-- Stands in for Steam's shared context: name, library size, friends online. -->
+<script>
+    const params = new URLSearchParams(location.search);
+    if (params.get("mode") === "quiet") document.documentElement.style.setProperty("--lumen-startup", "quiet");
+    Object.defineProperty(window, "opener", { value: {
+        friendStore: { m_FriendsUIFriendStore: { self: { display_name: "NVHT" }, online_friends: new Array(12).fill({}) } },
+        collectionStore: { allAppsCollection: { allApps: new Array(4409).fill({ app_type: 1 }) } },
+    } });
+</script>
+<div class="ContentFrame" id="frame"></div>
+<div class="controls">
+    <button id="ready">Steam is ready</button>
+    <button id="again">Again</button>
+</div>
+<script src="../js/startup.js"></script>
+<script>
+    // "Steam is ready" adds what the script waits for: the header and the library.
+    document.getElementById("ready").onclick = () => {
+        document.getElementById("frame").innerHTML = '<div class="TopBar"></div><div class="AppDetailsMain"></div>';
+    };
+    document.getElementById("again").onclick = () => location.reload();
+</script>
+</body>
+</html>

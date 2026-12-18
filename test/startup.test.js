@@ -131,3 +131,38 @@ test("a language without wording falls back to English", () => {
     const w = sky(`<div class="ContentFrame"></div>`, { lang: "french", hour: 9 });
     assert.strictEqual(text(w, ".lumen-startup__greeting"), "Good morning");
 });
+
+// ---- The constellation scene ----
+
+const fs = require("node:fs");
+const path = require("node:path");
+
+test("the sky traces the mark", () => {
+    const stars = w => [...w.document.querySelectorAll(".lumen-startup__sky .lumen-startup__star")].map(s => [s.getAttribute("cx"), s.getAttribute("cy")].join(","));
+    const a = sky(`<div class="ContentFrame"></div>`);
+    const s = a.document.querySelector(".lumen-startup__sky");
+    assert.strictEqual(s.querySelectorAll(".lumen-startup__star--mark").length, 10);
+    assert.strictEqual(s.querySelectorAll(".lumen-startup__line").length, 10);
+    assert.ok(s.querySelectorAll(".lumen-startup__star:not(.lumen-startup__star--mark)").length >= 40);
+    const b = sky(`<div class="ContentFrame"></div>`);
+    assert.deepStrictEqual(stars(b), stars(a), "the same sky at every start");
+});
+
+test("finishing scatters before the overlay is gone", async () => {
+    const w = sky(`<div class="ContentFrame"></div>`);
+    const splash = w.document.querySelector(".lumen-startup");
+    w.document.querySelector(".ContentFrame").innerHTML = `<div class="TopBar"></div><div class="AppDetailsMain"></div>`;
+    await tick(30);
+    assert.ok(splash.classList.contains("is-done"), "set at once, the animation never waits");
+    await tick(100);
+    assert.ok(w.document.querySelector(".lumen-startup"), "still there during the fade");
+    await tick(900);
+    assert.strictEqual(w.document.querySelector(".lumen-startup"), null);
+});
+
+test("reduced motion is handled in the CSS", () => {
+    const css = fs.readFileSync(path.join(__dirname, "..", "client.css"), "utf8");
+    const block = css.match(/@media \(prefers-reduced-motion: reduce\) \{[^@]*?\.lumen-startup__star[^@]*?\}\s*\}/);
+    assert.ok(block, "a reduced-motion block for the stars");
+    assert.match(block[0], /\.lumen-startup__line/);
+});
