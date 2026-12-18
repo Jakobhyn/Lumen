@@ -1384,7 +1384,7 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 /* The boxes around the list stop clipping it at Steam's fixed height. */
 div:has(> .lumen-news),
-:has(.lumen-news):not(:has(.lumen-shelves)) {
+div:has(.lumen-news):not(:has(.lumen-shelves)) {
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
