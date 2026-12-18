@@ -1456,6 +1456,88 @@ div:has(> .lumen-news),
 .lumen-news > .Panel > :nth-child(2) > :last-child { width: 100% !important; height: 100% !important; }
 .lumen-news > .Panel > :nth-child(2) img { width: 100% !important; height: 100% !important; object-fit: cover; }
 
+/* ---- Library home: "Recently played" shelf (js/library-home.js, shelf()) ---- */
+
+.lumen-shelf {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0 0 32px;
+    font-family: var(--lumen-font);
+}
+
+.lumen-shelf__title { margin: 0; color: var(--lumen-text); font: 600 var(--lumen-fs-section)/24px var(--lumen-font-display); }
+
+.lumen-shelf__row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 220px));
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lumen-shelf__item { position: relative; min-width: 0; }
+
+.lumen-shelf__game {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--lumen-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.lumen-shelf__cover {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius);
+    background: var(--lumen-layer-2);
+    object-fit: cover;
+    transition: border-color var(--lumen-dur-fast) ease;
+}
+
+.lumen-shelf__game:hover .lumen-shelf__cover { border-color: var(--lumen-stroke-strong); }
+.lumen-shelf__game:focus-visible { outline: var(--lumen-focus-ring); outline-offset: var(--lumen-focus-offset); }
+
+.lumen-shelf__name,
+.lumen-shelf__when { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 18px; }
+.lumen-shelf__name { font-size: var(--lumen-fs-body); font-weight: 600; }
+.lumen-shelf__when { color: var(--lumen-text-3); font-size: var(--lumen-fs-small); line-height: 16px; }
+
+/* Play shows on the cover's lower edge when the game is hovered or focused. */
+.lumen-shelf__play {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 44px;
+    height: 32px;
+    border: 0;
+    border-radius: var(--lumen-radius);
+    background: var(--lumen-accent);
+    color: var(--lumen-on-accent);
+    font: 600 var(--lumen-fs-body)/32px var(--lumen-font);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--lumen-dur-fast) ease, background var(--lumen-dur-fast) ease;
+}
+
+.lumen-shelf__item:hover .lumen-shelf__play,
+.lumen-shelf__item:focus-within .lumen-shelf__play { opacity: 1; }
+.lumen-shelf__play:hover { background: var(--lumen-accent-hover); }
+.lumen-shelf__play:focus-visible { outline: var(--lumen-focus-ring); outline-offset: var(--lumen-focus-offset); }
+
+/* Steam's own shelves (My games and the like) are the archive: a little
+   smaller, so the news and the shelf above lead the page. The covers are laid
+   out by Steam, so the whole shelf is scaled rather than resized. */
+.lumen-shelves > .Focusable[data-id] { zoom: 0.85; }
+
 /* ---- Library home: "Continue playing" banner (js/library-home.js) ---- */
 
 .lumen-continue {
