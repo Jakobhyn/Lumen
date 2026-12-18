@@ -1,14 +1,15 @@
 /* Lumen: store browsing (front page carousel and the game hover box).
    Loaded on every store page; the hover box appears on most of them. */
 
-/* Charts and wishlist share the React StoreTemplate shell. */
+/* Charts and wishlist share the React StoreTemplate shell. Its blocks are found
+   by their structure: Steam's class names there change with its builds. */
 html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; }
 
-#StoreTemplate .WCG-2-OYepA-:has(> [role="navigation"]) {
+#StoreTemplate div:has(> [role="navigation"] [role="search"]) {
     background: transparent !important;
 }
 
-#StoreTemplate .WCG-2-OYepA- > [role="navigation"] {
+#StoreTemplate div:has(> [role="navigation"] [role="search"]) > [role="navigation"] {
     box-sizing: border-box;
     background: var(--lumen-glass) !important;
     backdrop-filter: blur(24px);
@@ -17,44 +18,46 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
     box-shadow: var(--lumen-shadow);
 }
 
-#StoreTemplate .WCG-2-OYepA- [role="navigation"] button[role="button"] {
+#StoreTemplate div:has(> [role="navigation"] [role="search"]) [role="navigation"] button[role="button"] {
     border-radius: var(--lumen-radius-control);
     color: var(--lumen-text-2);
 }
 
-#StoreTemplate .WCG-2-OYepA- [role="navigation"] button[role="button"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
+#StoreTemplate div:has(> [role="navigation"] [role="search"]) [role="navigation"] button[role="button"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
     background: var(--lumen-card-hover) !important;
     color: var(--lumen-text);
 }
 
-#StoreTemplate .WCG-2-OYepA- [role="search"] {
+#StoreTemplate div:has(> [role="navigation"] [role="search"]) [role="search"] {
     border-radius: var(--lumen-radius-control);
     box-shadow: inset 0 0 0 1px var(--lumen-stroke);
 }
 
-#StoreTemplate .WCG-2-OYepA- .eyl2vUlQWEs- {
+/* the open menu panel */
+#StoreTemplate div:has(> [role="navigation"] [role="search"]) > [role="navigation"] + div > div > div > div {
     background: var(--lumen-layer) !important;
     border-radius: var(--lumen-radius);
     box-shadow: var(--lumen-shadow);
 }
 
-#StoreTemplate .WCG-2-OYepA- .uQeikjci8I0- {
+/* its column of quick links */
+#StoreTemplate div:has(> [role="navigation"] [role="search"]) div:has(> div > a[href*="/explore/new/"]) {
     background: var(--lumen-card) !important;
     border-radius: var(--lumen-radius-control);
 }
 
 /* The chart overview and ranked rows use distinct Steam gradients. */
-#StoreTemplate .-IN79XL9SlI- { background: var(--lumen-bg) !important; }
+#StoreTemplate div:has(> div > div > a[href$="/charts/"]) { background: var(--lumen-bg) !important; }
 
-#StoreTemplate ._6-rISlJoUe0- {
+#StoreTemplate tbody > tr:has(a[href*="/app/"]) {
     background: var(--lumen-layer) !important;
     border-radius: var(--lumen-radius-control);
 }
 
-#StoreTemplate ._6-rISlJoUe0-:hover { background: var(--lumen-layer-2) !important; }
+#StoreTemplate tbody > tr:has(a[href*="/app/"]):hover { background: var(--lumen-layer-2) !important; }
 
 /* The React cart uses a separate blue glow for its license panel. */
-#StoreTemplate .nfxC9n3FRVE- {
+#StoreTemplate div:has(> img + div a[href*="/subscriber_agreement"]) {
     background: var(--lumen-layer) !important;
     border-radius: var(--lumen-radius);
     box-shadow: inset 0 0 0 1px var(--lumen-stroke);

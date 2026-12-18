@@ -176,11 +176,16 @@ body:has(#BG_top_workshop) :is(.searchApps, .primary_panel, .announcement.detail
 }
 
 /* React Workshop results and Market controls live in CommunityTemplate. */
-#CommunityTemplate :is(.FNhAUA3fabk-, .vPhrHDFfH0U-, .eDVdMzW4Ol4-) {
+/* the Market's two header bands and their glow, and the hub's title bar */
+#CommunityTemplate div:has(> div[aria-hidden="true"] + div[aria-hidden="true"]),
+#CommunityTemplate div:has(> div[aria-hidden="true"] + div[aria-hidden="true"]) > div:first-child > div:first-child:empty,
+#CommunityTemplate div:has(> div > a[href*="/app/"] > h1) {
     background-image: none !important;
 }
 
-#CommunityTemplate :is(.gFSdAS--WPM-, .UNowfeldbNg-) {
+/* result cards: the Workshop's are found by their picture and star rating */
+#CommunityTemplate .gFSdAS--WPM-,
+#CommunityTemplate div:has(> .aspectratio_square + div > div + .tool-tip-source) {
     background: var(--lumen-layer) !important;
     border-radius: var(--lumen-radius);
     box-shadow: inset 0 0 0 1px var(--lumen-stroke);
@@ -191,12 +196,13 @@ body:has(#BG_top_workshop) :is(.searchApps, .primary_panel, .announcement.detail
     border-radius: var(--lumen-radius);
 }
 
-html:has(#CommunityTemplate) :is(.PwGZnF9BFA8-, [role="listbox"]._-1PRvvg35hk-) {
+html:has(#CommunityTemplate) .PwGZnF9BFA8-,
+html:has(#CommunityTemplate) [role="listbox"] {
     background: var(--lumen-layer) !important;
     border-radius: var(--lumen-radius-control);
 }
 
-html:has(#CommunityTemplate) [role="listbox"]._-1PRvvg35hk- {
+html:has(#CommunityTemplate) [role="listbox"] {
     box-shadow: var(--lumen-shadow);
 }
 
@@ -1163,7 +1169,7 @@ body.v6 .block h2:not([class]) {
 
 /* Feature list and link rows in the right column */
 #category_block .game_area_details_specs_ctn:is(:hover, :focus-visible) .label,
-#category_block [data-featuretarget="store-sidebar-controller-support-info"] :is(a, .GMZfIVrEZB0-):is(:hover, :focus-visible) > :last-child {
+#category_block [data-featuretarget="store-sidebar-controller-support-info"] a:is(:hover, :focus-visible) > :last-child {
     /* The recolor script may already have set an inline background-color. */
     background-image: linear-gradient(var(--lumen-card-hover), var(--lumen-card-hover)) !important;
     background-color: var(--lumen-layer) !important;
@@ -1234,7 +1240,8 @@ body.v6 .block h2:not([class]) {
     background: var(--lumen-card-hover);
 }
 
-/* The current React review view uses hashed classes under app_reviews_hash. */
+/* The React review view. Its blocks are found by their structure under
+   app_reviews_hash: Steam's class names there change with its builds. */
 #app_reviews_hash .wehiQWmhkMM- ._4rFF1L9jPC8- {
     background: var(--lumen-layer) !important;
     border-radius: var(--lumen-radius);
@@ -1245,7 +1252,7 @@ body.v6 .block h2:not([class]) {
     background: linear-gradient(transparent, var(--lumen-layer)) !important;
 }
 
-#app_reviews_hash .dAKtJif-TvE- {
+#app_reviews_hash div:has(> h2 + span) {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
@@ -1253,17 +1260,19 @@ body.v6 .block h2:not([class]) {
     padding-block: 0 12px;
 }
 
-#app_reviews_hash .dAKtJif-TvE- > h2 { margin: 0; }
+#app_reviews_hash div:has(> h2 + span) > h2 { margin: 0; }
 
-#app_reviews_hash .d57g2l1FXWk- { gap: 8px; }
+#app_reviews_hash div:has(> h2 + span) + div { gap: 8px; }
 
-#app_reviews_hash :is(.PwTlk5b4Rh0-, ._3tTNLTWh51g-) {
+/* the score boxes */
+#app_reviews_hash div:has(> h2 + span) + div div:has(> div > .Focusable + span),
+#app_reviews_hash div:has(> h2 + span) + div div:has(> span + .Focusable > span) {
     background: var(--lumen-frame) !important;
     border-radius: var(--lumen-radius-control);
     box-shadow: inset 0 0 0 1px var(--lumen-stroke);
 }
 
-#app_reviews_hash .nS3iAoyO-XI- {
+#app_reviews_hash [role="list"]:has(> [role="listitem"]) {
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 8px;
@@ -1272,22 +1281,22 @@ body.v6 .block h2:not([class]) {
     border-radius: var(--lumen-radius);
 }
 
-#app_reviews_hash .nS3iAoyO-XI- .SnXunF8fARU-,
-#app_reviews_hash .-bZGagXXE64- button {
+#app_reviews_hash [role="list"]:has(> [role="listitem"]) > [role="listitem"] > button,
+#app_reviews_hash [role="list"]:has(> [role="listitem"]) + div:has(> div:first-child + button) button {
     border-radius: var(--lumen-radius-control);
 }
 
-#app_reviews_hash .-bZGagXXE64- button {
+#app_reviews_hash [role="list"]:has(> [role="listitem"]) + div:has(> div:first-child + button) button {
     background: var(--lumen-frame) !important;
     box-shadow: inset 0 0 0 1px var(--lumen-stroke-strong);
 }
 
-#app_reviews_hash .nS3iAoyO-XI- .SnXunF8fARU-:is(:hover, :focus-visible),
-#app_reviews_hash .-bZGagXXE64- button:is(:hover, :focus-visible) {
+#app_reviews_hash [role="list"]:has(> [role="listitem"]) > [role="listitem"] > button:is(:hover, :focus-visible),
+#app_reviews_hash [role="list"]:has(> [role="listitem"]) + div:has(> div:first-child + button) button:is(:hover, :focus-visible) {
     background: var(--lumen-layer) !important;
 }
 
-#app_reviews_hash .dXmWkYet5kI- > button {
+#app_reviews_hash [role="list"]:has(> [role="listitem"]) > div:not([role="listitem"]) > button {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -1298,7 +1307,7 @@ body.v6 .block h2:not([class]) {
     border-radius: var(--lumen-radius-control);
 }
 
-#app_reviews_hash .dXmWkYet5kI- > button:is(:hover, :focus-visible) {
+#app_reviews_hash [role="list"]:has(> [role="listitem"]) > div:not([role="listitem"]) > button:is(:hover, :focus-visible) {
     background: var(--lumen-layer) !important;
 }
 
