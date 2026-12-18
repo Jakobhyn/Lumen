@@ -13,8 +13,8 @@
     const enabled = () => cssVar("--lumen-rail") === "on" && cssVar("--lumen-header") === "compact";
     const de = (new URLSearchParams(location.search).get("LANGUAGE") || "english") === "german";
     const L = de
-        ? { start: "Start", downloads: "Downloads", friends: "Freunde & Chat", lumen: "Lumen-Einstellungen", settings: "Einstellungen" }
-        : { start: "Start", downloads: "Downloads", friends: "Friends & Chat", lumen: "Lumen settings", settings: "Settings" };
+        ? { start: "Start", add: "Spiel hinzufügen", downloads: "Downloads", friends: "Freunde & Chat", lumen: "Lumen-Einstellungen", settings: "Einstellungen" }
+        : { start: "Start", add: "Add a game", downloads: "Downloads", friends: "Friends & Chat", lumen: "Lumen settings", settings: "Settings" };
 
     const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const ICONS = {
@@ -23,6 +23,7 @@
         store: svg('<path d="M5.5 8h13l-1 11.5a1.5 1.5 0 0 1-1.5 1.5H8a1.5 1.5 0 0 1-1.5-1.5Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>'),
         community: svg('<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="8" r="2.6"/><path d="M16 13.2a4.6 4.6 0 0 1 4.5 4.8"/>'),
         profile: svg('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>'),
+        add: svg('<path d="M12 5v14"/><path d="M5 12h14"/>'),
         downloads: svg('<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>'),
         friends: svg('<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V15h0a2 2 0 0 1-2-2Z"/>'),
         lumen: svg('<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4Z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>'),
@@ -36,12 +37,26 @@
 
     function steam() { return window.opener || window; }
 
+    // Steam's Add a Game menu opens at its own button. That button stays in the
+    // DOM (invisible, see side-rail.css); it is moved onto the rail button first
+    // so the menu opens there.
+    function addGame() {
+        const src = document.querySelector(".BottomBar .AddGameButton");
+        const at = document.querySelector('.lumen-rail__btn[data-key="add"]')?.getBoundingClientRect();
+        if (!src) return;
+        if (at) {
+            Object.assign(src.style, { left: at.left + "px", top: at.top + "px", width: at.width + "px", height: at.height + "px" });
+        }
+        src.click();
+    }
+
     function act(key) {
         // Start is a page above the rest; any other button leaves it.
         if (key === "start") { window.LumenSettings?.close(); return window.LumenStart?.toggle(); }
         window.LumenStart?.close();
         const i = TABS.indexOf(key);
         if (i >= 0) return tabs()[i]?.querySelector(".MenuButton")?.click();
+        if (key === "add") return addGame();
         if (key === "downloads") return steam().SteamUIStore?.Navigate("/library/downloads");
         if (key === "friends") return document.getElementById("lumen-friends-dock") && window.__lumenFriendsDock?.toggle ? window.__lumenFriendsDock.toggle() : document.querySelector(".FriendsButton")?.click();
         if (key === "lumen") return window.LumenSettings?.toggle();
@@ -67,7 +82,7 @@
         TOP.forEach(k => top.append(button(k)));
         const bottom = document.createElement("div");
         bottom.className = "lumen-rail__group";
-        ["downloads", "friends", "lumen", "settings"].forEach(k => bottom.append(button(k)));
+        ["add", "downloads", "friends", "lumen", "settings"].forEach(k => bottom.append(button(k)));
         rail.append(top, bottom);
         return rail;
     }

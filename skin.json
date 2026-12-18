@@ -90,7 +90,8 @@
                 "Sidebar": {
                     "TargetCss": {
                         "affects": [
-                            "^(Steam|Steam Games List)$"
+                            "^(Steam|Steam Games List)$",
+                            "^https://((store|help)\\.steampowered|steamcommunity)\\.com/.*"
                         ],
                         "src": "options/side-rail.css"
                     }

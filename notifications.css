@@ -1,44 +1,93 @@
-/* Steam's DesktopToastPopup and FriendInGameAppColor CSS modules. */
-._1OOQPJx0nCNP9ME9toCmV7:has(._10165iFPxrqzt0kfV00tbu) {
+/* Steam's notification toasts: one small window per toast
+   (notificationtoasts_<n>_desktop). Toast class names are hashed and every
+   kind of toast has its own markup, so these rules follow the structure
+   that all of them share:
+
+     #popup_target > div            the card
+       > div:first-child            a Steam logo watermark
+       > .Panel                     the content (icon, header row, body)
+
+   A text column is a row of labels followed by a body line. */
+
+/* ---- Card ---- */
+#popup_target > div {
+    position: relative;
+    overflow: hidden;
     background: var(--lumen-layer) !important;
     border-radius: var(--lumen-radius);
     box-shadow: inset 0 0 0 1px var(--lumen-stroke-strong);
     font-family: var(--lumen-font);
+    color: var(--lumen-text-2);
+    transition: background-color var(--lumen-dur-fast) ease;
 }
 
-._1OOQPJx0nCNP9ME9toCmV7:has(._10165iFPxrqzt0kfV00tbu):hover {
+#popup_target > div:hover {
     background: var(--lumen-layer-2) !important;
 }
 
-._1OOQPJx0nCNP9ME9toCmV7:has(._10165iFPxrqzt0kfV00tbu)::before,
-._1OOQPJx0nCNP9ME9toCmV7:has(._10165iFPxrqzt0kfV00tbu) > ._3RkGkNRNheAkoRA3migph5 {
+#popup_target > div > div:first-child {
     display: none;
 }
 
-/* DesktopToastTemplate, StandardLogoDimensions and AvatarStatus. */
-._2NdiftmP-B3C4LPWnNGTCB:has(._10165iFPxrqzt0kfV00tbu) ._1VRx9qVxigUC4qeM0NWNMR {
+/* Time left: a thin accent line that runs out over the toast's duration. */
+#popup_target > div::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--lumen-accent);
+    transform-origin: left;
+    animation: lumen-toast-timer var(--toast-duration, 5s) linear forwards;
+    pointer-events: none;
+}
+
+@keyframes lumen-toast-timer {
+    to { transform: scaleX(0); }
+}
+
+/* ---- Content ---- */
+#popup_target .Panel {
+    background: transparent !important;
+    color: var(--lumen-text-2);
+}
+
+#popup_target .Panel img {
     border-radius: var(--lumen-radius);
-    outline: 1px solid var(--lumen-accent);
-    overflow: hidden;
 }
 
-._2NdiftmP-B3C4LPWnNGTCB:has(._10165iFPxrqzt0kfV00tbu) ._1iutOH026zK2dbpsMFDmMm.ingame {
-    display: none;
+/* Icon tile. */
+#popup_target .Panel div:has(> svg:only-child) {
+    border-radius: var(--lumen-radius);
+    color: var(--lumen-text-2);
 }
 
-/* IngameTitle, Body and FriendInGameAppColor. */
-._2NdiftmP-B3C4LPWnNGTCB .rN6p14MiFEoCZvdjnfpgQ {
+#popup_target .Panel svg {
+    color: var(--lumen-text-2);
+    fill: currentcolor;
+}
+
+/* Text: labels sit in a row (or straight in the panel), the body line
+   follows the row. */
+#popup_target .Panel div:has(> div) > div:not(:has(*)) {
     color: var(--lumen-text);
     font: 600 var(--lumen-fs-body)/16px var(--lumen-font);
     letter-spacing: normal;
+    text-transform: none;
 }
 
-._2NdiftmP-B3C4LPWnNGTCB:has(._10165iFPxrqzt0kfV00tbu) ._3JT9UI68R_-oZc63_NRIcA {
-    color: var(--lumen-text-2);
+/* Timestamp or value next to the title. */
+#popup_target .Panel div:has(> div) > div:not(:has(*)) + div:not(:has(*)) {
+    color: var(--lumen-text-3);
     font: 400 var(--lumen-fs-small)/16px var(--lumen-font);
 }
 
-._2NdiftmP-B3C4LPWnNGTCB ._10165iFPxrqzt0kfV00tbu {
-    color: var(--lumen-selection-ink);
-    font: 600 var(--lumen-fs-small)/16px var(--lumen-font);
+#popup_target .Panel div:has(> div) + div:not(:has(*)) {
+    color: var(--lumen-text-2);
+    font: 400 var(--lumen-fs-small)/16px var(--lumen-font);
+    letter-spacing: normal;
+}
+
+#popup_target .Panel div:has(> div) > div:not(:has(*)) ~ svg,
+#popup_target .Panel div:has(> div) svg {
+    color: var(--lumen-text-3);
 }
