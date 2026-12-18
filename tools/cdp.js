@@ -6,8 +6,9 @@
 //   node cdp.js click <target> <x> <y>   (a real mouse click at CSS pixels)
 // <target> matches a window title, else its URL: "^Steam$" is an exact
 // match, anything else matches as a substring ("store.steampowered.com/app").
+// tools/doctor.js uses the functions; LUMEN_CDP points them at another port.
 const fs = require("fs");
-const [cmd, match, arg, arg2] = process.argv.slice(2);
+const BASE = process.env.LUMEN_CDP || "http://127.0.0.1:8080";
 
 function matcher(pattern) {
   const exact = /^\^(.*)\$$/.exec(pattern);
@@ -15,7 +16,7 @@ function matcher(pattern) {
 }
 
 async function targets() {
-  return (await (await fetch("http://127.0.0.1:8080/json")).json()).filter(t => t.webSocketDebuggerUrl);
+  return (await (await fetch(`${BASE}/json`)).json()).filter(t => t.webSocketDebuggerUrl);
 }
 
 function session(wsUrl) {
@@ -26,7 +27,7 @@ function session(wsUrl) {
   return new Promise((res, rej) => { ws.onopen = () => res({ send, close: () => ws.close() }); ws.onerror = rej; });
 }
 
-(async () => {
+async function main([cmd, match, arg, arg2]) {
   const list = await targets();
   if (cmd === "list") { for (const t of list) console.log(`${t.type.padEnd(8)} ${JSON.stringify(t.title).slice(0, 60).padEnd(60)} ${t.url.slice(0, 110)}`); return; }
   const hit = matcher(match);
@@ -53,4 +54,7 @@ function session(wsUrl) {
     console.log("clicked", at.x, at.y);
   }
   s.close();
-})().catch(e => { console.error(String(e)); process.exit(1); });
+}
+
+module.exports = { targets, session, matcher };
+if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(String(e)); process.exit(1); });
