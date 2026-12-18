@@ -112,9 +112,9 @@ textarea:placeholder-shown { font-style: normal !important; }
 
 .SuperNavMenu.Selected .MenuButton,
 .SuperNavMenu .MenuButton.Selected {
-    background: var(--lumen-selection);
+    background: var(--lumen-accent-fade), var(--lumen-selection);
     color: var(--lumen-selection-ink) !important;
-    box-shadow: none !important;
+    box-shadow: inset 0 0 0 1px var(--lumen-accent-edge) !important;
 }
 
 /* Steam's own underline under the active tab */
@@ -429,7 +429,7 @@ textarea:placeholder-shown { font-style: normal !important; }
 }
 
 .AppDetailsMain .GameStatIcon svg,
-.AppDetailsMain .GameStat svg { color: var(--lumen-text-2) !important; }
+.AppDetailsMain .GameStat svg { color: var(--lumen-pastel) !important; }
 
 .AppDetailsMain .PlayButton {
     min-width: 150px !important;
@@ -1419,8 +1419,8 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
 }
 
 .lumen-news > .Panel:hover {
-    background: var(--lumen-layer-2);
-    border-color: color-mix(in srgb, var(--lumen-accent) 32%, var(--lumen-stroke));
+    background: var(--lumen-accent-fade), var(--lumen-layer-2);
+    border-color: var(--lumen-accent-edge);
 }
 
 .lumen-news > .Panel:focus-within { border-color: var(--lumen-accent); }
@@ -1492,7 +1492,7 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
 
 .lumen-news > .Panel > :nth-child(4) img { border-radius: var(--lumen-radius-sm); }
 .lumen-news > .Panel > :nth-child(4) span {
-    color: color-mix(in srgb, #57cbde 68%, var(--lumen-accent)) !important;
+    color: var(--lumen-pastel) !important;
     font: 500 var(--lumen-fs-small)/18px var(--lumen-font);
 }
 
@@ -1554,7 +1554,8 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
     transition: border-color var(--lumen-dur-fast) ease;
 }
 
-.lumen-shelf__game:hover .lumen-shelf__cover { border-color: var(--lumen-stroke-strong); }
+.lumen-shelf__game:hover .lumen-shelf__cover { border-color: var(--lumen-pastel); }
+.lumen-shelf__item:is(:hover, :focus-within) .lumen-shelf__name { color: var(--lumen-pastel); }
 .lumen-shelf__game:focus-visible { outline: var(--lumen-focus-ring); outline-offset: var(--lumen-focus-offset); }
 
 .lumen-shelf__name,
@@ -1672,7 +1673,7 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) { border-bottom-width: 0 !importa
 /* The card that opens when the pointer rests on a game: the same glass card as
    the tips elsewhere in Lumen. The root is the div with the blurred art
    (`input + img`) first and the text second. */
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) {
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) {
     overflow: hidden;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius-panel) !important;
@@ -1682,14 +1683,14 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
     font-family: var(--lumen-font);
 }
 
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:first-child { display: none; }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) { padding: 4px 12px 12px; box-sizing: border-box; }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) > * { padding-inline: 0 !important; margin-inline: 0 !important; }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) > div:first-child * { padding-inline: 0 !important; }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) > div:last-child { padding-inline: 4px !important; }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) > div:nth-child(2) { overflow: hidden; border-radius: var(--lumen-radius-sm); }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) > div:first-child * { color: var(--lumen-text) !important; font: 600 var(--lumen-fs-body)/18px var(--lumen-font) !important; }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) > div:nth-child(n+3) * { color: var(--lumen-text-2) !important; font-size: var(--lumen-fs-small) !important; line-height: 16px !important; }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:first-child { display: none; }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) { padding: 4px 12px 12px; box-sizing: border-box; }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) > * { padding-inline: 0 !important; margin-inline: 0 !important; }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) > div:first-child * { padding-inline: 0 !important; }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) > div:last-child { padding-inline: 4px !important; }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) > div:nth-child(2) { overflow: hidden; border-radius: var(--lumen-radius-sm); }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) > div:first-child * { color: var(--lumen-text) !important; font: 600 var(--lumen-fs-body)/18px var(--lumen-font) !important; }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) > div:nth-child(n+3) * { color: var(--lumen-text-2) !important; font-size: var(--lumen-fs-small) !important; line-height: 16px !important; }
 
 /* ---- Library home: "Continue playing" banner (js/library-home.js) ---- */
 
@@ -1895,7 +1896,7 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 .lumen-download__info { display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0; }
 .lumen-download__art { width: 120px; height: 56px; flex: none; border-radius: var(--lumen-radius); background: var(--lumen-layer-2); object-fit: cover; }
 .lumen-download__name { font: 600 var(--lumen-fs-body)/18px var(--lumen-font); }
-.lumen-download__meta { color: var(--lumen-text-3); font-size: var(--lumen-fs-small); line-height: 16px; }
+.lumen-download__meta { color: var(--lumen-pastel); font-size: var(--lumen-fs-small); line-height: 16px; }
 .lumen-download__bar { height: 6px; border-radius: var(--lumen-radius-pill); background: var(--lumen-layer-2); overflow: hidden; }
 .lumen-download__fill { display: block; height: 100%; border-radius: inherit; background: var(--lumen-accent); }
 
@@ -1985,8 +1986,8 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 .lumen-tip,
 .AppPortraitHover,
 .HoverPosition .AppDetailsHover {
-    background: var(--lumen-layer) !important;
-    border: 1px solid var(--lumen-stroke-strong);
+    background: var(--lumen-accent-fade), var(--lumen-layer) !important;
+    border: 1px solid var(--lumen-accent-edge);
     border-radius: var(--lumen-radius);
     box-shadow: var(--lumen-shadow-pop);
     color: var(--lumen-text);
@@ -2055,7 +2056,7 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
     width: 14px;
     height: 14px;
     margin-top: 2px;
-    background: var(--lumen-text-2);
+    background: var(--lumen-pastel);
     mask: var(--lumen-tip-icon) center / contain no-repeat;
 }
 
@@ -2066,9 +2067,8 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 .lumen-tip__line:nth-child(3),
 .AppPortraitHover .ScreenshotCrossfade + div + div > div:has(> div:nth-child(3)) > div:last-child,
 .AppDetailsHover .AchievementGlobalPercentage {
-    --lumen-tip-highlight: color-mix(in srgb, #57cbde 68%, var(--lumen-accent));
-    color: var(--lumen-tip-highlight) !important;
-    -webkit-text-fill-color: var(--lumen-tip-highlight);
+    color: var(--lumen-pastel) !important;
+    -webkit-text-fill-color: var(--lumen-pastel);
     font-weight: 500;
 }
 
@@ -2329,9 +2329,140 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 
 .DownloadsPage .TopSection .HoverRing { display: none; }
 
-/* Steam's blue network bars and legend in the accent */
-.DownloadsPage .DownloadGraph .GraphBarDownload { fill: color-mix(in srgb, var(--lumen-accent) 55%, transparent) !important; }
-.DownloadsPage .LegendBox.Network svg { color: var(--lumen-accent) !important; }
+/* Download activity. Keep title art clear of the graph and its hit targets. */
+.DownloadsPage .SectionItem .DownloadSectionActiveItem > .GraphAndStats.DownloadGraph {
+    --lumen-art-width: min(36%, 440px);
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+}
+.DownloadsPage .GraphAndStats .HeroAndLogo:not(.Empty) {
+    display: flex !important;
+    width: calc(var(--lumen-art-width) + 10%) !important;
+    mask-image: linear-gradient(90deg, black 35%, transparent 98%);
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.DownloadsPage .GraphAndStats .HeroContainer,
+.DownloadsPage .GraphAndStats .HeaderImage,
+.DownloadsPage .GraphAndStats .HeaderImage img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+}
+
+.DownloadsPage .GraphAndStats .HeaderImage { transform: none !important; }
+.DownloadsPage .GraphAndStats :is(.Logo, .LogoShadow) {
+    width: 32% !important;
+    height: 36% !important;
+    inset: auto auto 12px 16px !important;
+}
+.DownloadsPage .GraphAndStats .HeroGradient {
+    background: linear-gradient(90deg, rgb(0 0 0 / 36%), transparent 60%) !important;
+}
+
+.DownloadsPage .GraphAndStats .DownloadGraphWrapper {
+    margin-inline-start: 0 !important;
+    flex: 1;
+    min-width: 0;
+}
+
+.DownloadsPage .HeroAndLogo:not(.Empty) + .DownloadGraphWrapper {
+    margin-inline-start: var(--lumen-art-width) !important;
+}
+
+.DownloadsPage .DownloadGraph .DiskGraph {
+    inset: 12px 16px !important;
+    width: auto !important;
+    height: auto !important;
+}
+
+.DownloadsPage .DownloadGraph .DiskGraph::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -12%;
+    background: repeating-linear-gradient(to top, var(--lumen-stroke) 0 1px, transparent 1px 25%);
+    mask-image: linear-gradient(90deg, transparent, black 24% 92%, transparent);
+    pointer-events: none;
+}
+
+.DownloadsPage .DiskGraph .GraphBarEmpty,
+.DownloadsPage .DiskGraph .GraphBarWrapper rect { fill: transparent !important; }
+.DownloadsPage .DiskGraph .GraphBarWrapper .GraphBarDownload { fill: var(--lumen-accent-soft) !important; }
+.DownloadsPage .DiskGraph svg:has(.lumen-network) .GraphBarDownload { fill: transparent !important; }
+.DownloadsPage .lumen-network stop { stop-color: var(--lumen-accent); }
+.DownloadsPage .lumen-network path:last-child { stroke: var(--lumen-accent); }
+
+.DownloadsPage .DiskGraph svg > path {
+    fill: none !important;
+    stroke: #b6c8d8 !important;
+    stroke-width: 1.5px !important;
+    stroke-dasharray: 4 6;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.DownloadsPage .DiskGraph .DiskPoint { stroke: #b6c8d8 !important; opacity: 0; }
+.DownloadsPage .DiskGraph .GraphBarWrapper:hover .DiskPoint { opacity: 1; }
+.DownloadsPage .DownloadGraphStats .SingleStat { flex: 1; min-width: 0; }
+.DownloadsPage .SingleStat + .SingleStat {
+    border-inline-start: 1px solid var(--lumen-stroke);
+    padding-inline-start: 12px;
+}
+
+.DownloadsPage .DownloadGraphStats .SingleStat:first-child .Figure { color: var(--lumen-accent) !important; }
+.DownloadsPage .DownloadGraphStats .SingleStat:nth-child(2) > :has(.Figure) { margin-inline-start: 0 !important; padding-inline-start: 0 !important; }
+.DownloadsPage .DownloadGraphStats .LegendBox {
+    width: 16px;
+    height: 0 !important;
+    background: none !important;
+    border-top: 2px solid var(--lumen-accent);
+    align-self: center;
+}
+
+.DownloadsPage .LegendBox svg { display: none; }
+.DownloadsPage .SingleStat:nth-child(2) .LegendBox { display: none; }
+.DownloadsPage .SingleStat:last-child .LegendBox { border-top: 2px dashed #b6c8d8; }
+
+/* The count and title classes collide with other Steam modules. */
+.DownloadsPage .TitleAndCount > span:nth-child(2) {
+    background: var(--lumen-accent-soft) !important;
+    color: var(--lumen-pastel) !important;
+    display: block !important;
+    text-align: center;
+    box-sizing: border-box;
+    height: 20px;
+    padding: 0 8px !important;
+    /* Compensate for Segoe UI's low baseline inside the 20px badge. */
+    line-height: 16px !important;
+}
+
+.DownloadsPage .ItemListWrapper .SectionItemContent > .SectionItemButtons {
+    margin-inline-end: 16px !important;
+}
+
+.DownloadsPage .SectionItemButtons .PlayButtonContainer,
+.DownloadsPage .SectionItemButtons .PlayButton {
+    border-radius: var(--lumen-radius-control) !important;
+}
+
+.DownloadsPage .SectionItemButtons .PlayButtonContainer .PlayButton {
+    background: var(--lumen-accent) !important;
+    color: var(--lumen-on-accent) !important;
+    transition: background-color var(--lumen-dur-fast) ease;
+}
+
+.DownloadsPage .SectionItemButtons .PlayButton > * {
+    color: var(--lumen-on-accent) !important;
+    text-shadow: none !important;
+}
+
+.DownloadsPage .SectionItemButtons .PlayButtonContainer .PlayButton:is(:hover, :focus-visible) {
+    background: var(--lumen-accent-hover) !important;
+}
 
 .DownloadsPage .DownloadGraphStats .LegendText,
 .DownloadsPage .Throttle {
@@ -2441,8 +2572,8 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 }
 
 .DownloadsPage .SectionItemWrapper .SectionItem:hover {
-    border-color: var(--lumen-stroke);
-    background: var(--lumen-card-hover) !important;
+    border-color: var(--lumen-accent-edge);
+    background: var(--lumen-accent-fade), var(--lumen-card) !important;
 }
 
 .DownloadsPage .SectionItemWrapper .AppPortrait .LibraryItemBox {

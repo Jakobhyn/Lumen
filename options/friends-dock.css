@@ -57,7 +57,7 @@ html.lumen-dock-collapsed #lumen-friends-dock { width: var(--lumen-dock-rail); p
 
 html.lumen-dock-collapsed .lumen-dock-toggle { align-self: center; margin-left: 0; margin-right: 0; }
 html.lumen-dock-collapsed .lumen-dock-toggle::before { transform: scaleX(-1); }
-.lumen-dock-toggle:hover { background: var(--lumen-card-hover); color: var(--lumen-text); }
+.lumen-dock-toggle:hover { background: var(--lumen-accent-soft); color: var(--lumen-pastel); }
 .lumen-dock-toggle:focus-visible { outline: var(--lumen-focus-ring); outline-offset: calc(-1 * var(--lumen-focus-offset)); }
 
 /* Steam's tree sits on the frame, not on a surface of its own */
@@ -229,7 +229,10 @@ html.lumen-dock-collapsed #lumen-friends-dock .groupName { display: none; }
     border-radius: var(--lumen-radius-control);
     transition: background var(--lumen-dur-fast) ease;
 }
-#lumen-friends-dock :is(.groupHeaderContainer, .friendGroup > .groupName):hover { background: var(--lumen-card-hover); }
+#lumen-friends-dock :is(.groupHeaderContainer, .friendGroup > .groupName):hover {
+    background: var(--lumen-accent-fade);
+    color: var(--lumen-pastel);
+}
 #lumen-friends-dock .ExpandPlusMinus.ExpandPlusMinus { margin-right: 8px; }
 
 /* Group chats: a tile of its own, name left, add button right */

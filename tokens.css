@@ -27,7 +27,7 @@
 
     /* Derived: tints that work on any surface */
     --lumen-card: color-mix(in srgb, var(--lumen-text) 4%, transparent);
-    --lumen-card-hover: color-mix(in srgb, var(--lumen-text) 7%, transparent);
+    --lumen-card-hover: color-mix(in srgb, var(--lumen-pastel) 10%, transparent);
     --lumen-card-press: color-mix(in srgb, var(--lumen-text) 2.5%, transparent);
     --lumen-fill: color-mix(in srgb, var(--lumen-text) 12%, transparent);
     --lumen-fill-strong: color-mix(in srgb, var(--lumen-text) 24%, transparent);
@@ -60,12 +60,16 @@
 
     /* Accent: preset files set --lumen-accent-preset, custom colors win when chosen */
     --lumen-accent: var(--lumen-accent-preset, #60CDFF);
+    /* A lighter accent for small details, with a matching fade for surfaces. */
+    --lumen-pastel: color-mix(in srgb, var(--lumen-accent) 60%, var(--lumen-text));
+    --lumen-accent-edge: color-mix(in srgb, var(--lumen-pastel) 32%, transparent);
+    --lumen-accent-fade: linear-gradient(110deg, color-mix(in srgb, var(--lumen-accent) 12%, transparent), transparent 78%);
     /* Hover moves toward the ink: darker under dark text, lighter under light
        text, so it shows on the light accent too. */
     --lumen-accent-hover: color-mix(in srgb, var(--lumen-accent) 86%, var(--lumen-on-accent));
     --lumen-accent-soft: color-mix(in srgb, var(--lumen-accent) 18%, transparent);
-    --lumen-selection: color-mix(in srgb, var(--lumen-accent) 15%, var(--lumen-bg));
-    --lumen-selection-ink: color-mix(in srgb, var(--lumen-accent) 30%, var(--lumen-text));
+    --lumen-selection: color-mix(in srgb, var(--lumen-accent) 20%, var(--lumen-bg));
+    --lumen-selection-ink: var(--lumen-pastel);
     --lumen-accent-track: color-mix(in srgb, var(--lumen-accent) 23%, var(--lumen-bg));
     --lumen-on-accent: #0b0b0b;
     /* Links; the Game accent turns them into text color (via --lumen-link-preset) */

@@ -320,7 +320,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button[aria-expanded="true"],
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:last-child > a:hover {
     background: var(--lumen-card-hover) !important;
-    color: var(--lumen-text) !important;
+    color: var(--lumen-pastel) !important;
 }
 
 /* Steam's blue line under the open menu's button: a short accent bar. */
@@ -333,7 +333,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
     padding: 1px 8px;
     border-radius: var(--lumen-radius-control);
     background: var(--lumen-accent-soft);
-    color: var(--lumen-accent) !important;
+    color: var(--lumen-pastel) !important;
     font: 600 var(--lumen-fs-small)/16px var(--lumen-font) !important;
 }
 
@@ -356,6 +356,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 
 [data-featuretarget="store-menu-v7"] form:focus-within {
     border-color: var(--lumen-accent);
+    background-image: var(--lumen-accent-fade) !important;
     box-shadow: 0 0 0 3px var(--lumen-accent-soft);
 }
 

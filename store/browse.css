@@ -243,8 +243,8 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
 #global_hover .game_hover_box {
     width: min(380px, calc(100vw - 32px)) !important;
     padding: 0 !important;
-    background: var(--lumen-layer) !important;
-    border: 1px solid var(--lumen-stroke-strong);
+    background: var(--lumen-accent-fade), var(--lumen-layer) !important;
+    border: 1px solid var(--lumen-accent-edge);
     border-radius: var(--lumen-radius);
     box-shadow: var(--lumen-shadow-lg) !important;
     overflow: hidden;
@@ -326,7 +326,7 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
     height: 15px;
     margin-inline: -24px 8px;
     vertical-align: -3px;
-    background: var(--lumen-text-2);
+    background: var(--lumen-pastel);
     mask: var(--hover-icon) center / contain no-repeat;
 }
 
