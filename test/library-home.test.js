@@ -140,11 +140,18 @@ test("without a name in the client the greeting stands alone", async () => {
     assert.strictEqual(text(w, ".lumen-home__greeting"), "Good evening");
 });
 
-test("downloads: idle with recently updated games, then an active download with progress", async () => {
+test("downloads: absent when nothing loads and nothing was updated", async () => {
+    const w = client(games, { extra: extras({ downloadsStore: { CurrentViewingDownloadOverview: { update_appid: 0, update_state: "None" }, RecentlyCompleted: [], QueuedTransfers: [] } }) });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.strictEqual(w.document.querySelector(".lumen-card--downloads"), null);
+});
+
+test("downloads: recently updated games show without an idle line, then an active download with progress", async () => {
     const idle = client(games, { extra: extras() });
     load(idle, "js/library-home.js");
     await tick(30);
-    assert.strictEqual(text(idle, ".lumen-card--downloads .lumen-card__empty"), "Nothing downloading");
+    assert.strictEqual(idle.document.querySelector(".lumen-card--downloads .lumen-card__empty"), null);
     assert.deepStrictEqual([...idle.document.querySelectorAll(".lumen-updated__name")].map(n => n.textContent), ["App 7"]);
     assert.strictEqual(text(idle, ".lumen-updated__when"), "1 hour ago");
 
@@ -345,4 +352,20 @@ test("ready to play speaks German", async () => {
     await tick(30);
     assert.strictEqual(text(w, ".lumen-recent--ready .lumen-recent__title"), "Bereit zum Spielen");
     assert.strictEqual(text(w, ".lumen-recent--ready .lumen-recent__when"), "Noch nicht gespielt");
+});
+
+test("downloads appear and go away while the page is open", async () => {
+    const extra = extras({ downloadsStore: { CurrentViewingDownloadOverview: { update_appid: 0, update_state: "None" }, RecentlyCompleted: [], QueuedTransfers: [] } });
+    const w = client(games, { extra });
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.strictEqual(w.document.querySelector(".lumen-card--downloads"), null);
+    extra.downloadsStore.CurrentViewingDownloadOverview = { update_appid: 9, update_state: "Downloading", overall_percent_complete: 0.1, paused: false };
+    w.document.body.append(w.document.createElement("div"));
+    await tick(30);
+    assert.ok(w.document.querySelector(".lumen-card--downloads .lumen-download"));
+    extra.downloadsStore.CurrentViewingDownloadOverview = { update_appid: 0, update_state: "None" };
+    w.document.body.append(w.document.createElement("div"));
+    await tick(30);
+    assert.strictEqual(w.document.querySelector(".lumen-card--downloads"), null);
 });

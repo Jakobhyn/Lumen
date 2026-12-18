@@ -1,6 +1,6 @@
 // Lumen: the start page. A greeting that follows the time of day, the game
 // you played last (art, logo, when, Play), a row of recently played games
-// and what is downloading.
+// and what is downloading, when something is.
 // With the sidebar (side-rail.js) it is a page of its own, opened by the
 // rail's Start button and shown when Steam opens; without the sidebar it
 // sits above What's New on the library home.
@@ -13,7 +13,7 @@
     const english = {
         label: "Continue playing", play: "Play", install: "Install", page: "Game page", hours: n => `${n} h played`, last: "Last played",
         morning: "Good morning", day: "Good afternoon", evening: "Good evening", night: "Good night",
-        downloads: "Downloads", idle: "Nothing downloading", updated: "Recently updated", downloading: "Downloading", paused: "Paused",
+        downloads: "Downloads", updated: "Recently updated", downloading: "Downloading", paused: "Paused",
         queue: n => `${n} in queue`, recent: "Recently played", ready: "Ready to play",
         twoWeeks: "Last 2 weeks", installed: "Installed", unplayed: "Not played yet",
         hoursShort: n => `${n} h`, disk: n => `${n} GB on disk`,
@@ -23,7 +23,7 @@
         german: {
             label: "Weiterspielen", play: "Spielen", install: "Installieren", page: "Spieleseite", hours: n => `${n} Std. gespielt`, last: "Zuletzt gespielt",
             morning: "Guten Morgen", day: "Guten Tag", evening: "Guten Abend", night: "Gute Nacht",
-            downloads: "Downloads", idle: "Nichts im Download", updated: "Zuletzt aktualisiert", downloading: "Lädt herunter", paused: "Pausiert",
+            downloads: "Downloads", updated: "Zuletzt aktualisiert", downloading: "Lädt herunter", paused: "Pausiert",
             queue: n => `${n} in der Warteschlange`, recent: "Zuletzt gespielt", ready: "Bereit zum Spielen",
             twoWeeks: "Letzte 2 Wochen", installed: "Installiert", unplayed: "Noch nicht gespielt",
             hoursShort: n => `${n} Std.`, disk: n => `${n} GB belegt`,
@@ -233,8 +233,8 @@
             info.append(bar, el("span", "lumen-download__meta", `${state} · ${Math.round(pct * 100)} %`));
             row.append(art, info);
             card.append(row);
-        } else {
-            card.append(el("p", "lumen-card__empty", queued ? t.queue(queued) : t.idle));
+        } else if (queued) {
+            card.append(el("p", "lumen-card__empty", t.queue(queued)));
         }
         if (active && queued) card.append(el("p", "lumen-card__note", t.queue(queued)));
         if (done.length) {
@@ -250,6 +250,7 @@
             }
             card.append(rows);
         }
+        if (!active && !queued && !done.length) return null;
         card.onclick = () => go("/library/downloads");
         return card;
     }
@@ -340,7 +341,7 @@
         const store = shared().downloadsStore;
         const ov = store?.CurrentViewingDownloadOverview;
         const dKey = [ov?.update_appid, ov?.update_state, ov?.paused, Math.round((ov?.overall_percent_complete || 0) * 200), store?.QueuedTransfers?.length, (store?.RecentlyCompleted || []).filter(r => r.completed).slice(0, 4).map(r => r.appid).join()].join("|");
-        swap(wrap, "downloads", dKey, downloadCard);
+        swap(wrap, "downloads", dKey, () => downloadCard() || document.createDocumentFragment());
         // More than fit: the row shows as many as the width allows.
         const rest = games.slice(1, 13);
         swap(wrap, "recent", rest.map(a => a.appid).join(), () => rest.length ? recentRow(rest) : document.createDocumentFragment());
