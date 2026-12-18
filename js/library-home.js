@@ -9,6 +9,7 @@
 (() => {
     if (window.__lumenHome) return;
     window.__lumenHome = true;
+    const S = selector => window.LumenSel?.(selector) ?? selector;   // shared/names.js
 
     const language = new URLSearchParams(location.search).get("LANGUAGE") || "english";
     const english = {
@@ -429,7 +430,7 @@
     // Store and community pages are a browser view Steam draws above the
     // window's own content, so go to the library first.
     function leaveBrowserView() {
-        const local = document.querySelector(".LocalContentContainer");
+        const local = document.querySelector(S(".LocalContentContainer"));
         if (local && getComputedStyle(local).display === "none") shared().SteamUIStore?.Navigate?.("/library/home");
     }
 
@@ -461,7 +462,7 @@
     const started = Date.now();
     function openAtStart() {
         if (window.__lumenStartOpened || Date.now() - started > 20000) return;
-        if (!railOn() || !document.querySelector(".LeftListSizableContainer")) return;
+        if (!railOn() || !document.querySelector(S(".LeftListSizableContainer"))) return;
         window.__lumenStartOpened = true;
         open();
     }
@@ -469,7 +470,7 @@
     // ---- Without the sidebar: above What's New ----
 
     function mountInline(games) {
-        const updates = document.querySelector(".UpdatesContainer");
+        const updates = document.querySelector(S(".UpdatesContainer"));
         if (!updates) return;
         const current = updates.parentElement.querySelector(":scope > .lumen-home");
         if (!games.length) { current?.remove(); return; }

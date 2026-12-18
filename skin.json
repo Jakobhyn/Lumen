@@ -278,6 +278,10 @@
         },
         {
             "MatchRegexString": "^(Steam|Steam Games List)$",
+            "TargetJs": "shared/names.js"
+        },
+        {
+            "MatchRegexString": "^(Steam|Steam Games List)$",
             "TargetJs": "shared/dash.js"
         },
         {

@@ -6,8 +6,9 @@
 (() => {
     if (window.__lumenLibraryGame) return;
     window.__lumenLibraryGame = true;
+    const S = selector => window.LumenSel?.(selector) ?? selector;   // shared/names.js
 
-    const APP_ID = /\/(?:assets|apps)\/(\d+)\//;
+    const APP_ID = /\/(?:assets|apps|libraryhero)\/(\d+)\//;
     let current;   // app id whose colour is wanted, null off a game page; unset at start
 
     // Switching games, Steam is without the next one's art for a moment.
@@ -43,7 +44,7 @@
     // Millennium's browser manager knows its address.
     const STORE_APP = /^https:\/\/store\.steampowered\.com\/app\/(\d+)/;
     function storeView() {
-        const local = document.querySelector(".LocalContentContainer");
+        const local = document.querySelector(S(".LocalContentContainer"));
         if (!local || getComputedStyle(local).display !== "none") return null;
         const url = (window.opener || window).MainWindowBrowserManager?.m_URL;
         return { appid: STORE_APP.exec(typeof url === "string" ? url : "")?.[1] || null };
@@ -53,8 +54,8 @@
         // In front of the client's own pages, the store view decides.
         const store = storeView();
         if (store) return color(store.appid, null, false, true);
-        const main = document.querySelector(".AppDetailsMain");
-        const img = main?.querySelector(".HeaderBackgroundImage .ImgContainer img:not(.ImgBlur)");
+        const main = document.querySelector(S(".AppDetailsMain"));
+        const img = main?.querySelector(S(".HeaderBackgroundImage .ImgContainer img:not(.ImgBlur)"));
         const appid = img && APP_ID.exec(img.src)?.[1];
         color(appid || null, appid ? img.src : null, !!main);
     }

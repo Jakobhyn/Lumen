@@ -1,7 +1,7 @@
 /* The hero fills the library scroll area: the trailer takes the whole
    first screen and the play bar sits on its bottom edge. Links and "More"
    follow below. */
-.AppDetailsMain .Body.ScrollContainer {
+.AppDetailsMain .ScrollContainer {
     container-type: size;
     background: transparent !important;   /* the game's blurred art shows through (js/library-game.js) */
     background-image: none !important;
@@ -16,13 +16,13 @@
 
 /* Room kept below the art for the links row and More, so both stay on
    the first screen. */
-.AppDetailsMain .Body.ScrollContainer { --lumen-below-art: 128px; }
+.AppDetailsMain .ScrollContainer { --lumen-below-art: 128px; }
 
 .AppDetailsMain .TopCapsule { overflow: hidden; }
 
 /* Activity, Friends who play and the rest start below the fold: the first
    screen belongs to the game, and More or scrolling brings them in. */
-.AppDetailsMain .Body.ScrollContainer .ColumnContainer { margin-top: 48px; }
+.AppDetailsMain .ScrollContainer .LinksSection + div { margin-top: 48px; }
 
 /* The art itself. Steam's scroll parallax (translateZ + scale(2)) is
    switched off; with the taller header it blew the art up to twice its size. */

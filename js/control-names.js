@@ -6,6 +6,7 @@
 (() => {
     if (window.__lumenControlNames) return;
     window.__lumenControlNames = true;
+    const S = selector => window.LumenSel?.(selector) ?? selector;   // shared/names.js
 
     const language = new URLSearchParams(location.search).get("LANGUAGE");
     const LABELS = {
@@ -47,9 +48,9 @@
     }
 
     function update() {
-        for (const b of document.querySelectorAll(".AppDetailsMain .RightControls .MenuButton")) {
-            if (b.classList.contains("FavoriteButton")) name(b, label.favorite);
-            else if (b.querySelector(".InfoIcon")) name(b, label.info);
+        for (const b of document.querySelectorAll(S(".AppDetailsMain .RightControls .MenuButton"))) {
+            if (b.matches(S(".FavoriteButton"))) name(b, label.favorite);
+            else if (b.querySelector(S(".InfoIcon"))) name(b, label.info);
             else name(b, null);
         }
         for (const b of document.querySelectorAll(".BottomBar .AddGameButton, .BottomBar .FriendsButton, .BottomBar .DownloadStatus > div")) {

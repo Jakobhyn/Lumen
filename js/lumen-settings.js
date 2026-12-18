@@ -8,6 +8,7 @@
 (() => {
     if (window.__lumenSettings) return;
     window.__lumenSettings = true;
+    const S = selector => window.LumenSel?.(selector) ?? selector;   // shared/names.js
 
     const THEME = "Lumen";
     const shared = () => window.opener || window;
@@ -392,7 +393,7 @@
     // window's own content, so the page would open hidden behind it. Switch
     // to the library first.
     function leaveBrowserView() {
-        const local = document.querySelector(".LocalContentContainer");
+        const local = document.querySelector(S(".LocalContentContainer"));
         if (local && getComputedStyle(local).display === "none") shared().SteamUIStore?.Navigate?.("/library/home");
     }
 

@@ -5,9 +5,10 @@
 (() => {
     if (window.__lumenSearch) return;
     window.__lumenSearch = true;
+    const S = selector => window.LumenSel?.(selector) ?? selector;   // shared/names.js
 
     const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
-    const librarySearch = () => document.querySelector(".LeftListSizableContainer .SearchInput input");
+    const librarySearch = () => document.querySelector(S(".LeftListSizableContainer .SearchInput input"));
     const enabled = () => getComputedStyle(document.documentElement).getPropertyValue("--lumen-header").trim() === "compact";
 
     function waitFor(get, ms = 2000) {
@@ -24,7 +25,7 @@
     async function target() {
         let input = librarySearch();
         if (!input) {
-            [...document.querySelectorAll(".SuperNavMenu .MenuButton")][1]?.click(); // Library
+            [...document.querySelectorAll(S(".SuperNavMenu .MenuButton"))][1]?.click(); // Library
             input = await waitFor(librarySearch);
         }
         return input;
