@@ -1198,7 +1198,6 @@ textarea:placeholder-shown { font-style: normal !important; }
 }
 
 .friendListHeaderContainer,
-.friendlistListContainer .groupHeader,
 .chatHeader {
     background: var(--lumen-frame) !important;
     background-image: none !important;
@@ -1208,7 +1207,6 @@ textarea:placeholder-shown { font-style: normal !important; }
 .friendlistListContainer .friend:hover { background: var(--lumen-card-hover) !important; }
 
 .chatEntry textarea,
-.chatentry_chatTextarea,
 .friendSearchInput {
     background: var(--lumen-card) !important;
     border: 1px solid var(--lumen-stroke) !important;
@@ -3144,11 +3142,9 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 .PagedSettingsDialog .SettingsDialogFatButton:hover { background: var(--lumen-card-hover) !important; }
 
 /* Toggles, dropdowns, sliders and inputs */
-.ModalDialogPopup .Toggle .ToggleRail,
-.ModalDialogPopup .DialogToggle .ToggleRail { background: var(--lumen-fill) !important; }
+.ModalDialogPopup .Toggle .ToggleRail { background: var(--lumen-fill) !important; }
 
-.ModalDialogPopup .Toggle.On .ToggleRail,
-.ModalDialogPopup .DialogToggle.On .ToggleRail { background: var(--lumen-accent) !important; }
+.ModalDialogPopup .Toggle.On .ToggleRail { background: var(--lumen-accent) !important; }
 
 .ModalDialogPopup .ToggleRail::before { background: var(--lumen-accent) !important; }
 .ModalDialogPopup .ToggleSwitch { background: var(--lumen-text) !important; }
