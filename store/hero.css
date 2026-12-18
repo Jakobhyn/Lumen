@@ -638,6 +638,18 @@ html.lumen-hero-on .bundle_contents_preview {
 /* The small struck-through bundle discount only crowds the real one. */
 html.lumen-hero-on .bundle_base_discount { display: none !important; }
 
+/* Steam reserves 12px above the price for the hidden bundle discount. */
+html.lumen-hero-on .game_purchase_discount:not(.no_discount, .suppress_discount_pct) .discount_pct {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding-block: 0 !important;
+    height: 32px !important;
+    line-height: 1 !important;
+    vertical-align: top;
+}
+
 /* Relevance panel: check marks sit inside the card. */
 html.lumen-hero-on .recommendation_reasons .reason {
     position: relative;

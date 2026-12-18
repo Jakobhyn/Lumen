@@ -260,6 +260,14 @@ html:has(#CommunityTemplate) [role="listbox"]._-1PRvvg35hk- {
    buttons, the search as an inset field like Lumen's header search, and
    Wishlist with its count as an accent chip. The outer panel also holds
    the open menu, so every rule below is scoped to the bar itself. */
+/* Before React mounts, Steam paints a separate blue placeholder. Keep its
+   layout intact so swapping in the real menu doesn't move the content. */
+.StoreMenuLoadingPlaceholder .PlaceholderInner {
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+}
+
 .responsive_page_content > [data-featuretarget="store-menu-v7"] {
     position: sticky;
     top: 0;
@@ -632,6 +640,26 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 
 .game_area_purchase_game:not(.demo_above_purchase) .btn_addtocart:not(.btn_packageinfo) .btn_green_steamui:hover { background: var(--lumen-fill-strong) !important; }
 
+/* The Community Market header has a gradient wrapper, a solid band and
+   a noise layer. Anchor them to the Market heading rather than React hashes. */
+#CommunityTemplate div:has(> div > div > div > a[href$="/market/"] > h1) {
+    background: var(--lumen-layer) !important;
+}
+
+#CommunityTemplate div:has(> div > div > a[href$="/market/"] > h1)::before {
+    background: var(--lumen-layer) !important;
+    opacity: 1;
+}
+
+#CommunityTemplate div:has(> div > div > a[href$="/market/"] > h1)::after { content: none; }
+#CommunityTemplate a[href$="/market/"]:has(> h1) + div > span {
+    color: var(--lumen-text-2) !important;
+}
+
+#CommunityTemplate a[href*="/market/listings/"] div[style*="--item-color:"] {
+    border-color: var(--lumen-stroke-strong) !important;
+}
+
 /* Valve's React buttons (wishlist, cart) take their label fill from these
    variables and swap them on :hover; set on every element so Steam's green
    and grey gradients never come back. */
@@ -669,17 +697,71 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 .queue_ctn .queue_reason_description { color: var(--lumen-text-3) !important; }
 .queue_ctn .queue_reason_description a { color: var(--lumen-text-2) !important; }
 
-/* "Next in queue": the accent selection instead of Steam's gold */
-.btn_next_in_queue,
-.next_in_queue_content {
-    background: var(--lumen-selection) !important;
-    background-image: none !important;
-    color: var(--lumen-selection-ink) !important;
-    text-shadow: none !important;
+/* Discovery Queue. Let the action row reserve the full button height,
+   including wrapped translations and the remaining count. */
+.queue_ctn.in_queue {
+    box-sizing: border-box;
+    max-width: 100%;
 }
 
-.btn_next_in_queue { border-radius: var(--lumen-radius-sm); overflow: hidden; }
-.btn_next_in_queue:hover .next_in_queue_content { background: color-mix(in srgb, var(--lumen-accent) 24%, var(--lumen-bg)) !important; }
+.queue_ctn.in_queue .queue_reason_description_row {
+    box-sizing: border-box;
+    padding: 16px 24px 0;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.queue_ctn.in_queue .queue_actions_ctn {
+    width: 100% !important;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px 24px;
+}
+
+.queue_ctn .next_in_queue_area {
+    position: static !important;
+    width: auto !important;
+    max-width: 100%;
+    height: auto !important;
+}
+
+.queue_ctn .btn_next_in_queue {
+    width: auto;
+    height: auto;
+    padding: 0;
+    background: var(--lumen-accent) !important;
+    border-radius: var(--lumen-radius-control);
+}
+
+.queue_ctn .btn_next_in_queue::after { content: none; }
+.queue_ctn .btn_next_in_queue:is(:hover, :focus-visible) { background: var(--lumen-accent-hover) !important; }
+
+.queue_ctn .btn_next_in_queue .next_in_queue_content {
+    padding: 8px 24px;
+    height: auto;
+    background: transparent !important;
+    text-align: center;
+}
+
+.queue_ctn .btn_next_in_queue :is(.next_in_queue_content, span, .queue_sub_text) {
+    color: var(--lumen-on-accent) !important;
+    text-shadow: none !important;
+    font: 600 var(--lumen-fs-body)/18px var(--lumen-font);
+}
+
+.queue_ctn .btn_next_in_queue .queue_sub_text {
+    font: 500 var(--lumen-fs-small)/16px var(--lumen-font);
+    text-transform: none;
+    white-space: normal;
+}
+
+.queue_ctn.in_queue .queue_controls_description {
+    width: auto;
+    margin: 0;
+    padding: 12px 24px !important;
+    color: var(--lumen-text-2) !important;
+}
 
 /* Early Access note: a Lumen card with an accent-tinted heading instead of
    Steam's glowing blue panel. */
@@ -1077,6 +1159,33 @@ body.v6 .block h2:not([class]) {
 }
 
 /* Feature list and link rows in the right column */
+#category_block .game_area_details_specs_ctn:is(:hover, :focus-visible) .label,
+#category_block [data-featuretarget="store-sidebar-controller-support-info"] :is(a, .GMZfIVrEZB0-):is(:hover, :focus-visible) > :last-child {
+    /* The recolor script may already have set an inline background-color. */
+    background-image: linear-gradient(var(--lumen-card-hover), var(--lumen-card-hover)) !important;
+    background-color: var(--lumen-layer) !important;
+}
+
+.sysreq_tabs { background: var(--lumen-bg) !important; }
+.sysreq_tabs .sysreq_tab {
+    color: var(--lumen-text-2) !important;
+    border-radius: var(--lumen-radius-control) var(--lumen-radius-control) 0 0;
+}
+
+.sysreq_tabs .sysreq_tab:hover { background: var(--lumen-card-hover) !important; }
+.sysreq_tabs .sysreq_tab.active {
+    background: var(--lumen-selection) !important;
+    box-shadow: inset 0 -2px var(--lumen-accent);
+    color: var(--lumen-selection-ink) !important;
+}
+
+.ds_flag.ds_completetheset {
+    background: var(--lumen-layer-2) !important;
+    color: var(--lumen-text) !important;
+    border: 1px solid var(--lumen-stroke-strong);
+    border-radius: var(--lumen-radius-control);
+}
+
 .game_area_details_specs_ctn,
 .details_block .linkbar {
     border-radius: var(--lumen-radius-control) !important;
@@ -1123,6 +1232,16 @@ body.v6 .block h2:not([class]) {
 }
 
 /* The current React review view uses hashed classes under app_reviews_hash. */
+#app_reviews_hash .wehiQWmhkMM- ._4rFF1L9jPC8- {
+    background: var(--lumen-layer) !important;
+    border-radius: var(--lumen-radius);
+    opacity: 1;
+}
+
+#app_reviews_hash .wehiQWmhkMM- .o79HbP6msR0- {
+    background: linear-gradient(transparent, var(--lumen-layer)) !important;
+}
+
 #app_reviews_hash .dAKtJif-TvE- {
     display: flex;
     align-items: baseline;

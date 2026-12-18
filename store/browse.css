@@ -151,6 +151,35 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
 
 /* ---- Section titles and their buttons ---- */
 
+/* The tab background extends beyond the centered content on both sides. */
+.home_tab_section .home_tab_bg_ctn {
+    background: var(--lumen-bg) !important;
+    border-image: none !important;
+    border-color: var(--lumen-stroke) !important;
+}
+
+.home_tab_bg_ctn .home_tab_button.active {
+    color: var(--lumen-pastel) !important;
+    border-bottom-color: var(--lumen-accent) !important;
+}
+
+.home_tab_bg_ctn .tab_preview { background: var(--lumen-layer) !important; }
+.home_tab_bg_ctn .tab_preview_details { background: var(--lumen-card) !important; }
+
+/* Remove the seasonal wash only, leaving capsule images and trailers alone. */
+.top_new_releases_ctn { background: var(--lumen-bg) !important; }
+.top_new_releases_ctn .top_new_releases_background { display: none; }
+.top_new_releases_ctn .top_new_releases_carousel_bg {
+    background: var(--lumen-layer) !important;
+    border-radius: var(--lumen-radius);
+}
+
+.top_new_releases_ctn .top_new_releases_date {
+    background: var(--lumen-accent-soft) !important;
+    color: var(--lumen-pastel) !important;
+    border-radius: var(--lumen-radius-control);
+}
+
 .home_title,
 .home_page_content h2,
 .home_pagecontent_ctn h2 {
