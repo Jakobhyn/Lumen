@@ -41,7 +41,7 @@ function appliedFiles(hrefs, url, skin, themed) {
 
 const matchExpression = probes => `${JSON.stringify(probes)}.map(s => {
     if (!s) return false;
-    try { return !!document.querySelector(window.LumenSel(s)); } catch { return false; }
+    try { return !!document.querySelector(LumenSel(s)); } catch { return false; }
 })`;
 
 async function look(driver, view, files) {
@@ -92,7 +92,7 @@ const hooksExpression = names => `${JSON.stringify(names)}.map(name => {
 })`;
 
 const sameExpression = (a, b) => `(() => {
-    const find = s => [...document.querySelectorAll(window.LumenSel?.(s) ?? s)];
+    const find = s => [...document.querySelectorAll(typeof LumenSel === "function" ? LumenSel(s) : s)];
     const one = find(${JSON.stringify(a)});
     const two = find(${JSON.stringify(b)});
     if (!one.length && !two.length) return "nothing to compare: neither selector matches";
@@ -110,8 +110,19 @@ function within(ms, promise) {
     return Promise.race([promise, late]).finally(() => clearTimeout(timer));
 }
 
-const NAMES = () => fs.readFileSync(path.join(ROOT, "shared", "names.js"), "utf8");
 const SHARED = "(window.opener || window)";
+
+// The expression with LumenSel from this checkout's shared/names.js. The
+// window's own copy stays as it is.
+function withNames(expression) {
+    const names = fs.readFileSync(path.join(ROOT, "shared", "names.js"), "utf8");
+    return `(() => {
+const LumenSel = (() => { const window = { opener: globalThis.opener, MILLENNIUM_API: globalThis.MILLENNIUM_API };
+${names}
+return window.LumenSel; })();
+return (${expression});
+})()`;
+}
 
 async function connect() {
     const skin = JSON.parse(fs.readFileSync(path.join(ROOT, "skin.json"), "utf8"));
@@ -137,14 +148,14 @@ async function connect() {
 
     const client = (await cdp.targets()).find(t => t.title === "Steam");
     if (!client) throw new Error("the Steam main window is not open");
-    const inClient = expression => run(client, `${NAMES()};\n${expression}`);
-    const inView = (view, expression) => run(view.path ? client : web.get(view.name), `${NAMES()};\n${expression}`);
+    const inClient = expression => run(client, withNames(expression));
+    const inView = (view, expression) => run(view.path ? client : web.get(view.name), withNames(expression));
     const ready = view => `(() => { try { return document.readyState === "complete" && !!(${view.ready}); } catch { return false; } })()`;
 
     async function webWindow(view) {
         const host = new URL(view.url).host;
         for (const t of await cdp.targets()) {
-            if (t.url.startsWith("http") && new URL(t.url).host === host && await run(t, `${NAMES()};\n${ready(view)}`).catch(() => false)) return t;
+            if (t.url.startsWith("http") && new URL(t.url).host === host && await run(t, withNames(ready(view))).catch(() => false)) return t;
         }
         return null;
     }
@@ -165,7 +176,7 @@ async function connect() {
                 ? `${SHARED}.SteamUIStore.Navigate(${JSON.stringify(view.path)})`
                 : `${SHARED}.MainWindowBrowserManager.LoadURL(${JSON.stringify(view.url)})`);
             for (const until = Date.now() + 15000; Date.now() < until; await sleep(250)) {
-                const found = view.path ? await run(client, `${NAMES()};\n${ready(view)}`) : await webWindow(view);
+                const found = view.path ? await run(client, withNames(ready(view))) : await webWindow(view);
                 if (!found) continue;
                 if (!view.path) web.set(view.name, found);
                 await sleep(1500);   // late content and our own scripts
@@ -187,7 +198,7 @@ async function connect() {
             const list = await cdp.targets();
             const target = list.find(t => hit(t.title)) || list.find(t => hit(t.url));
             if (!target) throw new Error(`no window matches ${match}`);
-            return run(target, `${NAMES()};\n${expression}`);
+            return run(target, withNames(expression));
         },
         close: () => sessions.forEach(s => s.close()),
     };
@@ -261,7 +272,7 @@ async function main(args) {
     }
 }
 
-module.exports = { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within };
+module.exports = { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within, withNames };
 
 if (require.main === module) {
     main(process.argv.slice(2)).then(

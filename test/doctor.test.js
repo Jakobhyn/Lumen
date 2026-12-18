@@ -6,7 +6,7 @@ const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 const { page, load } = require("./helpers");
-const { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within } = require("../tools/doctor");
+const { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within, withNames } = require("../tools/doctor");
 
 const doctor = path.join(__dirname, "..", "tools", "doctor.js");
 
@@ -118,4 +118,15 @@ test("same translates readable names in the client, where Steam's are generated"
 test("a window that never answers fails the request instead of hanging", async () => {
     await assert.rejects(within(20, new Promise(() => {})), /did not answer/);
     assert.strictEqual(await within(1000, Promise.resolve(7)), 7);
+});
+
+test("the doctor translates with this checkout's names.js and leaves the window's own alone", () => {
+    const w = page('<div class="bbb-"></div>');
+    w.CSS = { escape: s => s };
+    Object.defineProperty(w, "opener", { value: { MILLENNIUM_API: { classMapList: [{ MenuButton: "aaa-" }, { MenuButton: "bbb-" }] } } });
+    w.LumenSel = () => "old";
+    const expression = withNames('document.querySelectorAll(LumenSel(".MenuButton")).length');
+    assert.strictEqual(w.eval(expression), 1);
+    assert.strictEqual(w.eval(expression), 1);   // evaluating again must not redeclare anything
+    assert.strictEqual(w.LumenSel(), "old");
 });

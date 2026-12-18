@@ -26,3 +26,15 @@ test("without a class map the selector is unchanged", () => {
     const w = client(null);
     assert.strictEqual(w.LumenSel(".AppDetailsMain"), ".AppDetailsMain");
 });
+
+test("a name Steam uses in several modules finds all of its classes", () => {
+    const w = page("<div class='bbb-'></div>");
+    Object.defineProperty(w, "opener", { value: { MILLENNIUM_API: {
+        classMap: { MenuButton: "aaa-" },
+        classMapList: [{ MenuButton: "aaa-" }, { MenuButton: "bbb-" }, { Other: "ccc-" }, { MenuButton: "aaa-" }],
+    } } });
+    w.CSS = { escape: s => s };
+    load(w, "shared/names.js");
+    assert.strictEqual(w.LumenSel(".MenuButton"), ":is(.MenuButton,.aaa-,.bbb-)");
+    assert.ok(w.document.querySelector(w.LumenSel(".MenuButton")));
+});
