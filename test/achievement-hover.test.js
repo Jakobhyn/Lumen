@@ -84,3 +84,46 @@ test("wins when Steam moves the reused card again", async () => {
     await tick(30);
     assert.strictEqual(box.style.left, "518px");
 });
+
+test("keeps the native preview eight pixels from a scaled library cover", async () => {
+    const w = client();
+    const shelf = w.document.createElement("div");
+    shelf.className = "lumen-shelves";
+    shelf.innerHTML = '<div class="Focusable" data-id="1"><div class="LibraryItemBox"></div></div>';
+    w.document.body.append(shelf);
+    const row = shelf.firstElementChild, cover = row.firstElementChild;
+    row.getBoundingClientRect = () => ({ right: 1400 });
+    const computed = w.getComputedStyle.bind(w);
+    w.getComputedStyle = el => el === row ? { zoom: "0.85" } : computed(el);
+    Object.defineProperty(cover, "offsetWidth", { value: 220 });
+    let rect = { left: 490, right: 710, top: 400, width: 220, height: 330 };
+    cover.getBoundingClientRect = () => rect;
+    load(w, "js/achievement-hover.js");
+    cover.dispatchEvent(new w.MouseEvent("mouseover", { bubbles: true }));
+    const box = showCard(w, { width: 220, height: 200 });
+    box.innerHTML = '<div class="AppPortraitHover"></div>';
+    await tick(40);
+    assert.equal(box.style.left, "612px");
+    assert.equal(box.style.top, "380px");
+
+    // Right edge, on a CEF version that already scales the client rect.
+    row.getBoundingClientRect = () => ({ right: 1190 });
+    rect = { left: 980, right: 1167, top: 340, width: 187, height: 280 };
+    box.style.left = "1200px";
+    await tick(40);
+    assert.equal(box.style.left, "752px");
+    assert.equal(box.style.top, "380px");
+
+    // The old game must never flash beside the next cover.
+    const next = cover.cloneNode();
+    row.append(next);
+    next.getBoundingClientRect = () => ({ ...rect, left: 200, right: 387 });
+    next.dispatchEvent(new w.MouseEvent("mouseover", { bubbles: true }));
+    await tick(40);
+    assert.equal(box.style.visibility, "hidden");
+    assert.equal(box.style.left, "752px");
+    box.style.left = "490px";
+    await Promise.resolve();
+    assert.equal(box.style.visibility, "");
+    assert.equal(box.style.left, "395px");
+});

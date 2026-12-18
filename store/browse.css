@@ -119,6 +119,36 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
     border-radius: 0 0 var(--lumen-radius) var(--lumen-radius);
 }
 
+/* Steam's wide homepage wraps 1200px of content in two 50px arrow
+   gutters. Let its container queries size cards against the wider rows. */
+@media (width > 910px) {
+    body.widestore:has(.home_page_body_ctn) {
+        --lumen-home-width: min(max(1200px, 80vw), 100vw - 100px);
+        --store-page-width: var(--lumen-home-width);
+    }
+
+    body.widestore .home_page_body_ctn .home_pagecontent_ctn {
+        max-width: calc(var(--lumen-home-width) + 100px);
+    }
+
+    body.widestore .home_page_body_ctn .home_page_content {
+        max-width: 100%;
+    }
+
+    /* The menu has 8px of extra space on either side. */
+    body.widestore:has(.home_page_body_ctn) [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel {
+        width: calc(var(--lumen-home-width) + 16px);
+    }
+}
+
+/* Leave room for translated footer links before Steam's mobile layout. */
+@media (910px < width < 1100px) {
+    .home_page_body_ctn footer#footer {
+        column-gap: 12px;
+        padding-inline: 16px;
+    }
+}
+
 /* ---- Section titles and their buttons ---- */
 
 .home_title,
@@ -213,8 +243,7 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
 #global_hover .game_hover_box {
     width: min(380px, calc(100vw - 32px)) !important;
     padding: 0 !important;
-    background: var(--lumen-layer-2) !important;
-    background-image: none !important;
+    background: var(--lumen-layer) !important;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius);
     box-shadow: var(--lumen-shadow-lg) !important;
@@ -227,7 +256,7 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
 #global_hover .hover_arrow_right { display: none !important; }
 
 #global_hover_content { padding: 0 !important; }
-#global_hover_content > div { padding: 12px 16px 16px; }
+#global_hover_content > div { padding: 16px; }
 #global_hover_content > div:has(> .lumen-hover__art) { padding-top: 0; }
 
 .lumen-hover__art {
@@ -240,26 +269,35 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
 }
 
 #global_hover .hover_title {
-    margin: 12px 0 2px;
+    margin: 0 0 4px;
     color: var(--lumen-text) !important;
     font: 600 var(--lumen-fs-section)/1.3 var(--lumen-font-display) !important;
 }
 
-.lumen-hover__art ~ .hover_title { margin-top: 0; }
-
-#global_hover .hover_release { color: var(--lumen-text-3) !important; font-size: var(--lumen-fs-small); }
+#global_hover .hover_release {
+    color: var(--lumen-text-2) !important;
+    font: 400 var(--lumen-fs-small)/1.4 var(--lumen-font);
+}
 
 #global_hover #hover_desc {
     margin: 12px 0;
     color: var(--lumen-text-2) !important;
-    font-size: var(--lumen-fs-body);
-    line-height: 1.5;
+    font: 400 var(--lumen-fs-body)/1.5 var(--lumen-font);
 }
 
-#global_hover .hover_body { margin-top: 12px; }
+#global_hover .hover_body { margin-block: 8px 0; }
+
+/* Keep Steam's localized headings and give the icons their own gutter. */
+#global_hover_content :is(.hover_body:has(.hover_review_summary, .tags_title), .hover_body_block:has(+ .hover_friends_blocks)) {
+    border-top: 1px solid var(--lumen-stroke);
+    padding-block-start: 8px;
+    padding-inline-start: 24px;
+}
+
+#global_hover_content .rule:has(+ .hover_body_block + .hover_friends_blocks) { display: none; }
 
 #global_hover .hover_review_summary {
-    margin-block: 8px;
+    margin: 0;
     padding: 0 !important;
     background: none !important;
     border: 0;
@@ -267,33 +305,103 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
     font: 400 var(--lumen-fs-small)/1.4 var(--lumen-font);
 }
 
-#global_hover .hover_review_summary :is(.title, .game_review_summary) {
-    color: inherit !important;
-    font: inherit !important;
+#global_hover_content .hover_review_summary .game_review_summary { font-weight: 600; }
+#global_hover_content .game_review_summary.positive { color: var(--lumen-positive) !important; }
+#global_hover_content .game_review_summary.mixed { color: var(--lumen-warning) !important; }
+#global_hover_content .game_review_summary.negative { color: var(--lumen-negative) !important; }
+
+#global_hover_content :is(.hover_review_summary .title, .tags_title, .hover_body_block:has(+ .hover_friends_blocks)) {
+    display: block;
+    color: var(--lumen-text) !important;
+    font: 500 var(--lumen-fs-small)/18px var(--lumen-font) !important;
+    margin-bottom: 4px;
 }
 
-#global_hover .tags_title { color: var(--lumen-text-3) !important; font-size: var(--lumen-fs-small); }
+#global_hover_content .hover_body_block:has(+ .hover_friends_blocks) { margin-top: 8px; }
+
+#global_hover_content :is(.hover_review_summary .title, .tags_title, .hover_body_block:has(+ .hover_friends_blocks))::before {
+    content: "";
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    margin-inline: -24px 8px;
+    vertical-align: -3px;
+    background: var(--lumen-text-2);
+    mask: var(--hover-icon) center / contain no-repeat;
+}
+
+#global_hover_content .hover_review_summary .title {
+    --hover-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M21 14a3 3 0 0 1-3 3H9l-5 4V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3zM8 8h9M8 12h6'/%3E%3C/svg%3E");
+}
+
+#global_hover_content .tags_title {
+    --hover-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 4v8l9 9 9-9-9-9H4zM8 8h.1'/%3E%3C/svg%3E");
+}
+
+#global_hover_content .hover_body_block:has(+ .hover_friends_blocks) {
+    --hover-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M18 5a4 4 0 0 1 0 7M20 15q3 1 3 5'/%3E%3C/svg%3E");
+}
 
 #global_hover .hover_tag_row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
+    display: block;
     height: auto !important;
     max-height: none !important;
-    margin-top: 4px;
+    margin-top: 0;
     overflow: visible !important;
 }
 
 #global_hover .hover_tag_row .app_tag {
     margin: 0 !important;
-    padding: 2px 8px !important;
-    background: var(--lumen-card) !important;
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius-control) !important;
+    display: inline-block;
+    padding: 0 !important;
+    background: none !important;
+    border: 0;
     color: var(--lumen-text-2) !important;
-    font-size: var(--lumen-fs-small) !important;
-    line-height: 16px !important;
+    font: 400 var(--lumen-fs-small)/19px var(--lumen-font) !important;
 }
+
+#global_hover .app_tag:not(:last-child)::after {
+    content: "·";
+    margin-inline: 4px;
+    color: var(--lumen-text-3);
+}
+
+#global_hover_content .hover_friends_blocks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 0;
+    padding-inline-start: 24px;
+}
+
+/* Match the friends list ring, keeping the outline inside each 36px slot. */
+#global_hover_content .hover_friends_blocks .playerAvatar {
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 4px;
+    background: none !important;
+}
+
+#global_hover_content .hover_friends_blocks .playerAvatar.online { --lumen-status: #57cbde; }
+#global_hover_content .hover_friends_blocks .playerAvatar.in-game,
+#global_hover_content .hover_friends_blocks .playerAvatar.ingame { --lumen-status: #90ba3c; }
+
+#global_hover_content .hover_friends_blocks .playerAvatar > img {
+    display: block;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--lumen-radius);
+    outline: 2px solid var(--lumen-status, transparent);
+    outline-offset: 2px;
+}
+
+#global_hover_content .hover_friends_blocks .playerAvatar.offline > img { opacity: 0.6; }
 
 #global_hover .hover_screenshots { border-radius: var(--lumen-radius-sm); overflow: hidden; }
 
