@@ -9,8 +9,11 @@ right away, and to fix things in one place.
 ## What is there today (measured 2026-12-18)
 
 - **Client CSS** holds no generated class names. It uses readable names that
-  Millennium translates. It still breaks silently when Steam rebuilds a view:
-  the old library home news and showcase rules match nothing.
+  Millennium translates, for every mapping a name has. It would still break
+  silently if Steam dropped or renamed one of those names.
+  (Corrected 2026-12-19: an earlier version said the library home news and
+  showcase rules match nothing. That was measured with one mapping per name;
+  they are live.)
 - **Store and community CSS** hard-codes about 33 generated names in about 40
   rules (`store/wishlist.css`: 10 of its 11 rules). Every Steam web build can
   rename them.
@@ -97,11 +100,10 @@ right away, and to fix things in one place.
 
 - Candidates come from `npm run doctor -- --unmatched`. A rule is removed only
   after checking on the live view it was written for that its element is gone.
-- Known case: the old library home rules in `client.css`.
-- `js/library-home.js` still waits for `.UpdatesContainer` before it puts the
-  start block above What's New in the Classic layout, so that block is missing.
-  Fix it (anchor on the `lumen-news` list that `tagLibrary()` already finds)
-  rather than delete it.
+- Corrected 2026-12-19: the library home rules are not dead, and the start
+  block in the Classic layout is not missing (`.UpdatesContainer` is found).
+  Only selectors whose names exist nowhere in Steam's files, the class table
+  or Lumen were removed.
 
 ## Delivery
 
@@ -109,7 +111,7 @@ Three pull requests, in this order, each with one area label:
 
 1. Doctor and CI guard (`client`).
 2. Stable hooks on web pages (`store`).
-3. Dead rules and the Classic start block (`library`, `bug`).
+3. Dead rules (`client`).
 
 ## Left to the builder
 
