@@ -10,6 +10,8 @@
     if (window.__lumenFriendsDock) return;
 
     const KEY = "lumen-friends-dock";
+    const WIDTH_KEY = "lumen-list-width";
+    const S = selector => window.LumenSel?.(selector) ?? selector;   // shared/names.js
     const root = document.documentElement;
     let host = null;
     let starting = null;
@@ -149,8 +151,42 @@
         }
         title.restore();
         apply();
+        watchList();
         opener.__lumenFriendsDockMounted = true;   // js/friends-dock-hide.js waits for this
         return true;
+    }
+
+    // Steam keeps the game list's width as a percentage of what the column leaves
+    // over, so folding would move the list. It is turned into a width that only
+    // the window and the percentage decide: "offset" is what was not the list's
+    // row when the percentage was set. A drag writes a new percentage, which then
+    // counts from the row as it is now, so the list stays under the pointer.
+    function holdListWidth() {
+        const list = document.querySelector(S(".LeftListSizableContainer"));
+        const pct = parseFloat(list?.style.width);
+        if (!pct) return;
+        let held = null;
+        try { held = JSON.parse(localStorage.getItem(WIDTH_KEY)); } catch { /* start over */ }
+        if (held?.pct !== pct || !Number.isFinite(held.offset)) {
+            const row = list.parentElement.clientWidth;
+            if (!row) return;   // hidden: measured once it shows
+            held = { pct, offset: window.innerWidth - row };
+            localStorage.setItem(WIDTH_KEY, JSON.stringify(held));
+        }
+        const width = `calc((100vw - ${held.offset}px) * ${pct / 100})`;
+        if (list.style.getPropertyValue("--lumen-list-w") !== width) list.style.setProperty("--lumen-list-w", width);
+        if (!list.hasAttribute("data-lumen-list-w")) list.setAttribute("data-lumen-list-w", "");
+    }
+
+    // Steam re-renders the library, and a drag only changes the list's style.
+    function watchList() {
+        let queued = false;
+        new MutationObserver(() => {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(() => { queued = false; holdListWidth(); });
+        }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+        holdListWidth();
     }
 
     // Once the column is there, Steam's Friends button (bottom bar) shows and hides it instead of opening the window.
