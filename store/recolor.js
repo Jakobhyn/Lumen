@@ -108,7 +108,13 @@
         }
 
         if (!el.closest("[data-lumen-accent]")) {
-            const text = mapText(parse(s.color));
+            const color = parse(s.color);
+            // React's cart label uses a fixed #d2efa9 on a generated class.
+            // Keep discounts, ownership and controller status greens intact.
+            const cartLabel = color?.r === 210 && color.g === 239 && color.b === 169
+                && /^\/wishlist(?:\/|$)/.test(location.pathname)
+                && el.closest("button, [role='button'], a, .Focusable");
+            const text = cartLabel ? "var(--lumen-text)" : mapText(color);
             if (text) el.style.setProperty("color", text, "important");
         }
 

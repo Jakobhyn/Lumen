@@ -3,6 +3,20 @@ const { test } = require("node:test");
 const assert = require("node:assert");
 const { page, load, tick } = require("./helpers");
 
+test("wishlist cart labels use Lumen text while other greens keep their meaning", async () => {
+    const w = page('<div id="StoreTemplate"><button style="color:#d2efa9"><span>In den Warenkorb</span></button><span id="status" style="color:#d2efa9">Owned</span></div>',
+        { url: "https://store.steampowered.com/wishlist/profiles/123/" });
+    load(w, "store/recolor.js");
+    const d = w.document;
+    assert.strictEqual(d.querySelector("button").style.color, "var(--lumen-text)");
+    assert.strictEqual(d.querySelector("#status").style.color, "rgb(210, 239, 169)");
+    const action = d.createElement("a");
+    action.style.color = "#d2efa9";
+    d.querySelector("#StoreTemplate").append(action);
+    await tick(40);
+    assert.strictEqual(action.style.color, "var(--lumen-text)");
+});
+
 const html = `
 <a id="link" style="color: rgb(103, 193, 245)">Search HLTB</a>
 <div id="pale" style="color: rgb(193, 219, 244)">Tuti</div>

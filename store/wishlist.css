@@ -1,0 +1,56 @@
+/* Steam's web header sometimes appears unstyled above the in-client
+   wishlist. The Store navigation lives in a separate sibling. */
+html.MillenniumWindow_SteamBrowser #StoreTemplate > header#global_header {
+    display: none !important;
+}
+
+/* Filter bar and rank editor. Keep the virtual list's row sizes intact. */
+#StoreTemplate .DFhzzTUhoEs- :is(input, button),
+#StoreTemplate .PE-3oq-yIvg- {
+    border-radius: var(--lumen-radius);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke);
+}
+
+#StoreTemplate .DFhzzTUhoEs- :is(input:focus, button:hover, button:focus-visible, button[aria-expanded="true"]) {
+    box-shadow: inset 0 0 0 1px var(--lumen-accent-edge);
+    background-image: var(--lumen-accent-fade) !important;
+}
+
+#StoreTemplate .PE-3oq-yIvg-:is(:hover, :focus-within) {
+    box-shadow: inset 0 0 0 1px var(--lumen-accent-edge);
+}
+
+#StoreTemplate .PE-3oq-yIvg- input,
+#StoreTemplate .PE-3oq-yIvg- .I8vuMMV-osE-:hover {
+    color: var(--lumen-pastel) !important;
+}
+
+/* Both single and stacked discounts share a wrapper. Steam paints the
+   single discount on the inner value and the stacked one on the wrapper. */
+#StoreTemplate .rsMD9WnTopA- {
+    background: var(--lumen-accent-soft) !important;
+    color: var(--lumen-pastel) !important;
+    border-radius: var(--lumen-radius-control);
+}
+
+#StoreTemplate .rsMD9WnTopA- :is(.hPiY1A-1izA-, .YLLe1vrKgVE-) {
+    background: transparent !important;
+    color: var(--lumen-pastel) !important;
+    text-shadow: none !important;
+}
+
+#StoreTemplate .rsMD9WnTopA- .YLLe1vrKgVE- { color: var(--lumen-text-2) !important; }
+#StoreTemplate .rsMD9WnTopA- .YLLe1vrKgVE-::before { box-shadow: none !important; }
+
+/* Keep the accent button distinct from filters, tags and Remove. */
+#StoreTemplate .PE-3oq-yIvg- .LrqeL6o22aQ-:enabled > span {
+    background: var(--lumen-accent) !important;
+    color: var(--lumen-on-accent) !important;
+    font-weight: 600;
+    text-shadow: none;
+    border-radius: var(--lumen-radius-control);
+}
+
+#StoreTemplate .PE-3oq-yIvg- .LrqeL6o22aQ-:enabled:is(:hover, :focus-visible) > span {
+    background: var(--lumen-accent-hover) !important;
+}
