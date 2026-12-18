@@ -181,14 +181,13 @@ test("a click on Downloads opens the downloads page", async () => {
     assert.deepStrictEqual(calls.filter(c => c[0] === "nav"), [["nav", "/library/downloads"]]);
 });
 
-test("recently played lists the games after the one being continued, newest first", async () => {
-    const w = client(games, { extra: extras() });
+test("the start page has no recent row; the library has the shelf instead", async () => {
+    const w = client(games, { html: steamHome(), extra: extras() });
     load(w, "js/library-home.js");
     await tick(30);
-    const names = [...w.document.querySelectorAll(".lumen-recent__name")].map(n => n.textContent);
-    assert.deepStrictEqual(names, ["Older"]);
-    assert.strictEqual(text(w, ".lumen-recent__when"), "last month");
-    assert.strictEqual(text(w, ".lumen-recent__title"), "Recently played");
+    assert.strictEqual(w.document.querySelector(".lumen-home .lumen-recent--played"), null);
+    assert.strictEqual(w.document.querySelector(".lumen-home .lumen-shelf"), null);
+    assert.strictEqual(shelfNames(w).length, 2);
 });
 
 test("with the sidebar the home is a page of its own, opened and closed through LumenStart", async () => {
@@ -282,10 +281,10 @@ test("hovering a recently played game shows when, how long and whether it is ins
     const apps = games.map(g => ({ ...g }));
     apps[0].minutes_playtime_last_two_weeks = 120;
     apps[0].size_on_disk = 3 * 1073741824;
-    const w = client(apps, { language: "german", extra: extras() });
+    const w = client(apps, { language: "german", extra: extras(), html: steamHome() });
     load(w, "js/library-home.js");
     await tick(30);
-    hoverOn(w, w.document.querySelector(".lumen-recent__game"));
+    hoverOn(w, w.document.querySelectorAll(".lumen-shelf__game")[1]);
     const lines = [...w.document.querySelectorAll(".lumen-tip > div")].map(d => d.textContent);
     assert.strictEqual(lines[0], "Older");
     assert.match(lines[1], /^Zuletzt gespielt: .+ \(letzten Monat\)$/);
@@ -320,13 +319,13 @@ test("ready to play lists installed games not shown above: never played first, t
     assert.deepStrictEqual(lines.slice(0, 3), ["Not played yet", "Not played yet", "last month"]);
 });
 
-test("ready to play never repeats the hero or the recent row", async () => {
+test("ready to play never repeats the hero or the twelve games played after it", async () => {
     const w = client(busy, { extra: extras() });
     load(w, "js/library-home.js");
     await tick(30);
-    const above = [text(w, ".lumen-continue__name"), ...[...w.document.querySelectorAll(".lumen-recent--played .lumen-recent__name")].map(n => n.textContent)];
-    assert.ok(above.length > 1);
-    assert.deepStrictEqual(readyNames(w).filter(n => above.includes(n)), []);
+    const newest = busy.filter(a => a.app_type === 1 && a.rt_last_time_played && a.visible_in_game_list !== false).sort((a, b) => b.rt_last_time_played - a.rt_last_time_played).slice(0, 13).map(a => a.display_name);
+    assert.strictEqual(newest.length, 13);
+    assert.deepStrictEqual(readyNames(w).filter(n => newest.includes(n)), []);
 });
 
 test("ready to play skips games that are not installed, tools and hidden games", async () => {

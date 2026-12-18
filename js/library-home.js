@@ -1,6 +1,7 @@
 // Lumen: the start page. A greeting that follows the time of day, the game
-// you played last (art, logo, when, Play), a row of recently played games
-// and what is downloading, when something is.
+// you played last (art, logo, when, Play), installed games to pick up again
+// and what is downloading, when something is. (The "Recently played" shelf
+// lives in the library home, see shelf().)
 // With the sidebar (side-rail.js) it is a page of its own, opened by the
 // rail's Start button and shown when Steam opens; without the sidebar it
 // sits above What's New on the library home.
@@ -348,8 +349,6 @@
         shelves.prepend(shelf(top));
     }
 
-    const recentRow = games => coverRow(t.recent, games, a => ago(a.rt_last_time_played), "played");
-
     // Installed games that are not above yet: never played first, then the
     // ones left alone the longest.
     function readyGames(shown) {
@@ -393,9 +392,8 @@
         const ov = store?.CurrentViewingDownloadOverview;
         const dKey = [ov?.update_appid, ov?.update_state, ov?.paused, Math.round((ov?.overall_percent_complete || 0) * 200), store?.QueuedTransfers?.length, (store?.RecentlyCompleted || []).filter(r => r.completed).slice(0, 4).map(r => r.appid).join()].join("|");
         swap(wrap, "downloads", dKey, () => downloadCard() || document.createDocumentFragment());
-        // More than fit: the row shows as many as the width allows.
-        const rest = games.slice(1, 13);
-        swap(wrap, "recent", rest.map(a => a.appid).join(), () => rest.length ? recentRow(rest) : document.createDocumentFragment());
+        // The hero and the twelve games played after it stay out of the list
+        // (the library's shelf shows the latest ones).
         const ready = readyGames(new Set(games.slice(0, 13).map(a => a.appid)));
         swap(wrap, "ready", ready.map(a => a.appid).join(), () => ready.length ? readyRow(ready) : document.createDocumentFragment());
     }
@@ -407,7 +405,7 @@
         const slot = name => { const d = el("div"); d.dataset.slot = name; d.style.display = "contents"; return d; };
         const stage = el("div", "lumen-home__stage");
         stage.append(slot("hero"), slot("head"));
-        wrap.append(stage, slot("recent"), slot("ready"), slot("downloads"));
+        wrap.append(stage, slot("ready"), slot("downloads"));
         return wrap;
     }
 
