@@ -1514,9 +1514,9 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
 /* Play shows on the cover's lower edge when the game is hovered or focused. */
 .lumen-shelf__play {
     position: absolute;
-    left: 8px;
-    right: 8px;
-    bottom: 44px;
+    left: 12px;
+    right: 12px;
+    bottom: 56px;
     height: 32px;
     border: 0;
     border-radius: var(--lumen-radius);
@@ -1537,6 +1537,60 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
    smaller, so the news and the shelf above lead the page. The covers are laid
    out by Steam, so the whole shelf is scaled rather than resized. */
 .lumen-shelves > .Focusable[data-id] { zoom: 0.85; }
+
+/* Steam's library home has hashed class names; these rules hold on to the
+   shape of its markup instead: a game cell is a div whose child holds the
+   cover (`input + img`), the date badge is the cell's last child. */
+
+/* News and shelf end on the same edge as the page's titles, and the news box
+   closes without Steam's rule under it. */
+.lumen-news { margin: 0 !important; padding-bottom: 24px !important; }
+div:has(.lumen-news):not(:has(.lumen-shelves)) { border-bottom-width: 0 !important; }
+.lumen-shelf { margin-inline: 10px 2px; }
+
+/* The filter icon next to My games is quiet, not Steam blue. */
+.lumen-shelves .tool-tip-source svg circle { stroke: var(--lumen-text-3) !important; }
+.lumen-shelves .tool-tip-source svg path { fill: var(--lumen-text-3) !important; }
+.lumen-shelves .tool-tip-source:hover svg circle { stroke: var(--lumen-text) !important; }
+.lumen-shelves .tool-tip-source:hover svg path { fill: var(--lumen-text) !important; }
+
+/* Date on a cover: a small glass tag instead of Steam's blue-grey box. */
+.lumen-shelves div:has(> div > div > input + img) > div:last-child:not(:has(*)) {
+    padding: 0 8px !important;
+    border-radius: var(--lumen-radius-sm) !important;
+    background: color-mix(in srgb, var(--lumen-bg) 72%, transparent) !important;
+    backdrop-filter: blur(12px);
+    color: var(--lumen-text-2) !important;
+    font: var(--lumen-fs-small)/20px var(--lumen-font) !important;
+}
+
+/* Hover changes color only: the cover keeps its size and gets a ring. */
+.lumen-shelves div:has(> div > div > input + img),
+.lumen-shelves div:has(> div > div > input + img) > div:first-child { transform: none !important; }
+.lumen-shelves div:has(> div > div > input + img) > div:first-child { transition: box-shadow var(--lumen-dur-fast) ease; }
+.lumen-shelves div:has(> div > div > input + img):hover > div:first-child { box-shadow: 0 0 0 2px var(--lumen-stroke-strong) !important; }
+
+/* The card that opens when the pointer rests on a game: the same glass card as
+   the tips elsewhere in Lumen. The root is the div with the blurred art
+   (`input + img`) first and the text second. */
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) {
+    overflow: hidden;
+    border: 1px solid var(--lumen-stroke-strong);
+    border-radius: var(--lumen-radius-panel) !important;
+    background: var(--lumen-glass) !important;
+    backdrop-filter: blur(24px);
+    box-shadow: var(--lumen-shadow-pop) !important;
+    font-family: var(--lumen-font);
+}
+
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:first-child { display: none; }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) { padding: 4px 12px 12px; box-sizing: border-box; }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) > * { padding-inline: 0 !important; margin-inline: 0 !important; }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) > div:first-child * { padding-inline: 0 !important; }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) > div:last-child { padding-inline: 4px !important; }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) > div:nth-child(2) { overflow: hidden; border-radius: var(--lumen-radius-sm); }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) > div:first-child * { color: var(--lumen-text) !important; font: 600 var(--lumen-fs-body)/18px var(--lumen-font) !important; }
+div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *) > div:nth-child(2) > div:nth-child(n+3) * { color: var(--lumen-text-2) !important; font-size: var(--lumen-fs-small) !important; line-height: 16px !important; }
 
 /* ---- Library home: "Continue playing" banner (js/library-home.js) ---- */
 
