@@ -1004,13 +1004,20 @@ textarea:placeholder-shown { font-style: normal !important; }
 .contextMenu,
 .contextMenuContents {
     background: var(--lumen-layer) !important;
-    border: 1px solid var(--lumen-stroke-strong) !important;
+    border: 0 !important;
     border-radius: var(--lumen-radius) !important;
+}
+
+/* The hairline is an outline: Steam sizes a menu's window from the menu's
+   width and gives the menu that width back as its minimum, so a border cut
+   off the right edge and made the menu 4px wider every time it opened. */
+.contextMenu {
+    outline: 1px solid var(--lumen-stroke-strong) !important;
+    outline-offset: -1px !important;
     box-shadow: var(--lumen-shadow) !important;
 }
 
 .contextMenuContents {
-    border: 0 !important;
     padding: 4px !important;
     box-shadow: none !important;
 }
@@ -3018,6 +3025,9 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 .NotificationsMenu .AllNotificationsButton:hover { background: var(--lumen-fill) !important; }
 
 .NotificationsMenu .NotificationMenuItem { padding: 2px 8px; }
+
+/* Cards and View All span the menu when Steam makes it wider than 300px. */
+.NotificationsMenu { min-width: 100%; box-sizing: border-box; }
 
 .NotificationsMenu .StandardTemplateDesktop {
     background: var(--lumen-card) !important;
