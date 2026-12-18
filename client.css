@@ -176,8 +176,10 @@ textarea:placeholder-shown { font-style: normal !important; }
 
 .LeftListSizableContainer > div:first-child > .GameListHomeAndSearch { grid-area: 1 / 1; }
 .LeftListSizableContainer > div:first-child > .Bar { grid-area: 2 / 1; min-width: 0; height: 30px !important; }
-.LeftListSizableContainer > div:first-child > :nth-child(3) { grid-area: 3 / 1; }
-.LeftListSizableContainer > div:first-child > :nth-child(4) { grid-area: 4 / 1; align-self: stretch; min-height: 0; }
+/* Everything between the bar and the list shares the collapsed row; the list is always the
+   last child, so extra wrappers Steam adds in between cannot push it into that row. */
+.LeftListSizableContainer > div:first-child > :nth-child(n+3) { grid-area: 3 / 1; }
+.LeftListSizableContainer > div:first-child > :nth-child(n+3):last-child { grid-area: 4 / 1; align-self: stretch; min-height: 0; }
 
 .GameListHomeAndSearch,
 .LeftListSizableContainer .Bar {
@@ -1498,18 +1500,11 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-home__stage .lumen-continue { height: auto; min-height: clamp(360px, 46vh, 600px); border-radius: var(--lumen-radius-panel); }
 .lumen-home__stage .lumen-continue__logo { max-height: clamp(120px, 18vh, 220px); }
 
-/* Room under the game's buttons for the numbers that overlap the stage. */
-.lumen-home__stage .lumen-continue__body { bottom: 72px; }
 
 .lumen-home__stage .lumen-home__head { position: absolute; top: 28px; left: 32px; right: 32px; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6); }
 .lumen-home__stage:not(:has(.lumen-continue)) .lumen-home__head { position: static; text-shadow: none; }
 
-/* Friends and downloads next to each other. */
-.lumen-home__duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start; }
-/* Friends in at most two columns, so the card does not stretch into one long row. */
-.lumen-home__duo .lumen-card__list:has(.lumen-friend) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
 
-.lumen-home .lumen-stats { position: relative; z-index: 1; margin: -48px 24px 0; backdrop-filter: blur(28px); background: color-mix(in srgb, var(--lumen-layer) 78%, transparent); }
 
 /* The start page (with the sidebar): a page of its own below the header
    (side-rail.css moves it right of the rail). */
@@ -1576,36 +1571,11 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 
 .lumen-card__list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 
-.lumen-friend,
-.lumen-updated { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lumen-updated { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
-.lumen-card__list:has(.lumen-friend),
 .lumen-card__list:has(.lumen-updated) { gap: 12px; }
-.lumen-friend,
-.lumen-updated { gap: 12px; }
 
-.lumen-friend__avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--lumen-layer-2); object-fit: cover; }
-.lumen-friend--playing .lumen-friend__avatar { box-shadow: 0 0 0 2px var(--lumen-ingame); }
-.lumen-friend__text { display: flex; flex-direction: column; min-width: 0; }
-
-.lumen-friend__name,
-.lumen-friend__status,
 .lumen-updated__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.lumen-friend__name { font: 600 var(--lumen-fs-body)/18px var(--lumen-font); }
-.lumen-friend__status { color: var(--lumen-text-3); font-size: var(--lumen-fs-body); line-height: 18px; }
-
-/* What a friend plays is green and has a dot, so it reads at a glance. */
-.lumen-friend__status--game { color: var(--lumen-ingame); font-weight: 600; }
-.lumen-friend__status--game::before {
-    content: "";
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    margin-inline-end: 8px;
-    border-radius: 50%;
-    background: var(--lumen-ingame);
-}
 
 .lumen-download { display: flex; align-items: center; gap: 16px; }
 .lumen-download__info { display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0; }
@@ -1619,36 +1589,9 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 .lumen-updated__name { flex: 1; font: 600 var(--lumen-fs-body)/18px var(--lumen-font); }
 .lumen-updated__when { flex: none; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
 
-/* One panel with four numbers, a round icon beside each and a hairline between them. */
-.lumen-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    border: 1px solid var(--lumen-stroke);
-    border-radius: var(--lumen-radius-panel);
-    background: color-mix(in srgb, var(--lumen-layer) 62%, transparent);
-    backdrop-filter: blur(20px);
-    overflow: hidden;
-}
 
-.lumen-stat { display: flex; align-items: center; gap: 16px; padding: 16px 24px; }
-.lumen-stat + .lumen-stat { border-inline-start: 1px solid var(--lumen-stroke); }
 
-.lumen-stat__icon {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    flex: none;
-    border-radius: var(--lumen-radius);
-    background: var(--lumen-fill);
-    color: var(--lumen-text-2);
-}
 
-.lumen-stat__icon svg { width: 20px; height: 20px; }
-.lumen-stat__text { display: flex; flex-direction: column; min-width: 0; }
-.lumen-stat__value { color: var(--lumen-text); font: 600 var(--lumen-fs-title)/1.1 var(--lumen-font-display); white-space: nowrap; }
-.lumen-stat__label { color: var(--lumen-text-2); font-size: var(--lumen-fs-body); line-height: 18px; }
-.lumen-stat__note { color: var(--lumen-text-3); font-size: var(--lumen-fs-small); line-height: 16px; }
 
 .lumen-recent { display: flex; flex-direction: column; gap: 12px; }
 .lumen-recent__title { margin: 0; font: 600 var(--lumen-fs-section)/24px var(--lumen-font-display); color: var(--lumen-text); }
