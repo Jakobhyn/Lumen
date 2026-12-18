@@ -200,3 +200,80 @@ html.lumen-dock-collapsed #lumen-friends-dock .groupName { display: none; }
 }
 
 @keyframes lumen-dock-swap { from { opacity: 0; transform: translateX(var(--lumen-dock-gap)); } }
+
+/* Hover: every control is a centred rounded tile, and only its colour changes */
+#lumen-friends-dock .friendTab .friendsTabButtonsContainer.friendsTabButtonsContainer { display: flex; align-items: center; gap: 4px; }
+#lumen-friends-dock :is(.friendRequestButton.friendRequestButton, .friendListButton.friendListButton) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--lumen-radius-control);
+    background: transparent;
+    transition: background var(--lumen-dur-fast) ease;
+}
+#lumen-friends-dock :is(.friendRequestButton.friendRequestButton, .friendListButton.friendListButton):hover { background: var(--lumen-card-hover); }
+#lumen-friends-dock .friendsTabButtonsContainer :is(svg, img) { width: 18px; height: 18px; }
+
+/* Group headers: the hover tile has room around the label */
+#lumen-friends-dock :is(.groupHeaderContainer.groupHeaderContainer, .friendGroup > .groupName.groupName) {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 32px;
+    padding: 0 8px;
+    border-radius: var(--lumen-radius-control);
+    transition: background var(--lumen-dur-fast) ease;
+}
+#lumen-friends-dock :is(.groupHeaderContainer, .friendGroup > .groupName):hover { background: var(--lumen-card-hover); }
+#lumen-friends-dock .ExpandPlusMinus.ExpandPlusMinus { margin-right: 8px; }
+
+/* Group chats: a tile of its own, name left, add button right */
+#lumen-friends-dock .friendlist.friendlist .FriendsListChatSection { padding: 8px; }
+#lumen-friends-dock .friendlist.friendlist .chatSectionTitle {
+    box-sizing: border-box;
+    align-items: center;
+    min-height: 40px;
+    padding: 4px 8px 4px 12px;
+    border: 0 !important;
+    border-radius: var(--lumen-radius) !important;
+    background: var(--lumen-layer) !important;
+    color: var(--lumen-text-2) !important;
+    transition: background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
+}
+#lumen-friends-dock .friendlist.friendlist .chatSectionTitle:hover { background: var(--lumen-card-hover) !important; color: var(--lumen-text) !important; }
+#lumen-friends-dock .friendlist.friendlist .chatSectionTitle button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: var(--lumen-radius-control);
+    background: transparent;
+    filter: grayscale(1) opacity(0.6) !important;
+    transition: filter var(--lumen-dur-fast) ease;
+}
+#lumen-friends-dock .friendlist.friendlist .chatSectionTitle button:hover { filter: none !important; }
+#lumen-friends-dock .chatSectionTitle :is(.ToggleGroupChatList, .voiceRoomDragBar) { display: flex; align-items: center; height: 32px; }
+
+
+/* Group chats chevron: one chevron in line with the name, pointing right while collapsed */
+#lumen-friends-dock .chatSectionTitle .ToggleGroupChatList svg { display: none; }
+#lumen-friends-dock .chatSectionTitle .ToggleGroupChatList { width: 16px; margin-right: 4px; }
+#lumen-friends-dock .chatSectionTitle .ToggleGroupChatList::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 16px no-repeat;
+    transform: rotate(90deg);
+    transition: transform var(--lumen-dur-fast) ease;
+}
+#lumen-friends-dock .ChatRoomListContainerParent.Collapsed .chatSectionTitle .ToggleGroupChatList::before { transform: none; }
+#lumen-friends-dock .chatSectionTitle .voiceRoomDragBar { padding: 0; }
+#lumen-friends-dock .chatSectionTitle .groupChatSectionTitle { margin: 0; padding: 0; line-height: 1; }
