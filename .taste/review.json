@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "verdict": "repair",
+  "summary": "Beide Aufnahmen zeigen „Friends online“, „Downloads“ und die Downloadaktion vollständig. Mobil steht „Downloads“ zuerst, die Navigation sitzt in der Kopfleiste, und Titel sowie Zeitangaben bleiben lesbar. Am Desktop teilen sich die Module die Außenkanten der Kennzahlen und der Coverreihe. Ihre unterschiedlichen Höhen folgen wie in der Vorlage dem Inhalt. Der Desktop-Ausschnitt beginnt allerdings mit dem angeschnittenen Spielebanner und der dominanten Aktion „Play“. In beiden Aufnahmen steht die Aktivitätsgruppe entgegen dem Brief vor „Recently played“.\n\nDie dunkle Lumen-Fläche, die cyanfarbene Warteschlange und die grünen Spielpunkte sind in beiden Aufnahmen sichtbar. Jeweils zwei spielende und drei weitere Online-Freunde ergeben die angezeigten fünf, wie in der Vorlage. Alle drei Bilder zeigen vier wartende Downloads sowie vier separate Updates mit übereinstimmenden relativen Zeitangaben. Diese beziehen sich eindeutig auf die letzte Aktualisierung. Desktop-Zeitangaben sind rechts ausgerichtet, mobil stehen sie unter dem jeweiligen Titel. Die sichtbaren Labels überlagern sich nicht. Beide DOM-Prüfungen melden eine h1 und keine zu kleinen Bedienflächen. Aktiver Transfer, Null- und Fehlwerte, Interaktionen sowie die abgeschnittenen Seitenbereiche bleiben anhand dieser Bilder ungeprüft.",
+  "findings": [
+    {
+      "id": "activity_order_differs_from_brief",
+      "severity": "major",
+      "area": "Desktop 1440 × 900 und Mobil 390 × 844",
+      "evidenceType": "visual_inspection",
+      "confidence": "high",
+      "evidence": "„Friends online“ und „Downloads“ stehen in beiden Aufnahmen oberhalb von „Recently played“. Brief und Seitenplan verorten die Aktivitätsgruppe darunter.",
+      "repair": "Die Aktivitätsgruppe im gemeinsamen Seitenfluss wieder unter „Recently played“ einordnen. Innerhalb der Gruppe bleibt „Downloads“ auf schmalen Ansichten zuerst."
+    },
+    {
+      "id": "desktop_capture_leads_with_play",
+      "severity": "major",
+      "area": "Desktop 1440 × 900",
+      "evidenceType": "visual_inspection",
+      "confidence": "high",
+      "evidence": "Das angeschnittene Spielebanner und der große cyanfarbene „Play“-Button ziehen den Blick vor der Aktivitätsgruppe auf sich. Die zur Prüfung gehörende Aktion „Open downloads“ steht erst weiter unten.",
+      "repair": "Den Desktop-Prüfausschnitt unabhängig von der Seitenreihenfolge auf die Aktivitätsgruppe ausrichten. Beide Karten einschließlich der letzten Updatezeile vollständig erfassen und das Spielebanner aus diesem Ausschnitt heraushalten."
+    }
+  ]
+}

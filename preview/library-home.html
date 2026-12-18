@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en" class="lumen-rail-on">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lumen · Library Home</title>
+    <link rel="stylesheet" href="../tokens.css">
+    <link rel="stylesheet" href="../client.css">
+    <link rel="stylesheet" href="../options/side-rail.css">
+    <style>
+        body {
+            margin: 0;
+            background: var(--lumen-frame);
+            color: var(--lumen-text);
+            font: var(--lumen-fs-body)/1.4 var(--lumen-font);
+        }
+        .preview-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            height: 48px;
+            padding-inline: 16px;
+        }
+        .preview-header > * { flex-shrink: 0; }
+        .preview-mark {
+            width: 20px;
+            height: 20px;
+            filter: invert(1);
+        }
+        .preview-source { color: var(--lumen-text-2); font-size: var(--lumen-fs-small); }
+        .preview-control {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-inline-size: var(--lumen-hit);
+            min-block-size: var(--lumen-hit);
+            padding: 0 12px;
+            border: 0;
+            border-radius: var(--lumen-radius-control);
+            background: transparent;
+            color: var(--lumen-text-2);
+            font: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color var(--lumen-dur-fast) var(--lumen-ease);
+        }
+        .preview-control:hover,
+        .preview-shell:has(.preview-search:popover-open) .preview-search-toggle { background: var(--lumen-layer-2); }
+        .preview-control:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+        .preview-control svg { width: 16px; height: 16px; }
+        .preview-search-toggle {
+            position: absolute;
+            inset-inline-start: 50%;
+            translate: -50% 0;
+            width: min(36vw, 480px);
+            justify-content: flex-start;
+            outline: 1px solid var(--lumen-stroke);
+            outline-offset: -5px;
+        }
+        .preview-account { margin-inline-start: auto; }
+        .preview-shell .lumen-rail__btn.is-active { background: var(--lumen-fill); }
+        .preview-shell .lumen-rail__btn.is-active::before { content: none; }
+        .preview-shell .lumen-rail__btn:focus-visible { outline-color: currentColor; }
+        .preview-shell .lumen-rail a { text-decoration: none; }
+        .preview-search {
+            position: fixed;
+            inset: 52px 0 auto;
+            box-sizing: border-box;
+            inline-size: min(480px, calc(100vw - 32px));
+            max-block-size: calc(100dvh - 68px);
+            overflow: auto;
+            margin: 0 auto;
+            padding: 12px;
+            border: 1px solid var(--lumen-stroke-strong);
+            border-radius: var(--lumen-radius);
+            background: var(--lumen-layer);
+            color: var(--lumen-text);
+        }
+        .preview-search label { display: block; margin-block-end: 8px; }
+        .preview-search input {
+            box-sizing: border-box;
+            inline-size: 100%;
+            min-block-size: var(--lumen-hit);
+            padding-inline: 12px;
+            border: 1px solid var(--lumen-stroke-strong);
+            border-radius: var(--lumen-radius-control);
+            background: var(--lumen-bg);
+            color: var(--lumen-text);
+            font: inherit;
+        }
+        .preview-search input:focus-visible { outline: 2px solid var(--lumen-text); outline-offset: -2px; }
+        .preview-search ul { margin: 8px 0 0; padding: 0; list-style: none; }
+        .preview-search li .preview-control { display: flex; justify-content: flex-start; }
+        .preview-search li p { margin: 12px; }
+        .preview-search-links { display: none; }
+        @media (max-width: 640px) {
+            .preview-header { padding-inline-end: calc(var(--lumen-hit) + 12px); }
+            .preview-search-toggle {
+                position: static;
+                inline-size: var(--lumen-hit);
+                margin-inline-start: auto;
+                translate: none;
+                justify-content: center;
+                padding: 0;
+            }
+            .preview-search-toggle span,
+            .preview-account,
+            .preview-shell .lumen-rail a { display: none; }
+            .preview-shell .lumen-rail {
+                inset: 2px 8px auto auto;
+                inline-size: var(--lumen-hit);
+                block-size: var(--lumen-hit);
+                padding: 0;
+                background: transparent;
+            }
+            .preview-search-links { display: flex; gap: 8px; flex-wrap: wrap; }
+            html.lumen-rail-on .lumen-start {
+                inset-inline: var(--lumen-frame-gap);
+                padding-inline: 16px;
+            }
+            .preview-shell .lumen-continue__art { object-position: 38% 30%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .preview-control { transition: none; }
+        }
+        .preview-status {
+            position: fixed;
+            z-index: 901;
+            inset-inline-end: 16px;
+            inset-block-end: 16px;
+            max-width: calc(100vw - 32px);
+            margin: 0;
+            padding: 8px 12px;
+            border: 1px solid var(--lumen-stroke);
+            border-radius: var(--lumen-radius);
+            background: var(--lumen-layer);
+        }
+        .preview-status:empty { display: none; }
+        .preview-downloads h1 { margin: 0 0 12px; font-size: var(--lumen-fs-title); }
+        .preview-downloads h2 { margin: 12px 0 0; font-size: var(--lumen-fs-section); }
+        .preview-downloads ul { margin-block: 4px 12px; padding-inline-start: var(--lumen-gutter); }
+        .preview-downloads li { padding-block: 6px; }
+    </style>
+</head>
+<body class="preview-shell">
+    <header class="preview-header">
+        <img class="preview-mark" src="../preview/lumen-shell-mark.svg" width="20" height="20" alt="">
+        <span>Lumen</span>
+        <span class="preview-source">Sample data</span>
+        <button class="preview-control preview-search-toggle" type="button" aria-label="Search library" popovertarget="library-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>
+            </svg>
+            <span>Search by name</span>
+        </button>
+        <a class="preview-control preview-account" href="https://steamcommunity.com/my/" target="_blank" rel="noopener" aria-label="Open Steam profile">Nordlicht</a>
+    </header>
+    <nav class="lumen-rail" aria-label="Lumen">
+        <div class="lumen-rail__group">
+            <button class="lumen-rail__btn is-active" data-key="start" type="button" aria-label="Start" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="m3 11 9-7 9 7M6 10v10h12V10m-8 10v-6h4v6"/>
+                </svg>
+            </button>
+            <a class="lumen-rail__btn" href="steam://open/library" aria-label="Open Steam library" title="Library">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>
+                </svg>
+            </a>
+        </div>
+    </nav>
+    <div class="preview-search" id="library-search" popover role="region" aria-label="Search library">
+        <label for="library-query">Search by name</label>
+        <input id="library-query" type="search" autocomplete="off" autofocus>
+        <ul class="preview-search-results" aria-live="polite"></ul>
+        <nav class="preview-search-links" aria-label="Steam">
+            <a class="preview-control" href="steam://open/library">Library</a>
+            <a class="preview-control" href="https://steamcommunity.com/my/" target="_blank" rel="noopener">Steam profile</a>
+        </nav>
+    </div>
+    <p class="preview-status" role="status"></p>
+    <script src="../test/fixtures/library-stats.js"></script>
+    <script src="../test/fixtures/library-activity.js"></script>
+    <script>
+        const now = Math.floor(Date.now() / 1000);
+        const german = new URLSearchParams(location.search).get("LANGUAGE") === "german";
+        const collection = lumenSampleLibrary(now);
+        const activity = lumenSampleActivity(now);
+        window.collectionStore = { allAppsCollection: { allApps: collection } };
+        window.friendStore = { m_FriendsUIFriendStore: {
+            self: { display_name: document.querySelector(".preview-account").textContent },
+            online_friends: activity.friends,
+        } };
+        window.downloadsStore = activity.downloadsStore;
+        window.appStore = { GetAppOverviewByAppID: id => ({ display_name: activity.names.get(id) }) };
+        if (german) {
+            document.documentElement.lang = "de";
+            document.querySelector(".preview-source").textContent = "Beispieldaten";
+        }
+        const search = document.querySelector(".preview-search");
+        const searchToggle = document.querySelector(".preview-search-toggle");
+        const query = document.querySelector("#library-query");
+        const results = document.querySelector(".preview-search-results");
+        const gamePage = appid => `https://store.steampowered.com/app/${appid}/`;
+        function searchLibrary() {
+            const term = query.value.trim().toLowerCase();
+            const games = collection.filter(game => game.display_name?.toLowerCase().includes(term)).slice(0, 5);
+            const rows = games.map(game => {
+                const row = document.createElement("li");
+                const link = document.createElement("a");
+                link.className = "preview-control";
+                link.href = gamePage(game.appid);
+                link.target = "_blank";
+                link.rel = "noopener";
+                link.textContent = game.display_name;
+                row.append(link);
+                return row;
+            });
+            if (!rows.length) {
+                const row = document.createElement("li");
+                const message = document.createElement("p");
+                message.textContent = "No matching games.";
+                row.append(message);
+                rows.push(row);
+            }
+            results.replaceChildren(...rows);
+        }
+        query.addEventListener("input", searchLibrary);
+        search.addEventListener("keydown", event => {
+            if (event.key !== "Escape") return;
+            event.preventDefault();
+            event.stopPropagation();
+            search.hidePopover();
+            searchToggle.focus();
+        });
+        searchLibrary();
+        const status = document.querySelector(".preview-status");
+        window.SteamClient = { Apps: { RunGame(appid) {
+            const game = collection.find(entry => entry.appid === Number(appid));
+            window.LumenStart.open();
+            status.textContent = game ? `${game.display_name} · Preview session started` : "";
+        } } };
+        window.SteamUIStore = { Navigate(path) {
+            if (path === "/library/downloads") {
+                location.hash = path;
+                return;
+            }
+            const app = /^\/library\/app\/(\d+)$/.exec(path);
+            if (app) window.open(gamePage(app[1]), "_blank", "noopener");
+            window.LumenStart.open();
+        } };
+    </script>
+    <script src="../js/library-home.js"></script>
+    <script>
+        const start = document.querySelector(".lumen-rail__btn");
+        let queueView;
+        let stopFraming;
+
+        function frameActivity() {
+            const group = document.querySelector(".lumen-home__duo");
+            const home = group?.closest(".lumen-home");
+            const panel = home?.closest(".lumen-start");
+            if (!panel) return;
+
+            const input = new AbortController();
+            const stop = () => {
+                observer.disconnect();
+                input.abort();
+            };
+            const align = () => {
+                if (!group.isConnected) stop();
+                else group.scrollIntoView({ block: "start", behavior: "instant" });
+            };
+            // Capture can resize the viewport after the home has already opened.
+            const observer = new ResizeObserver(align);
+            observer.observe(panel);
+            observer.observe(home);
+            for (const event of ["pointerdown", "wheel", "keydown"]) {
+                window.addEventListener(event, stop, { capture: true, passive: true, signal: input.signal });
+            }
+            align();
+            return stop;
+        }
+
+        function renderView(restoreFocus = false) {
+            stopFraming?.();
+            stopFraming = undefined;
+            if (location.hash === "#/library/downloads") {
+                window.LumenStart.close();
+                start.removeAttribute("aria-current");
+                start.classList.remove("is-active");
+                queueView = document.createElement("main");
+                queueView.className = "lumen-start preview-downloads";
+                const title = document.createElement("h1");
+                title.textContent = "Downloads";
+                title.tabIndex = -1;
+                const back = document.createElement("a");
+                back.className = "preview-control";
+                back.href = "#/";
+                back.textContent = german ? "Zurück zu Start" : "Back to Start";
+                queueView.append(title, back);
+                for (const [label, rows] of [
+                    [german ? "In der Warteschlange" : "Queued", downloadsStore.QueuedTransfers],
+                    [german ? "Geplant" : "Scheduled", downloadsStore.ScheduledTransfers],
+                ]) {
+                    if (!rows.length) continue;
+                    const heading = document.createElement("h2");
+                    heading.textContent = label;
+                    const list = document.createElement("ul");
+                    for (const { appid } of rows) {
+                        const item = document.createElement("li");
+                        item.textContent = activity.names.get(appid);
+                        list.append(item);
+                    }
+                    queueView.append(heading, list);
+                }
+                document.body.append(queueView);
+                title.focus();
+            } else {
+                queueView?.remove();
+                queueView = null;
+                start.setAttribute("aria-current", "page");
+                start.classList.add("is-active");
+                window.LumenStart.open();
+                stopFraming = frameActivity();
+                if (restoreFocus) document.querySelector(".lumen-card__action")?.focus({ preventScroll: true });
+            }
+        }
+        start.addEventListener("click", () => {
+            if (queueView) location.hash = "/";
+            else renderView();
+        });
+        window.addEventListener("hashchange", () => renderView(Boolean(queueView)));
+        renderView();
+    </script>
+</body>
+</html>

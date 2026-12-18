@@ -359,6 +359,10 @@
             "TargetJs": "store/hover.js"
         },
         {
+            "MatchRegexString": "^https://store\\.steampowered\\.com/wishlist(?:/|[?#]|$).*",
+            "TargetCss": "store/wishlist.css"
+        },
+        {
             "MatchRegexString": "^https://store.steampowered.com/app/.*",
             "TargetJs": "shared/dash.js"
         },

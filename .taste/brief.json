@@ -1,0 +1,32 @@
+{
+  "originalRequest": "Kannst du den bereich bitte auch noch anpassen?",
+  "subject": "Die beiden Bereiche „Friends online“ und „Downloads“ auf der Lumen-Startseite im Steam-Client.",
+  "pageType": "dashboard",
+  "scope": "Die beiden Bereiche unter „Recently played“ visuell überarbeiten und an die bereits angepasste Kennzahlenleiste anschließen. Der Auftrag ist auf diese beiden Module begrenzt.",
+  "primaryGoal": "Auf einen Blick zeigen, wer online ist oder gerade spielt und welche Downloads laufen, warten oder abgeschlossen sind. Beide Bereiche sollen bei unterschiedlich langen Listen zusammengehörig wirken.",
+  "audience": "Steam-Nutzer, die auf ihrer Lumen-Startseite kurz Freunde und Download-Aktivität überprüfen.",
+  "offer": "Eine kompakte Übersicht über Freundesaktivität und Downloads aus dem aktiven Steam-Konto.",
+  "primaryAction": "Freundes- und Download-Status erfassen und bei Bedarf über den vorhandenen Downloads-Bereich zur Steam-Downloadansicht wechseln.",
+  "creativeControl": "Freie Hand bei Gruppierung, Abständen, Typografie, Bildgrößen und der Gewichtung von Status, Fortschritt und Zeitangaben innerhalb der vorhandenen Lumen-Gestaltung.",
+  "requiredContent": [
+    "Friends online: Anzahl der Online-Freunde sowie die vorhandene Vorschau mit Steam-Avatar, Anzeigename und aktuellem Spiel oder Online-Status. Spielende Freunde bleiben zuerst sichtbar.",
+    "Downloads: Je nach Steam-Status das aktive oder pausierte Spiel mit Fortschritt und verfügbarer Transferrate, die Anzahl wartender Downloads sowie die zuletzt aktualisierten Spiele mit Bild, Titel und relativer Zeitangabe. Bei leerer Warteschlange und ohne laufenden Transfer erscheint der vorhandene Ruhehinweis. Der Bereich führt weiterhin zur nativen Downloadansicht."
+  ],
+  "constraints": [
+    "Vorhandene Steam-Daten, Lokalisierung, Listenbegrenzungen und Navigation weiterverwenden.",
+    "Für breite Fenster beide Module als zusammengehörige Gruppe behandeln. Bei wenig Platz müssen lange Namen, Spieltitel und Zeitangaben lesbar bleiben.",
+    "Kürzere Listen dürfen kompakt bleiben. Die Gruppierung muss auch ohne aktive Downloads oder Online-Freunde funktionieren."
+  ],
+  "brandInputs": [
+    "tokens.css definiert Segoe UI Variable, dunkle Lumen-Flächen, helle Schrift und #7fd44a als Statusfarbe für Freunde im Spiel.",
+    "Der mitgelieferte Screenshot zeigt abgerundete, dunkelgraue Bereiche mit dezenter Kontur, Steam-Avataren und Spielbildern. Die grüne Markierung signalisiert laufende Spiele.",
+    "library-stats.css liefert mit der flachen dunklen Fläche, zurückhaltenden Trennlinien und klarer Zahlenhierarchie den gestalterischen Anschluss an die bereits überarbeitete Startseite."
+  ],
+  "assumptions": [
+    "„Den Bereich“ meint beide im Screenshot sichtbaren Module.",
+    "„Auch noch“ bezieht sich auf die vorherige Überarbeitung der Kennzahlenleiste. Die neue Gestaltung soll dazu passen.",
+    "Die Namen, Spiele und Anzahlen im Screenshot sind Momentaufnahmen. Die Oberfläche verwendet weiterhin die Daten des aktiven Steam-Kontos."
+  ],
+  "unresolved": [],
+  "explicitAnswers": []
+}

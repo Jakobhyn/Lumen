@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "test/fixtures/friend-menu.html"
+        ],
+        "createdAt": "2026-12-13T21:12:56.379Z",
+        "reason": "Claude decided: jsdom test fixture trimmed from Steam's real friend menu; the game icon img has its src removed on purpose, nothing is rendered to users"
+      }
+    ]
+  }
+}
