@@ -282,3 +282,48 @@ test("without webpack and without the chunk nothing is added", async () => {
     assert.strictEqual(await w.__lumenFriendsDock.start(), false);
     assert.strictEqual(w.document.getElementById("lumen-friends-dock"), null);
 });
+
+// jsdom lays nothing out: the window and the list's row get their widths here.
+function library(w) {
+    w.document.body.insertAdjacentHTML("beforeend", '<div id="row"><div class="LeftListSizableContainer" style="width: 17%;"></div></div>');
+    const row = w.document.getElementById("row");
+    let width = 2219;
+    Object.defineProperty(row, "clientWidth", { get: () => width });
+    Object.defineProperty(w, "innerWidth", { value: 2343, configurable: true });
+    return { list: row.firstChild, resize: v => { width = v; }, held: () => row.firstChild.style.getPropertyValue("--lumen-list-w") };
+}
+
+test("the game list keeps its width while the column folds and unfolds", async () => {
+    const w = main({});
+    await w.__lumenFriendsDock.start();
+    const lib = library(w);
+    await tick(60);
+    assert.strictEqual(lib.held(), "calc((100vw - 124px) * 0.17)");
+    assert.ok(lib.list.hasAttribute("data-lumen-list-w"));
+    lib.resize(1959);
+    w.__lumenFriendsDock.toggle();
+    await tick(60);
+    assert.strictEqual(lib.held(), "calc((100vw - 124px) * 0.17)", "the same width as before the fold");
+});
+
+test("a width the user drags to is taken over as it lies under the pointer", async () => {
+    const w = main({});
+    await w.__lumenFriendsDock.start();
+    const lib = library(w);
+    await tick(60);
+    lib.resize(1959);
+    lib.list.style.width = "22%";
+    await tick(60);
+    assert.strictEqual(lib.held(), "calc((100vw - 384px) * 0.22)");
+});
+
+test("the held width is remembered across a restart", async () => {
+    const s = steam();
+    const w = main({}, s);
+    w.localStorage.setItem("lumen-list-width", JSON.stringify({ pct: 17, offset: 124 }));
+    await w.__lumenFriendsDock.start();
+    const lib = library(w);
+    lib.resize(1959);
+    await tick(60);
+    assert.strictEqual(lib.held(), "calc((100vw - 124px) * 0.17)");
+});
