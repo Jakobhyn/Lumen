@@ -1398,6 +1398,12 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
     width: 100% !important;
     padding: 0 !important;
     transform: none !important;
+    /* Steam scrolls this row; it must not, or the first card loses its left edge. */
+    overflow: visible !important;
+    scroll-snap-type: none !important;
+    /* Steam fades the row out at its left and right edge; the cards end cleanly. */
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
 }
 
 .lumen-news > .Panel {
@@ -1407,8 +1413,10 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
     height: auto !important;
     min-width: 0;
     margin: 0 !important;
+    padding: 8px !important;
+    box-sizing: border-box;
     overflow: hidden;
-    border: 1px solid var(--lumen-stroke);
+    border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius);
     background: var(--lumen-card);
     transition: background var(--lumen-dur-fast) ease;
@@ -1429,9 +1437,9 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
 }
 
 .lumen-news > .Panel:first-child > :nth-child(2) { flex: 1 1 0; order: 1; width: auto !important; height: auto !important; min-height: 0; }
-.lumen-news > .Panel:first-child > :nth-child(1) { order: 2; margin: 12px 16px 0; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
-.lumen-news > .Panel:first-child > :nth-child(3) { order: 3; margin: 4px 16px 0; font: 600 var(--lumen-fs-section)/24px var(--lumen-font-display); }
-.lumen-news > .Panel:first-child > :nth-child(4) { order: 4; margin: 8px 16px 16px; }
+.lumen-news > .Panel:first-child > :nth-child(1) { order: 2; margin: 12px 8px 0; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
+.lumen-news > .Panel:first-child > :nth-child(3) { order: 3; margin: 4px 8px 0; font: 600 var(--lumen-fs-section)/24px var(--lumen-font-display); }
+.lumen-news > .Panel:first-child > :nth-child(4) { order: 4; margin: 8px 8px 4px; }
 
 /* The small cards: picture left, text right. */
 .lumen-news > .Panel:not(:first-child) {
@@ -1442,9 +1450,9 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
 }
 
 .lumen-news > .Panel:not(:first-child) > :nth-child(2) { grid-column: 1; grid-row: 1 / span 3; width: auto !important; height: 100% !important; }
-.lumen-news > .Panel:not(:first-child) > :nth-child(1) { grid-column: 2; grid-row: 1; margin-top: 12px; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
-.lumen-news > .Panel:not(:first-child) > :nth-child(3) { grid-column: 2; grid-row: 2; margin: 4px 12px 0 0; font: 600 var(--lumen-fs-body)/18px var(--lumen-font); overflow: hidden; }
-.lumen-news > .Panel:not(:first-child) > :nth-child(4) { grid-column: 2; grid-row: 3; margin: 0 12px 12px 0; }
+.lumen-news > .Panel:not(:first-child) > :nth-child(1) { grid-column: 2; grid-row: 1; margin-top: 4px; color: var(--lumen-text-3); font-size: var(--lumen-fs-small); }
+.lumen-news > .Panel:not(:first-child) > :nth-child(3) { grid-column: 2; grid-row: 2; margin: 4px 4px 0 0; font: 600 var(--lumen-fs-body)/18px var(--lumen-font); overflow: hidden; }
+.lumen-news > .Panel:not(:first-child) > :nth-child(4) { grid-column: 2; grid-row: 3; margin: 0 4px 4px 0; }
 
 /* The text inside the title block takes the card's size and color. */
 .lumen-news > .Panel > :nth-child(3) * { font: inherit !important; color: var(--lumen-text) !important; }
@@ -1452,7 +1460,7 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
 .lumen-news > .Panel:first-child > :nth-child(4) { padding: 0 !important; }
 
 /* Every picture fills its frame. */
-.lumen-news > .Panel > :nth-child(2) { overflow: hidden; }
+.lumen-news > .Panel > :nth-child(2) { overflow: hidden; border-radius: var(--lumen-radius-sm); }
 .lumen-news > .Panel > :nth-child(2) > :last-child { width: 100% !important; height: 100% !important; }
 .lumen-news > .Panel > :nth-child(2) img { width: 100% !important; height: 100% !important; object-fit: cover; }
 
@@ -1548,11 +1556,58 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
 div:has(.lumen-news):not(:has(.lumen-shelves)) { border-bottom-width: 0 !important; }
 .lumen-shelf { margin-inline: 10px 2px; }
 
-/* The filter icon next to My games is quiet, not Steam blue. */
-.lumen-shelves .tool-tip-source svg circle { stroke: var(--lumen-text-3) !important; }
+/* My games header: the ready-to-play filter is a small icon button and
+   "Sort by" a quiet text button, both 28px high. */
+.lumen-shelves .tool-tip-source {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--lumen-radius);
+    transition: background var(--lumen-dur-fast) ease;
+}
+
+.lumen-shelves .tool-tip-source:hover { background: var(--lumen-card-hover); }
+.lumen-shelves .tool-tip-source svg { width: 18px; height: 18px; }
+.lumen-shelves .tool-tip-source svg circle { stroke: var(--lumen-text-3) !important; stroke-width: 14 !important; }
 .lumen-shelves .tool-tip-source svg path { fill: var(--lumen-text-3) !important; }
 .lumen-shelves .tool-tip-source:hover svg circle { stroke: var(--lumen-text) !important; }
 .lumen-shelves .tool-tip-source:hover svg path { fill: var(--lumen-text) !important; }
+
+.lumen-shelves div:has(> button.DialogDropDown) > :first-child:not(button) { display: none; }
+
+.lumen-shelves div:has(> button.DialogDropDown) > button.DialogDropDown {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 8px 0 12px;
+    box-sizing: border-box;
+    border: 0 !important;
+    border-radius: var(--lumen-radius) !important;
+    background: none !important;
+    transition: background var(--lumen-dur-fast) ease;
+}
+
+.lumen-shelves div:has(> button.DialogDropDown) > button.DialogDropDown:hover { background: var(--lumen-card-hover) !important; }
+
+.lumen-shelves div:has(> button.DialogDropDown) .DialogDropDown_CurrentDisplay {
+    height: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    color: var(--lumen-text-2) !important;
+    font: var(--lumen-fs-small)/16px var(--lumen-font) !important;
+}
+
+.lumen-shelves div:has(> button.DialogDropDown) .DialogDropDown_Arrow {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px !important;
+    padding: 0 !important;
+    color: var(--lumen-text-3);
+}
 
 /* Date on a cover: a small glass tag instead of Steam's blue-grey box. */
 .lumen-shelves div:has(> div > div > input + img) > div:last-child:not(:has(*)) {
