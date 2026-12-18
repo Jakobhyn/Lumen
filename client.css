@@ -2534,8 +2534,67 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
     mask: url("./preview/lumen-shell-mark.svg") center / contain no-repeat;
 }
 
+/* Constellation: stars and fine lines trace the mark, a greeting and the
+   library's numbers sit under them, and the stars scatter as the Library opens. */
+.lumen-startup--constellation { transition-duration: var(--lumen-dur-slow); }
+
+.lumen-startup__sky {
+    width: min(32rem, 60vw);
+    height: auto;
+    overflow: visible;
+}
+
+.lumen-startup__greeting,
+.lumen-startup__stats { margin: 0; text-align: center; }
+
+.lumen-startup__greeting { font-size: var(--lumen-fs-section); }
+
+.lumen-startup__stats {
+    margin-top: calc(var(--lumen-gutter) / -2);
+    min-height: 1lh;
+    color: var(--lumen-text-3);
+}
+
+.lumen-startup__star { fill: var(--lumen-text-3); }
+.lumen-startup__star--mark { fill: var(--lumen-accent); }
+
+.lumen-startup__line {
+    fill: none;
+    stroke: var(--lumen-accent);
+    stroke-width: 0.4;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+}
+
+.lumen-startup__star,
+.lumen-startup__line {
+    animation: lumen-startup-in var(--lumen-dur-slow) var(--lumen-ease) both;
+    animation-delay: calc(var(--i) * var(--lumen-dur-fast) / 8);
+}
+
+.lumen-startup__line { animation-name: lumen-startup-draw; }
+
+.lumen-startup.is-done .lumen-startup__star {
+    animation: lumen-startup-scatter var(--lumen-dur-slow) var(--lumen-ease) both;
+}
+
+.lumen-startup.is-done .lumen-startup__line {
+    animation: lumen-startup-out var(--lumen-dur) var(--lumen-ease) both;
+}
+
+@keyframes lumen-startup-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lumen-startup-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes lumen-startup-out { to { opacity: 0; } }
+@keyframes lumen-startup-scatter {
+    to { transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .lumen-startup { transition: none; }
+    .lumen-startup__star,
+    .lumen-startup__line,
+    .lumen-startup.is-done .lumen-startup__star,
+    .lumen-startup.is-done .lumen-startup__line { animation: none; }
 }
 
 :is(.SuperNavMenu .MenuButton, .AppDetailsMain .PlayButton, .lumen-continue__play, .lumen-continue__page,

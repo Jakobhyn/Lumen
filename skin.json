@@ -137,11 +137,31 @@
             }
         },
         "Startup screen": {
-            "description": "Show Lumen's status screen until Steam is ready",
+            "description": "Constellation greets you under the stars, Quiet shows a mark and one line, Off keeps Steam's own",
             "tab": "Window",
-            "default": "On",
+            "default": "Constellation",
             "values": {
-                "On": {
+                "Constellation": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/startup-constellation.css"
+                    },
+                    "TargetJs": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "js/startup.js"
+                    }
+                },
+                "Quiet": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$"
+                        ],
+                        "src": "options/startup-quiet.css"
+                    },
                     "TargetJs": {
                         "affects": [
                             "^(Steam|Steam Games List)$"

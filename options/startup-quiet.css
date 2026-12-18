@@ -1,0 +1,2 @@
+/* Startup screen: Quiet, a mark and one line (js/startup.js reads --lumen-startup). */
+:root { --lumen-startup: quiet; }
