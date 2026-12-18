@@ -62,11 +62,12 @@ right away, and to fix things in one place.
   states (`:hover`, `:focus`, …), translates names through the class map and
   queries it in the live views.
 - Views: library home, one game page, downloads; store front, an app page,
-  search, wishlist, community hub, cart.
-- Baseline `tools/doctor-baseline.json`: which selectors matched in the last
-  good run, per view, and the Steam build. A run reports what matched then and
-  does not now. Selectors that never matched (menus, modals) are not alarms;
-  `--unmatched` lists them.
+  search, charts, wishlist, cart, community hub, workshop, market.
+- Baseline `dev/doctor-baseline.json`: which selectors matched in the last
+  good run, per view, and the Steam build. It is local and not committed,
+  because it reflects one person's library and settings. A run reports what
+  matched then and does not now. Selectors that never matched (menus, modals)
+  are not alarms; `--unmatched` lists them.
 - Script anchors: a short list of expressions per view that must be true (the
   friends panel is mounted, the header menu has its buttons, …).
 - `npm run doctor -- --save` accepts the current state as the new baseline.
@@ -78,7 +79,8 @@ right away, and to fix things in one place.
   the first hook that exists: id, `data-` attribute, role / `aria-` / `href` /
   form name, structure anchored on one of those, and only then a `lumen-*`
   class set by a small script (`store/anchors.js`).
-- Screenshot before and after: the page looks the same.
+- Old and new selector must match the same elements on the live page, so the
+  page looks as before.
 - A rule whose element cannot be found any more is removed, not guessed.
 - A page that cannot be reached keeps its names, listed as exceptions.
 
