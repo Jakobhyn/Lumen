@@ -1554,7 +1554,8 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
    closes without Steam's rule under it. */
 .lumen-news { margin: 0 !important; padding-bottom: 24px !important; }
 div:has(.lumen-news):not(:has(.lumen-shelves)) { border-bottom-width: 0 !important; }
-.lumen-shelf { margin-inline: 10px 2px; }
+/* Steam insets its shelves by 14px, the page titles sit at 24px: shifted, not padded. */
+.lumen-shelf { position: relative; left: 10px; width: calc(100% - 12px); }
 
 /* My games header: the ready-to-play filter is a small icon button and
    "Sort by" a quiet text button, both 28px high. */
