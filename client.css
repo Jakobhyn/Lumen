@@ -38,10 +38,10 @@ body {
     backdrop-filter: blur(12px);
 }
 
-::-webkit-scrollbar { width: 6px !important; height: 6px !important; background: transparent !important; }
-::-webkit-scrollbar-thumb { background: var(--lumen-stroke-strong) !important; border-radius: 3px !important; border: 0 !important; }
-::-webkit-scrollbar-thumb:hover { background: var(--lumen-fill-strong) !important; }
-::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent !important; }
+/* No scrollbars anywhere in the client: lists and pages still scroll with the wheel,
+   touch and keys, and the design stays free of grey rails. */
+* { scrollbar-width: none !important; }
+::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
 
 /* ---- Type ---- */
 
@@ -1544,8 +1544,6 @@ div:has(> .ScrollToTopButton) { overflow: visible !important; }
 }
 
 /* The page scrolls with wheel and keys; no bar beside it. */
-.lumen-start { scrollbar-width: none; }
-.lumen-start::-webkit-scrollbar { display: none !important; }
 
 .lumen-start .lumen-home { position: relative; max-width: 1680px; margin: 0 auto; }
 
