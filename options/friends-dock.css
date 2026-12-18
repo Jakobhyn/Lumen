@@ -74,6 +74,10 @@ html.lumen-dock-collapsed.lumen-dock-collapsed .OuterFrame > .ContentFrame.Conte
     margin-right: var(--lumen-dock-rail) !important;
 }
 
+/* The library's game list keeps its width while the column folds: only the page
+   beside it takes or gives the room (js/friends-dock.js holds the width). */
+html.lumen-dock-on.lumen-dock-on [data-lumen-list-w] { width: var(--lumen-list-w) !important; }
+
 /* The bottom bar (classic or floating) ends where the column starts */
 html.lumen-dock-on.lumen-dock-on .OuterFrame > .BottomBarContainer.BottomBarContainer { margin-right: var(--lumen-dock-w); }
 html.lumen-dock-collapsed.lumen-dock-collapsed .OuterFrame > .BottomBarContainer.BottomBarContainer { margin-right: var(--lumen-dock-rail); }
