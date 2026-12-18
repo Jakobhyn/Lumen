@@ -103,6 +103,13 @@ const sameExpression = (a, b) => `(() => {
 
 // ---- The running client ----
 
+// A window that closes or reloads mid-request never answers.
+function within(ms, promise) {
+    let timer;
+    const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("the window did not answer")), ms); });
+    return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
 const NAMES = () => fs.readFileSync(path.join(ROOT, "shared", "names.js"), "utf8");
 const SHARED = "(window.opener || window)";
 
@@ -112,9 +119,17 @@ async function connect() {
     const web = new Map();   // view name → its browser window
 
     async function run(target, expression) {
-        let s = sessions.get(target.webSocketDebuggerUrl);
-        if (!s) sessions.set(target.webSocketDebuggerUrl, s = await cdp.session(target.webSocketDebuggerUrl));
-        const reply = await s.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, allowUnsafeEvalBlockedByCSP: true });
+        const url = target.webSocketDebuggerUrl;
+        let s = sessions.get(url);
+        if (!s) sessions.set(url, s = await within(10000, cdp.session(url)));
+        let reply;
+        try {
+            reply = await within(10000, s.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, allowUnsafeEvalBlockedByCSP: true }));
+        } catch (e) {
+            sessions.delete(url);
+            s.close();
+            throw e;
+        }
         const failed = reply.result?.exceptionDetails;
         if (failed) throw new Error(failed.exception?.description || failed.text);
         return reply.result?.result?.value;
@@ -246,7 +261,7 @@ async function main(args) {
     }
 }
 
-module.exports = { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression };
+module.exports = { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within };
 
 if (require.main === module) {
     main(process.argv.slice(2)).then(

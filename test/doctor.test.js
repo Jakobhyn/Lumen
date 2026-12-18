@@ -6,7 +6,7 @@ const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 const { page, load } = require("./helpers");
-const { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression } = require("../tools/doctor");
+const { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within } = require("../tools/doctor");
 
 const doctor = path.join(__dirname, "..", "tools", "doctor.js");
 
@@ -113,4 +113,9 @@ test("same translates readable names in the client, where Steam's are generated"
     Object.defineProperty(w, "opener", { value: { MILLENNIUM_API: { classMap: { AppDetailsMain: "Ts7QPz3pNsA-" } } } });
     load(w, "shared/names.js");
     assert.strictEqual(w.eval(sameExpression(".AppDetailsMain", "div")), "same (1 element)");
+});
+
+test("a window that never answers fails the request instead of hanging", async () => {
+    await assert.rejects(within(20, new Promise(() => {})), /did not answer/);
+    assert.strictEqual(await within(1000, Promise.resolve(7)), 7);
 });
