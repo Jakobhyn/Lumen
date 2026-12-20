@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag matching the version in skin.json (e.g. v0.2.0) to publish
+# Push a tag matching the version in skin.json (e.g. v0.2.1) to publish
 # a release with Lumen.zip, ready to unpack into Steam/millennium/themes.
 on:
   push:
@@ -26,11 +26,20 @@ jobs:
           mkdir -p build/Lumen
           git archive HEAD | tar -x -C build/Lumen
           cd build/Lumen
-          rm -rf tools test docs .github .gitignore .gitattributes .stylelintrc.json eslint.config.js package.json package-lock.json CLAUDE.md
+          rm -rf tools test docs .github .gitignore .gitattributes .stylelintrc.json eslint.config.js package.json package-lock.json CLAUDE.md PRODUCT.md preview/startup.html
           cd ../..
           (cd build && zip -qr ../Lumen.zip Lumen)
           unzip -l Lumen.zip
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" Lumen.zip --title "Lumen ${GITHUB_REF_NAME}" --generate-notes
+        run: |
+          notes="docs/releases/${GITHUB_REF_NAME}.md"
+          args=(--generate-notes)
+          if [[ -f "$notes" ]]; then args=(--notes-file "$notes"); fi
+          title="Lumen ${GITHUB_REF_NAME}"
+          if [[ -f "$notes" ]] && head -n 1 "$notes" | grep -qi 'public beta$'; then
+            title+=" – Public Beta"
+            args+=(--prerelease)
+          fi
+          gh release create "${GITHUB_REF_NAME}" Lumen.zip --title "$title" "${args[@]}"

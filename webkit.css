@@ -268,10 +268,16 @@ html:has(#CommunityTemplate) [role="listbox"] {
    the open menu, so every rule below is scoped to the bar itself. */
 /* Before React mounts, Steam paints a separate blue placeholder. Keep its
    layout intact so swapping in the real menu doesn't move the content. */
-.StoreMenuLoadingPlaceholder .PlaceholderInner {
+.StoreMenuLoadingPlaceholder,
+[data-featuretarget="store-menu-v7"] > .PlaceholderInner {
     background: transparent !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
+}
+
+/* React changes the wrapper class but leaves the empty placeholder beside the menu. */
+[data-featuretarget="store-menu-v7"] > .PlaceholderInner:empty:has(+ div) {
+    display: none !important;
 }
 
 .responsive_page_content > [data-featuretarget="store-menu-v7"] {

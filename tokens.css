@@ -246,3 +246,14 @@
         &:active { translate: 0 1px; }
     }
 }
+
+/* The account chooser can also open inside the client, without the
+   sign-in window title. Cover the artwork behind the entire login panel. */
+.Login.Login:has(.UserChooser, .LoginStatusContainer, img[alt="Steam Spinner"], .LoginContainer, .PinPrompt) {
+    background: var(--lumen-bg, #202020) !important;
+}
+
+.Login .UserChooser,
+.Login .UserChooser .AvatarContainer {
+    background: transparent !important;
+}

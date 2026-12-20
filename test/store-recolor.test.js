@@ -3,10 +3,16 @@ const { test } = require("node:test");
 const assert = require("node:assert");
 const { page, load, tick } = require("./helpers");
 
+// Use a deterministic clock so small fixtures fit in a single frame on slow CI hosts.
+function start(w) {
+    w.performance.now = () => 0;
+    load(w, "store/recolor.js");
+}
+
 test("wishlist cart labels use Lumen text while other greens keep their meaning", async () => {
     const w = page('<div id="StoreTemplate"><button style="color:#d2efa9"><span>In den Warenkorb</span></button><span id="status" style="color:#d2efa9">Owned</span></div>',
         { url: "https://store.steampowered.com/wishlist/profiles/123/" });
-    load(w, "store/recolor.js");
+    start(w);
     const d = w.document;
     assert.strictEqual(d.querySelector("button").style.color, "var(--lumen-text)");
     assert.strictEqual(d.querySelector("#status").style.color, "rgb(210, 239, 169)");
@@ -32,7 +38,7 @@ const html = `
 
 test("maps Steam's blues to Lumen tokens and leaves other colors alone", async () => {
     const w = page(html, { url: "https://store.steampowered.com/app/1/" });
-    load(w, "store/recolor.js");
+    start(w);
     await tick(30);
     const $ = id => w.document.getElementById(id).style;
     assert.strictEqual($("link").getPropertyValue("color"), "var(--lumen-accent)");
@@ -52,7 +58,7 @@ test("maps Steam's blues to Lumen tokens and leaves other colors alone", async (
 
 test("recolors parts Steam adds later", async () => {
     const w = page(`<div id="list"></div>`, { url: "https://store.steampowered.com/app/1/" });
-    load(w, "store/recolor.js");
+    start(w);
     await tick(30);
     w.document.getElementById("list").innerHTML = `<a id="late" style="color: rgb(102, 192, 244)">Read more</a>`;
     await tick(60);
@@ -61,7 +67,7 @@ test("recolors parts Steam adds later", async () => {
 
 test("Steam's uppercase, tracked labels become sentence case", async () => {
     const w = page(`<div id="deck" style="text-transform: uppercase; letter-spacing: 0.4px">Steam Deck compatibility</div><div id="plain">Plain</div>`, { url: "https://store.steampowered.com/app/1/" });
-    load(w, "store/recolor.js");
+    start(w);
     await tick(30);
     const deck = w.document.getElementById("deck").style;
     assert.strictEqual(deck.getPropertyValue("text-transform"), "none");
@@ -71,10 +77,36 @@ test("Steam's uppercase, tracked labels become sentence case", async () => {
 
 test("Steam's black gradient panels in the right column become cards", async () => {
     const w = page(`<div class="rightcol"><div id="deck" style="background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.2) 100%); padding: 16px"><span>Playable</span></div></div><div id="elsewhere" style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.2)); padding: 16px"><span>x</span></div>`, { url: "https://store.steampowered.com/app/1/" });
-    load(w, "store/recolor.js");
+    start(w);
     await tick(30);
     const deck = w.document.getElementById("deck").style;
     assert.strictEqual(deck.getPropertyValue("background-image"), "none");
     assert.strictEqual(deck.getPropertyValue("background-color"), "var(--lumen-card)");
     assert.strictEqual(w.document.getElementById("elsewhere").style.getPropertyValue("background-color"), "");
+});
+
+test("review bursts yield between frames and class changes do not rescan the list", async () => {
+    const w = page('<div id="app_reviews_hash"></div>');
+    const frames = [];
+    w.requestAnimationFrame = fn => frames.push(fn);
+    const list = w.document.getElementById("app_reviews_hash");
+    const computed = w.getComputedStyle.bind(w);
+    let reads = 0;
+    w.getComputedStyle = node => { reads++; return computed(node); };
+    start(w);
+    reads = 0;
+    list.innerHTML = "<section>" + '<span style="color:rgb(103,193,245)">Review</span>'.repeat(250) + "</section>";
+    await tick(0);
+    frames.shift()();
+    assert.ok(reads > 0 && reads <= 80);
+    assert.ok(frames.length);
+    for (let i = 0; i < 10 && frames.length; i++) frames.shift()();
+    assert.strictEqual(frames.length, 0);
+    assert.strictEqual(reads, 251);
+    assert.strictEqual(list.firstChild.lastChild.style.color, "var(--lumen-accent)");
+    reads = 0;
+    list.classList.add("loaded");
+    await tick(0);
+    frames.shift()();
+    assert.strictEqual(reads, 1);
 });
