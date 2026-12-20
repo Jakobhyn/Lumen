@@ -77,3 +77,33 @@ test("saving keeps the old entries of views and files that were not checked", ()
         },
     });
 });
+
+// The home view with the Lumen setting files it was seen with.
+const withSettings = (run, settings) => {
+    run.views.home.settings = settings;
+    return run;
+};
+
+test("a view whose Lumen settings differ from the baseline is not compared", () => {
+    const now = withSettings(result({ views: home(client([".a", ".b"], []), { shelf: false }) }), ["options/hero-off.css"]);
+    const report = compare(withSettings(baseline(), ["js/friends-dock.js", "options/friends-dock.css"]), now);
+    assert.deepStrictEqual(report.broken, []);
+    assert.deepStrictEqual(report.anchors, []);
+    assert.deepStrictEqual(report.notChecked, [{
+        view: "home",
+        reason: "Lumen settings differ from the baseline (on: options/hero-off.css; off: js/friends-dock.js, options/friends-dock.css); run with --save",
+    }]);
+});
+
+test("with the same settings a broken selector is still reported", () => {
+    const settings = ["js/friends-dock.js"];
+    const now = withSettings(result({ views: home(client([".a", ".b"], [".a"])) }), [...settings]);
+    const report = compare(withSettings(baseline(), settings), now);
+    assert.deepStrictEqual(report.broken, [{ view: "home", file: "client.css", selector: ".b" }]);
+    assert.deepStrictEqual(report.notChecked, []);
+});
+
+test("saving records the settings each view was seen with", () => {
+    const saved = toBaseline(withSettings(result(), ["js/library-home.js"]), baseline());
+    assert.deepStrictEqual(saved.views.home.settings, ["js/library-home.js"]);
+});

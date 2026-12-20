@@ -6,7 +6,7 @@ const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 const { page, load } = require("./helpers");
-const { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within, withNames, printUnmatched } = require("../tools/doctor");
+const { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within, withNames, printUnmatched, settingFiles, print, connect } = require("../tools/doctor");
 
 const doctor = path.join(__dirname, "..", "tools", "doctor.js");
 
@@ -157,4 +157,78 @@ test("a view is prepared before it is read, so content that renders on scrolling
     const more = { prepare: 'document.body.insertAdjacentHTML("beforeend", \'<i class="late"></i>\')' };
     const r = await runViews(fake(), [view("one", more)], { "a.css": [".a", ".late"] }, 4000);
     assert.deepStrictEqual(r.views.one.files["a.css"].matched, [".a", ".late"]);
+});
+
+test("the setting files are what skin.json loads by a condition, apart from the accent", () => {
+    const files = settingFiles(path.join(__dirname, ".."));
+    for (const rel of ["js/library-home.js", "js/friends-dock.js", "options/friends-dock.css", "options/hero-off.css"]) {
+        assert.ok(files.includes(rel), rel);
+    }
+    assert.ok(!files.some(rel => rel.includes("accent")));
+    assert.ok(!files.includes("client.css"));
+    assert.ok(!files.includes("js/library-game.js"));
+});
+
+test("a view records which setting files it was seen with", async () => {
+    const driver = fake({ loaded: ["a.css", "options/y.css", "js/x.js", "js/always.js"] });
+    const r = await runViews(driver, [view("one")], { "a.css": [".a"] }, 4000, ["options/y.css", "options/z.css", "js/x.js"]);
+    assert.deepStrictEqual(r.views.one.settings, ["js/x.js", "options/y.css"]);
+});
+
+// connect() against a stand-in for the debug port whose one window is a jsdom page.
+async function connected(html, use) {
+    const cdp = require("../tools/cdp");
+    const real = { targets: cdp.targets, session: cdp.session };
+    const w = page(html);
+    const sent = [];
+    cdp.targets = async () => [{ title: "Steam", url: "about:blank", webSocketDebuggerUrl: "ws://main" }];
+    cdp.session = async () => ({
+        send: async (method, params) => {
+            sent.push(method);
+            return method === "Runtime.evaluate" ? { result: { result: { value: w.eval(params.expression) } } } : {};
+        },
+        close() {},
+    });
+    try {
+        const steam = await connect();
+        await use(steam);
+        steam.close();
+    } finally {
+        Object.assign(cdp, real);
+    }
+    return sent;
+}
+
+test("a window is kept visible, or lazy content and Lumen's scripts never run on it", async () => {
+    const sent = await connected("", async steam => {
+        await steam.page("^Steam$", "1");
+        await steam.page("^Steam$", "2");
+    });
+    assert.deepStrictEqual(sent, ["Emulation.setFocusEmulationEnabled", "Runtime.evaluate", "Runtime.evaluate"]);
+});
+
+test("the files a window loaded include Lumen's scripts", async () => {
+    const theme = "https://millennium.host/v1/themes/Lumen/";
+    let loaded;
+    await connected(`<link rel="stylesheet" href="${theme}client.css"><script src="${theme}js/library-home.js"></script>`,
+        async steam => { loaded = await steam.loadedFiles({ path: "/library/home" }); });
+    assert.deepStrictEqual([...loaded].sort(), ["client.css", "js/library-home.js"]);
+});
+
+const printed = (...args) => {
+    const lines = [];
+    const log = console.log;
+    console.log = line => lines.push(line);
+    try { print(...args); } finally { console.log = log; }
+    return lines;
+};
+
+test("a view left out of the comparison is named, and nothing compared is not called fine", () => {
+    const baseline = { steam: "1", views: { home: {} } };
+    const report = { broken: [], anchors: [], notChecked: [{ view: "home", reason: "Lumen settings differ" }] };
+    assert.deepStrictEqual(printed(report, baseline, { steam: "2", views: { home: {} }, skipped: {} }), [
+        "Compared with Steam build 1; now 2.",
+        "? home not checked: Lumen settings differ",
+        "Nothing could be compared.",
+    ]);
 });

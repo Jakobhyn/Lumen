@@ -27,8 +27,17 @@ function themeFiles(root) {
     return Object.fromEntries([...new Set(refs.filter(Boolean))].map(rel => [rel, cssSelectors(fs.readFileSync(path.join(root, rel), "utf8"))]));
 }
 
-// Which theme files a window has: those it links, and for a themed web page
-// those skin.json patches into its address.
+// The files skin.json loads only for one value of a setting. With other ones
+// loaded, the theme builds and styles other things. The accent only recolors.
+function settingFiles(root) {
+    const skin = JSON.parse(fs.readFileSync(path.join(root, "skin.json"), "utf8"));
+    const refs = Object.entries(skin.Conditions || {}).filter(([name]) => name !== "Accent")
+        .flatMap(([, c]) => Object.values(c.values || {}).flatMap(v => [v.TargetCss?.src, v.TargetJs?.src]));
+    return [...new Set(refs.filter(Boolean))];
+}
+
+// Which theme files a window has: those it links or runs, and for a themed web
+// page those skin.json patches into its address.
 function appliedFiles(hrefs, url, skin, themed) {
     const files = hrefs.filter(h => h.includes(THEME)).map(h => h.split(THEME)[1].split("?")[0]);
     if (themed && url) {
@@ -44,7 +53,7 @@ const matchExpression = probes => `${JSON.stringify(probes)}.map(s => {
     try { return !!document.querySelector(LumenSel(s)); } catch { return false; }
 })`;
 
-async function look(driver, view, files) {
+async function look(driver, view, files, settings) {
     if (view.prepare) await driver.evaluate(view, view.prepare);
     const loaded = new Set(await driver.loadedFiles(view));
     const seen = {};
@@ -55,13 +64,13 @@ async function look(driver, view, files) {
     }
     const anchors = {};
     for (const [name, expression] of Object.entries(view.anchors || {})) anchors[name] = !!await driver.evaluate(view, expression);
-    return { files: seen, anchors };
+    return { files: seen, anchors, settings: settings.filter(f => loaded.has(f)).sort() };
 }
 
 const fill = (view, app) => Object.fromEntries(Object.entries(view).map(([key, value]) =>
     [key, typeof value === "string" ? value.replaceAll("{app}", app) : value]));
 
-async function runViews(driver, views, files, app) {
+async function runViews(driver, views, files, app, settings = []) {
     const result = { app, views: {}, skipped: {} };
     const start = await driver.current();
     try {
@@ -69,7 +78,7 @@ async function runViews(driver, views, files, app) {
             try {
                 const filled = fill(view, app);
                 if (!await driver.open(filled)) { result.skipped[view.name] = "did not load"; continue; }
-                const seen = await look(driver, filled, files);
+                const seen = await look(driver, filled, files, settings);
                 if (!Object.keys(seen.files).length) { result.skipped[view.name] = "no Lumen stylesheet on it"; continue; }
                 result.views[view.name] = seen;
             } catch (e) {
@@ -133,9 +142,14 @@ async function connect() {
     async function run(target, expression) {
         const url = target.webSocketDebuggerUrl;
         let s = sessions.get(url);
-        if (!s) sessions.set(url, s = await within(10000, cdp.session(url)));
+        const opened = !s;
+        if (opened) sessions.set(url, s = await within(10000, cdp.session(url)));
         let reply;
         try {
+            // A view Steam does not show counts as hidden: it renders no frames, so
+            // lazy content never loads and Lumen's scripts never run. Lasts as long
+            // as the session.
+            if (opened) await within(10000, s.send("Emulation.setFocusEmulationEnabled", { enabled: true }));
             reply = await within(10000, s.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, allowUnsafeEvalBlockedByCSP: true }));
         } catch (e) {
             sessions.delete(url);
@@ -188,7 +202,8 @@ async function connect() {
         evaluate: inView,
         async loadedFiles(view) {
             const page = await inView(view, `({
-                hrefs: [...document.querySelectorAll('link[rel="stylesheet"]')].map(l => l.href),
+                hrefs: [...document.querySelectorAll('link[rel="stylesheet"]')].map(l => l.href)
+                    .concat([...document.scripts].map(s => s.src)),
                 url: location.href,
                 themed: !!getComputedStyle(document.documentElement).getPropertyValue("--lumen-bg").trim(),
             })`);
@@ -219,9 +234,13 @@ function print(report, baseline, result) {
     else console.log(`Compared with Steam build ${baseline.steam}; now ${result.steam}.`);
     for (const { view, file, selector } of report.broken) console.log(`✗ ${view}: ${file}: ${selector}`);
     for (const { view, name } of report.anchors) console.log(`✗ ${view}: ${name} is gone`);
-    for (const [view, reason] of Object.entries(result.skipped)) console.log(`? ${view} not checked: ${reason}`);
+    const notChecked = baseline ? report.notChecked : Object.entries(result.skipped).map(([view, reason]) => ({ view, reason }));
+    for (const { view, reason } of notChecked) console.log(`? ${view} not checked: ${reason}`);
+    if (!baseline) return;
     const count = report.broken.length + report.anchors.length;
-    if (baseline) console.log(count ? `${count} thing(s) stopped working.` : "Nothing stopped matching in the checked views.");
+    const compared = Object.keys(result.views).some(view => baseline.views[view] && !notChecked.some(n => n.view === view));
+    if (count) console.log(`${count} thing(s) stopped working.`);
+    else console.log(compared ? "Nothing stopped matching in the checked views." : "Nothing could be compared.");
 }
 
 function printUnmatched(files, result) {
@@ -253,7 +272,7 @@ async function main(args) {
         const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, "utf8")) : undefined;
         const files = themeFiles(ROOT);
         const app = baseline?.app || await steam.lastPlayed();
-        const result = { steam: steamBuild(), ...await runViews(steam, require("./doctor-views"), files, app) };
+        const result = { steam: steamBuild(), ...await runViews(steam, require("./doctor-views"), files, app, settingFiles(ROOT)) };
         if (!Object.keys(result.views).length) {
             for (const [view, reason] of Object.entries(result.skipped)) console.error(`? ${view} not checked: ${reason}`);
             console.error("No view could be checked.");
@@ -274,7 +293,7 @@ async function main(args) {
     }
 }
 
-module.exports = { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within, withNames, printUnmatched };
+module.exports = { runViews, themeFiles, settingFiles, appliedFiles, hooksExpression, sameExpression, within, withNames, print, printUnmatched, connect };
 
 if (require.main === module) {
     main(process.argv.slice(2)).then(
