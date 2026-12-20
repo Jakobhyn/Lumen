@@ -89,11 +89,11 @@ html.lumen-dock-collapsed.lumen-dock-collapsed .lumen-start,
 html.lumen-dock-collapsed.lumen-dock-collapsed .lumen-settings { right: var(--lumen-dock-rail); }
 
 /* Folded: only the pictures */
-html.lumen-dock-collapsed #lumen-friends-dock :is(.labelHolder, .friendListFooter, .FriendsListChatSection, .socialTabSearchContainer, .quickAccessFriends, .friendListButtons, .groupHeaderContainer, .groupName > :not(hr), .ContextMenuButton) {
+html.lumen-dock-collapsed #lumen-friends-dock .friendlist :is(.labelHolder, .friendListFooter, .FriendsListChatSection, .socialTabSearchContainer, .quickAccessFriends, .friendListButtons, .groupHeaderContainer, .groupName > :not(hr), .ContextMenuButton) {
     display: none !important;
 }
 
-html.lumen-dock-collapsed #lumen-friends-dock :is(.friend, .AvatarAndUser, .currentUserAvatar) {
+html.lumen-dock-collapsed #lumen-friends-dock .friendlist :is(.friend, .AvatarAndUser, .currentUserAvatar) {
     justify-content: center;
     padding-left: 0 !important;
     padding-right: 0 !important;
@@ -114,8 +114,8 @@ html.lumen-dock-collapsed #lumen-friends-dock :is(.friend, .AvatarAndUser, .curr
 #lumen-friends-dock :is(.avatarHolder, .avatar, .avatarFrame, .avatarFrameImg, .avatarHolder img) { border-radius: var(--lumen-radius-control) !important; }
 
 /* Folded: the game a friend plays becomes a small badge on the picture */
-html.lumen-dock-collapsed #lumen-friends-dock .friend { position: relative; }
-html.lumen-dock-collapsed #lumen-friends-dock .friend .FriendInGameIcon {
+html.lumen-dock-collapsed #lumen-friends-dock .friendlist .friend { position: relative; }
+html.lumen-dock-collapsed #lumen-friends-dock .friendlist .friend .FriendInGameIcon {
     display: block !important;
     position: absolute;
     left: calc(50% + 6px);
@@ -125,7 +125,7 @@ html.lumen-dock-collapsed #lumen-friends-dock .friend .FriendInGameIcon {
     margin: 0;
     z-index: 1;
 }
-html.lumen-dock-collapsed #lumen-friends-dock .friend .FriendInGameIcon img {
+html.lumen-dock-collapsed #lumen-friends-dock .friendlist .friend .FriendInGameIcon img {
     margin: 0 !important;
     position: static !important;
     width: 16px;
@@ -218,7 +218,7 @@ html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.gameGroup .gameGroupC
    made the whole window stutter). html.lumen-dock-moving is on only for that
    moment (js/friends-dock.js). */
 @media (prefers-reduced-motion: no-preference) {
-    html.lumen-dock-moving .lumen-dock-tree { animation: lumen-dock-swap var(--lumen-dur) var(--lumen-ease) both; }
+    html.lumen-dock-moving:not(.lumen-chat-open) .lumen-dock-tree { animation: lumen-dock-swap var(--lumen-dur) var(--lumen-ease) both; }
     html.lumen-dock-moving .lumen-dock-toggle::before { transition: transform var(--lumen-dur) var(--lumen-ease); }
 }
 
@@ -303,3 +303,84 @@ html.lumen-dock-collapsed #lumen-friends-dock .friendGroup.gameGroup .gameGroupC
 #lumen-friends-dock .ChatRoomListContainerParent.Collapsed .chatSectionTitle .ToggleGroupChatList::before { transform: none; }
 #lumen-friends-dock .chatSectionTitle .voiceRoomDragBar { padding: 0; }
 #lumen-friends-dock .chatSectionTitle .groupChatSectionTitle { margin: 0; padding: 0; line-height: 1; }
+
+/* ---- Chat panel (js/friends-chat.js) ----
+   Steam draws the chats inside the friends tree; the pane floats at the bottom
+   beside the column and the list keeps the column to itself. */
+#lumen-friends-dock {
+    --lumen-chat-w: 380px;
+    --lumen-chat-h: min(560px, calc(100vh - 64px));
+    --lumen-chat-head: 40px;
+    --lumen-chat-right: calc(var(--lumen-dock-w) + var(--lumen-dock-gap));
+}
+
+html.lumen-dock-collapsed #lumen-friends-dock { --lumen-chat-right: calc(var(--lumen-dock-rail) + var(--lumen-dock-gap)); }
+html.lumen-chat-min #lumen-friends-dock { --lumen-chat-h: var(--lumen-chat-head); }
+
+#lumen-friends-dock .singlewindow .friendsListContainer { width: 100% !important; flex: 1 1 auto !important; }
+#lumen-friends-dock .singleWindowDivider { display: none !important; }
+
+#lumen-friends-dock .chat_main .multiChatDialog {
+    position: fixed !important;
+    right: var(--lumen-chat-right);
+    bottom: var(--lumen-dock-gap);
+    z-index: 1;
+    box-sizing: border-box;
+    width: var(--lumen-chat-w) !important;
+    height: var(--lumen-chat-h) !important;
+    flex: none !important;
+    overflow: hidden;
+    background: var(--lumen-bg) !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius-panel);
+}
+
+html:not(.lumen-chat-open) #lumen-friends-dock :is(.multiChatDialog, .lumen-chat-controls) { display: none !important; }
+html.lumen-chat-min #lumen-friends-dock .multiChatDialog .chatDialogs { display: none !important; }
+
+/* Steam's tabs make room for the panel's own buttons */
+#lumen-friends-dock .multiChatDialog .ChatTabs.ChatTabs { padding-right: 104px; }
+
+.lumen-chat-controls {
+    position: fixed;
+    right: calc(var(--lumen-chat-right) + 8px);
+    bottom: calc(var(--lumen-dock-gap) + var(--lumen-chat-h) - var(--lumen-chat-head) + 4px);
+    z-index: 2;
+    display: flex;
+    gap: 4px;
+}
+
+.lumen-chat-controls button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--lumen-radius-control);
+    background: transparent;
+    color: var(--lumen-text-3);
+    cursor: pointer;
+    transition: background var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
+}
+
+.lumen-chat-controls button:hover { background: var(--lumen-card-hover); color: var(--lumen-text); }
+.lumen-chat-controls button:focus-visible { outline: var(--lumen-focus-ring); outline-offset: calc(-1 * var(--lumen-focus-offset)); }
+
+.lumen-chat-controls button::before {
+    content: "";
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin: 0 auto;
+    background: currentColor;
+    -webkit-mask: var(--lumen-chat-icon) center / 16px no-repeat;
+}
+
+.lumen-chat-minimize { --lumen-chat-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); }
+.lumen-chat-popout { --lumen-chat-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 5h5v5M19 5l-8 8M17 14v5H5V7h5'/%3E%3C/svg%3E"); }
+.lumen-chat-close { --lumen-chat-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E"); }
+
+/* One tab gets the whole strip, so the friend's picture and name fit */
+#lumen-friends-dock .multiChatDialog .ChatTabs.OneTab :is(.chatTabSetContainer, .HorizontalMiniSlider) { flex: 1 1 auto; min-width: 0; }
+
+/* Steam's own button to collapse the list beside a chat: the column folds with its own */
+#lumen-friends-dock .friendListHeaderContainer .friendListCollapse { display: none !important; }
