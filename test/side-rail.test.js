@@ -130,3 +130,22 @@ test("with the friends dock mounted the Friends button opens and closes the dock
     assert.strictEqual(toggled, 1);
     assert.strictEqual(friends, false);
 });
+
+test("Add a Game forwards the rail pointer position and centres keyboard clicks after resize", () => {
+    const { w } = client();
+    const bar = w.document.querySelector(".BottomBarContainer");
+    bar.innerHTML = '<div class="BottomBar"><button class="AddGameButton"></button></div>';
+    const clicks = [];
+    bar.addEventListener("click", e => clicks.push([e.clientX, e.clientY, e.screenX, e.screenY]));
+    load(w, "js/side-rail.js");
+    const plus = btn(w, "add");
+    let top = 865;
+    plus.getBoundingClientRect = () => ({ left: 9, top, width: 44, height: 44 });
+    plus.dispatchEvent(new w.MouseEvent("click", {
+        detail: 1, clientX: 32, clientY: 885, screenX: 50, screenY: 985,
+    }));
+    top = 600;
+    plus.click();
+    assert.deepStrictEqual(clicks, [[32, 885, 50, 985], [31, 622, 31, 622]]);
+    assert.strictEqual(bar.querySelector("button").style.top, "600px");
+});

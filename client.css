@@ -856,6 +856,44 @@ textarea:placeholder-shown { font-style: normal !important; }
     letter-spacing: 0 !important;
 }
 
+/* Community content below the library activity feed. Keep Steam's media
+   previews and content warnings intact, including their background images. */
+.AppDetailsMain .CommunityItem {
+    background-color: var(--lumen-card) !important;
+    border-radius: var(--lumen-radius-panel);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke);
+}
+
+.AppDetailsMain .CommunityItem:not(.Blank):hover {
+    background-color: var(--lumen-card-hover) !important;
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke-strong);
+}
+
+.AppDetailsMain .CommunityItem .Guide .TopSectionInner {
+    background: var(--lumen-card) !important;
+    border-radius: var(--lumen-radius-sm);
+}
+
+.AppDetailsMain .CommunityItem .Guide :is(.GuideTitle, .Description),
+.AppDetailsMain .CommunityItem .AuthorSection {
+    color: var(--lumen-text-2) !important;
+}
+
+.AppDetailsMain .CommunityItem .Guide :is(.Title, .Description a),
+.AppDetailsMain .CommunityItem .ArtItem .DescriptionRow {
+    color: var(--lumen-text) !important;
+}
+
+.AppDetailsMain .CommunityItem .AuthorSection {
+    background: transparent !important;
+    box-shadow: inset 0 1px var(--lumen-stroke);
+}
+
+.AppDetailsMain .CommunityItem .ArtItem .BottomSection {
+    background: var(--lumen-bg) !important;
+    color: var(--lumen-text) !important;
+}
+
 /* Friends' names in the feed: text, not Steam's blue. */
 .AppDetailsMain .playerName { color: var(--lumen-text) !important; font-weight: 600; }
 
@@ -2012,6 +2050,14 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
     font-family: var(--lumen-font);
 }
 
+/* A crossfade slide can set visibility:visible even while its parent is
+   hidden. Drop the whole composite immediately, keeping its size measurable. */
+[data-lumen-preview-out]:has(.AppPortraitHover) {
+    opacity: 0 !important;
+    transition: none !important;
+    pointer-events: none !important;
+}
+
 .AppPortraitHover {
     width: min(260px, 100vw - 16px) !important;
     overflow: hidden;
@@ -2202,7 +2248,43 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 /* Achievements in activity: Steam shows an achievement's details only when
    the pointer is on its icon. The icon's hover area is stretched over the
    whole entry, so the name and description open them too. */
-.AppDetailsMain .PrimaryAchievement { position: relative; cursor: default; }
+/* Steam paints the blue gradient on an unnamed wrapper outside the grid.
+   Clear the wrappers only along the path to an achievement, leaving the
+   event card, its headline and the icons alone. */
+.AppDetailsMain .Event div:has(.PrimaryAchievement) {
+    background: none !important;
+    border-image: none !important;
+    box-shadow: none !important;
+}
+
+.AppDetailsMain .Event .ActivityAchievementUnlocked:has(.PrimaryAchievement) {
+    background: var(--lumen-card) !important;
+    border-radius: var(--lumen-radius);
+    box-shadow: inset 0 0 0 1px var(--lumen-stroke) !important;
+}
+
+.AppDetailsMain .PrimaryAchievement {
+    position: relative;
+    cursor: default;
+    border-radius: var(--lumen-radius);
+    color: var(--lumen-text-2);
+}
+
+.AppDetailsMain .PrimaryAchievement:hover {
+    background: var(--lumen-card-hover) !important;
+}
+
+.AppDetailsMain .PrimaryAchievement :is(.Name, .AchievementTitle) {
+    color: var(--lumen-text) !important;
+}
+
+.AppDetailsMain .PrimaryAchievement :is(.Description, .AchievementDescription) {
+    color: var(--lumen-text-2) !important;
+}
+
+.AppDetailsMain .PrimaryAchievement .AchievementHoverContainer img {
+    border-radius: var(--lumen-radius-sm);
+}
 
 .AppDetailsMain .PrimaryAchievement .AchievementHoverContainer::after {
     content: "";

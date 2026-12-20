@@ -83,7 +83,7 @@ The trailer keeps playing behind the purchase panel. Scroll on to the media stri
 | **Library home** | News as a magazine and a shelf of recently played games. |
 | **Downloads** | Hero card for the current download with an activity curve, queue as cards, *Smallest first*. |
 | **Store** | Cinematic game pages, the game's color on prices and buttons, one card per purchase option, a media viewer. The front page carousel, the hover box, the wishlist and the Market. |
-| **Community** | The same palette and cards on community pages. |
+| **Community** | Partial support. The Community Activity homepage uses Lumen colors but keeps Steam’s original layout. |
 | **Friends** | A column in the main window that folds to pictures, plain group titles, rounded hover rows, a flat right-click menu and chats in a floating panel. Steam's own friends window is themed too. |
 | **Sign-in and startup** | A calm account chooser with round avatars and a Lumen startup screen while Steam starts: a star constellation with a greeting, or a quiet mark. |
 | **Header** | One row: the Lumen logo (it opens the Steam menu), back and forward, Store, Library, Community and profile, a game search in the middle, bell and avatar on the right. Optionally the tabs move into a slim **sidebar**, with Start on top and Add a Game, Downloads, Friends and settings at its foot. |
@@ -96,15 +96,32 @@ Custom profile backgrounds stay visible and discount badges keep their meaning.
 ## Install
 
 1. Install [Millennium](https://steambrew.app).
-2. Download the latest `Lumen.zip` from the [releases](https://github.com/Jakobhyn/Lumen/releases) and extract it to `Steam/millennium/themes/Lumen`, or clone the repository there:
+2. Download **Lumen.zip** from the [v0.2.1 Public Beta](https://github.com/Jakobhyn/Lumen/releases/tag/v0.2.1) or choose a version from [all releases](https://github.com/Jakobhyn/Lumen/releases). Extract it directly into `Steam/millennium/themes/`. The archive already contains the Lumen folder. Check that the result is `Steam/millennium/themes/Lumen/skin.json`.
+
+   Alternatively, clone the repository instead of extracting the ZIP.
 
    ```powershell
    cd "C:\Program Files (x86)\Steam\millennium\themes"
    git clone https://github.com/Jakobhyn/Lumen
    ```
-3. In Steam open Millennium → Themes, choose **Lumen** and restart Steam.
+3. Open Steam → Millennium → Themes. Enable JavaScript injection for the full experience, select **Lumen** and restart Steam. Trailers, dynamic colors, the friends dock and Lumen's settings page depend on JavaScript.
 
-After an update, restart Steam once: Millennium reads `skin.json` only at the start.
+### Update or uninstall
+
+- **Update from ZIP.** Exit Steam, move the previous Lumen folder outside the themes directory as a backup and extract the new ZIP as above. Start Steam again so Millennium reads the new manifest.
+- **Update a Git clone.** Run `git pull --ff-only` in the Lumen directory and restart Steam.
+- **Uninstall.** Switch back to the default theme in Millennium, exit Steam and remove only the Lumen folder. Save any local edits first.
+
+### Planned improvements
+
+The **Community Activity homepage** is still a work in progress. A [redesign that adapts to the Steam window](https://github.com/Jakobhyn/Lumen/issues/122) is planned for a future update. Library and Store stability take priority, so there’s no target date yet.
+
+### Known issues
+
+- A blue strip may flash briefly below the search bar when opening the [Store](https://github.com/Jakobhyn/Lumen/issues/118).
+- Some [game headers](https://github.com/Jakobhyn/Lumen/issues/105) and [activity rows](https://github.com/Jakobhyn/Lumen/issues/106) still show parts of Steam's original styling.
+
+[Report a problem](https://github.com/Jakobhyn/Lumen/issues) with your Lumen version, Steam build, layout and steps to reproduce it. Please hide personal details in screenshots.
 
 ## Settings
 
@@ -195,11 +212,11 @@ npm run ci      # everything CI runs: check, lint, test
 Every pull request must pass **Validate**, **Lint**, **Test**, **CodeQL** and **Dependency review**
 before it can be merged into `main`; secret scanning and Dependabot run alongside.
 
-To release, bump `version` in `skin.json`, merge, then push a matching tag:
+To release, update the version in `skin.json`, `package.json` and `package-lock.json`, merge, then push a matching tag:
 
 ```sh
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.2.1
+git push origin v0.2.1
 ```
 
 The Release workflow attaches `Lumen.zip` (the theme without `tools/`, `test/`, `docs/` and the dev config) to a new GitHub release.

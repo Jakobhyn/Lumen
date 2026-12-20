@@ -127,3 +127,105 @@ test("keeps the native preview eight pixels from a scaled library cover", async 
     assert.equal(box.style.visibility, "");
     assert.equal(box.style.left, "395px");
 });
+
+test("the full activity row loses Steam's gradient without recoloring neighbouring events", () => {
+    const w = page(`<div class="AppDetailsMain"><div class="Event">
+        <div class="native"><div class="ActivityAchievementUnlocked">${library}</div></div>
+        <div class="native" id="other">Another post</div>
+    </div></div>`);
+    const style = w.document.createElement("style");
+    const css = require("node:fs").readFileSync(require("node:path").join(__dirname, "../client.css"), "utf8");
+    style.textContent = ".Event .native { background: linear-gradient(90deg, #2e323acc, #24282fcc); }" +
+        css.replaceAll("var(--lumen-card)", "rgb(60, 60, 60)");
+    w.document.head.append(style);
+    const computed = selector => w.getComputedStyle(w.document.querySelector(selector));
+    assert.strictEqual(computed(".native").backgroundImage, "none");
+    assert.strictEqual(computed(".ActivityAchievementUnlocked").backgroundColor, "rgb(60, 60, 60)");
+    assert.match(computed("#other").backgroundImage, /gradient/);
+});
+
+test("uses Millennium's mapped achievement class and accounts for the popup origin", async () => {
+    const w = client();
+    w.MILLENNIUM_API = { classMap: { PrimaryAchievement: "row42" } };
+    w.document.querySelector(".PrimaryAchievement").className = "row42";
+    load(w, "shared/names.js");
+    load(w, "js/achievement-hover.js");
+    move(w, w.document.querySelector(".Name"), 170, 172);
+    const box = showCard(w);
+    Object.defineProperty(box, "offsetParent", { value: { getBoundingClientRect: () => ({ left: 30, top: 20 }) } });
+    await tick(40);
+    assert.strictEqual(box.style.left, "158px");
+    assert.strictEqual(box.style.top, "52px");
+});
+
+test("clears the pointer vertically when neither side fits", async () => {
+    const w = client();
+    Object.defineProperty(w, "innerWidth", { value: 600 });
+    load(w, "js/achievement-hover.js");
+    move(w, w.document.querySelector(".Name"), 300, 400);
+    const box = showCard(w);
+    await tick(40);
+    assert.strictEqual(box.style.left, "100px");
+    assert.strictEqual(box.style.top, "418px");
+});
+
+test("cover, date and wrapper share one preview and a replacement never reveals the old card", async () => {
+    const w = client();
+    const shelf = w.document.createElement("div");
+    shelf.className = "lumen-shelves";
+    shelf.innerHTML = '<div class="Focusable" data-id="1"><div class="HoversEnabled"><div class="LibraryItemBox"></div><span class="LibraryItemBoxSubscript"></span></div><div class="LibraryItemBox"></div></div>';
+    w.document.body.append(shelf);
+    const row = shelf.firstElementChild, tile = row.firstElementChild;
+    const computed = w.getComputedStyle.bind(w);
+    w.getComputedStyle = node => node === row ? { zoom: "0.85" } : computed(node);
+    row.getBoundingClientRect = () => ({ right: 1400 });
+    const enter = node => node.dispatchEvent(new w.MouseEvent("mouseover", { bubbles: true }));
+    const preview = () => {
+        const box = showCard(w);
+        box.innerHTML = '<div class="AppPortraitHover"></div>';
+        return box;
+    };
+    load(w, "js/achievement-hover.js");
+    enter(tile.firstElementChild);
+    const old = preview();
+    await Promise.resolve();
+    assert.equal(old.style.getPropertyPriority("left"), "important");
+    enter(tile.lastElementChild);
+    enter(tile);
+    assert.equal(old.style.visibility, "");
+    enter(row.lastElementChild);
+    assert.equal(old.style.visibility, "hidden");
+    const current = preview();
+    await tick(40);
+    assert.equal(current.style.visibility, "");
+    assert.equal(old.style.visibility, "hidden");
+});
+
+test("native previews disappear on exit without waiting for another mouseover", async () => {
+    const w = client();
+    const tile = w.document.createElement("div");
+    tile.className = "HoversEnabled";
+    tile.innerHTML = '<div class="LibraryItemBox"></div><span class="LibraryItemBoxSubscript"></span>';
+    w.document.body.append(tile);
+    load(w, "js/achievement-hover.js");
+    const enter = () => tile.firstChild.dispatchEvent(new w.MouseEvent("mouseover", { bubbles: true }));
+    const leave = relatedTarget => tile.firstChild.dispatchEvent(new w.MouseEvent("mouseout", { bubbles: true, relatedTarget }));
+    enter();
+    const box = showCard(w);
+    const style = w.document.createElement("style");
+    style.textContent = require("node:fs").readFileSync(require("node:path").join(__dirname, "../client.css"), "utf8");
+    w.document.head.append(style);
+    box.innerHTML = '<div class="AppPortraitHover"><div class="ScreenshotCrossfade"><img style="visibility:visible"></div></div>';
+    leave(tile.lastChild);
+    assert.equal(box.style.visibility, "");
+    leave(null);
+    assert.equal(box.style.visibility, "hidden");
+    assert.equal(w.getComputedStyle(box).opacity, "0");
+    assert.equal(w.getComputedStyle(box).transition, "none");
+    enter();
+    await tick(40);
+    assert.equal(box.style.visibility, "");
+    assert.equal(box.hasAttribute("data-lumen-preview-out"), false);
+    leave(w.document.body);
+    assert.equal(box.style.visibility, "hidden");
+});

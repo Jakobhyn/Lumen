@@ -1,8 +1,10 @@
 # Security
 
-Lumen runs inside the Steam client, so its scripts can see store and library pages.
-They only read page content to build the layout, fetch trailers from Steam's own video CDN,
-and never send data anywhere else.
+Lumen runs inside Steam. Its scripts read and change the layout of client, store
+and community pages. They request game metadata from the Steam Store and load
+artwork and trailer streams from Steam content servers. These requests can
+include the game ID. The friends dock also reads Steam's own client modules
+to locate the friends list. Lumen saves theme preferences through Millennium.
 
 Please report a vulnerability privately through
 [GitHub's private vulnerability reporting](../../security/advisories/new) rather than an issue.

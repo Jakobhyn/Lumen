@@ -62,25 +62,27 @@
 
     const SKIP = "img, video, picture, canvas, iframe, svg *, .lumen-hero, .lumen-hero *, [class^='lumen-'], [class^='lumen-'] *";
 
-    function fix(el) {
+    function fix(el, writes, accents) {
         if (el.nodeType !== 1 || el.matches(SKIP)) return;
         const s = getComputedStyle(el);
+        const set = (key, value, priority) => writes.push(() => el.style.setProperty(key, value, priority));
 
         // Lumen writes in sentence case; Steam's React blocks shout in tracked capitals.
         if (s.textTransform === "uppercase") {
-            el.style.setProperty("text-transform", "none", "important");
-            el.style.setProperty("letter-spacing", "normal", "important");
+            set("text-transform", "none", "important");
+            set("letter-spacing", "normal", "important");
         }
 
         const mappedSurface = mapSurface(parse(s.backgroundColor));
         // A table heading is a surface, even when Steam fills it with link blue.
         const surface = mappedSurface === "accent" && el.matches("th") ? "var(--lumen-layer-2)" : mappedSurface;
         if (surface === "accent") {
-            el.style.setProperty("background-color", "var(--lumen-accent)", "important");
-            el.style.setProperty("color", "var(--lumen-on-accent)", "important");
-            el.dataset.lumenAccent = "";
+            set("background-color", "var(--lumen-accent)", "important");
+            set("color", "var(--lumen-on-accent)", "important");
+            accents.add(el);
+            writes.push(() => { el.dataset.lumenAccent = ""; });
         } else if (surface) {
-            el.style.setProperty("background-color", surface, "important");
+            set("background-color", surface, "important");
         }
 
         // Only pure gradients: a gradient layered over a picture keeps both.
@@ -89,9 +91,9 @@
             // See-through gradients are tints over pictures; leave those alone.
             if (stops.some(steamBlue) && stops.every(c => c && c.a >= 0.9)) {
                 const first = stops.find(c => c && c.a > 0.2) || stops[0];
-                el.style.setProperty("background-image", "none", "important");
+                set("background-image", "none", "important");
                 const fill = mapSurface(first);
-                el.style.setProperty("background-color", fill === "accent" ? "var(--lumen-accent)" : fill || "var(--lumen-card)", "important");
+                set("background-color", fill === "accent" ? "var(--lumen-accent)" : fill || "var(--lumen-card)", "important");
             }
         }
 
@@ -100,14 +102,16 @@
         if (el.children.length && el.closest(".rightcol") && s.backgroundImage.includes("gradient") && !s.backgroundImage.includes("url(")) {
             const stops = (s.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(parse);
             if (stops.length && stops.every(c => c && c.r + c.g + c.b < 30 && c.a <= 0.7)) {
-                el.style.setProperty("background-image", "none", "important");
-                el.style.setProperty("background-color", "var(--lumen-card)", "important");
-                el.style.setProperty("border", "1px solid var(--lumen-stroke)", "important");
-                el.style.setProperty("border-radius", "var(--lumen-radius)", "important");
+                set("background-image", "none", "important");
+                set("background-color", "var(--lumen-card)", "important");
+                set("border", "1px solid var(--lumen-stroke)", "important");
+                set("border-radius", "var(--lumen-radius)", "important");
             }
         }
 
-        if (!el.closest("[data-lumen-accent]")) {
+        let parent = el;
+        while (parent && !accents.has(parent)) parent = parent.parentElement;
+        if (!parent && !el.closest("[data-lumen-accent]")) {
             const color = parse(s.color);
             // React's cart label uses a fixed #d2efa9 on a generated class.
             // Keep discounts, ownership and controller status greens intact.
@@ -115,39 +119,68 @@
                 && /^\/wishlist(?:\/|$)/.test(location.pathname)
                 && el.closest("button, [role='button'], a, .Focusable");
             const text = cartLabel ? "var(--lumen-text)" : mapText(color);
-            if (text) el.style.setProperty("color", text, "important");
+            if (text) set("color", text, "important");
         }
 
         for (const side of ["Top", "Bottom", "Left", "Right"]) {
             if (s[`border${side}Width`] !== "0px" && steamBlue(parse(s[`border${side}Color`]))) {
-                el.style.setProperty(`border-${side.toLowerCase()}-color`, "var(--lumen-stroke)", "important");
+                set(`border-${side.toLowerCase()}-color`, "var(--lumen-stroke)", "important");
             }
         }
     }
 
-    function walk(node) {
-        if (node.nodeType !== 1) return;
-        fix(node);
-        for (const el of node.querySelectorAll("*")) fix(el);
+    // Steam appends reviews in bursts. A class change only queues its own
+    // element. Traverse new branches lazily so even a large list yields to input.
+    const pending = new Map();
+    let iterator = null;
+    let queued = false;
+
+    function schedule() {
+        if (queued || (!iterator && !pending.size)) return;
+        queued = true;
+        requestAnimationFrame(flush);
     }
 
-    const pending = new Set();
-    let queued = false;
     function flush() {
         queued = false;
-        for (const n of pending) if (n.isConnected) walk(n);
-        pending.clear();
+        const deadline = performance.now() + 4;
+        const writes = [];
+        const accents = new Set();
+        for (let count = 0; count < 80 && (count === 0 || performance.now() < deadline); count++) {
+            let el;
+            if (iterator) {
+                el = iterator.root.isConnected && iterator.nextNode();
+                if (!el) { iterator = null; continue; }
+                pending.delete(el);
+            } else {
+                if (!pending.size) break;
+                el = pending.keys().next().value;
+                const deep = pending.get(el);
+                pending.delete(el);
+                if (!el.isConnected) continue;
+                if (deep) {
+                    iterator = document.createNodeIterator(el, NodeFilter.SHOW_ELEMENT);
+                    iterator.nextNode(); // The root is processed below.
+                }
+            }
+            if (el.isConnected) fix(el, writes, accents);
+        }
+        // Avoid forcing style recalculation between successive reads.
+        for (const write of writes) write();
+        schedule();
     }
 
     function start() {
         if (token("--lumen-recolor") === "off") return;
-        walk(document.body);
+        pending.set(document.body, true);
+        flush();
         new MutationObserver(records => {
             for (const r of records) {
-                if (r.type === "childList") r.addedNodes.forEach(n => n.nodeType === 1 && pending.add(n));
-                else pending.add(r.target);
+                if (r.type === "childList") {
+                    for (const node of r.addedNodes) if (node.nodeType === 1) pending.set(node, true);
+                } else if (!pending.has(r.target)) pending.set(r.target, false);
             }
-            if (!queued && pending.size) { queued = true; requestAnimationFrame(flush); }
+            schedule();
         }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     }
 

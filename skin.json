@@ -2,7 +2,7 @@
     "name": "Lumen",
     "author": "Jakob",
     "description": "A calm, dark theme with its own design and a cinematic store page: the trailer plays across the whole window behind the logo, price and buttons.",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "tags": [
         "Dark",
         "Minimal",
@@ -144,7 +144,7 @@
                 "Constellation": {
                     "TargetCss": {
                         "affects": [
-                            "^(Steam|Steam Games List)$"
+                            ".*"
                         ],
                         "src": "options/startup-constellation.css"
                     },
@@ -158,7 +158,7 @@
                 "Quiet": {
                     "TargetCss": {
                         "affects": [
-                            "^(Steam|Steam Games List)$"
+                            ".*"
                         ],
                         "src": "options/startup-quiet.css"
                     },
@@ -382,7 +382,7 @@
             "TargetJs": "store/recolor.js"
         },
         {
-            "MatchRegexString": "^https://store.steampowered.com/.*",
+            "MatchRegexString": "^https://store\\.steampowered\\.com/.*",
             "TargetCss": "store/browse.css",
             "TargetJs": "store/hover.js"
         },
@@ -391,11 +391,11 @@
             "TargetCss": "store/wishlist.css"
         },
         {
-            "MatchRegexString": "^https://store.steampowered.com/app/.*",
+            "MatchRegexString": "^https://store\\.steampowered\\.com/app/.*",
             "TargetJs": "shared/dash.js"
         },
         {
-            "MatchRegexString": "^https://store.steampowered.com/app/.*",
+            "MatchRegexString": "^https://store\\.steampowered\\.com/app/.*",
             "TargetJs": "shared/game-color.js"
         },
         {

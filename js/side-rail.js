@@ -40,23 +40,30 @@
     // Steam's Add a Game menu opens at its own button. That button stays in the
     // DOM (invisible, see side-rail.css); it is moved onto the rail button first
     // so the menu opens there.
-    function addGame() {
+    function addGame(event) {
         const src = document.querySelector(".BottomBar .AddGameButton");
-        const at = document.querySelector('.lumen-rail__btn[data-key="add"]')?.getBoundingClientRect();
         if (!src) return;
-        if (at) {
-            Object.assign(src.style, { left: at.left + "px", top: at.top + "px", width: at.width + "px", height: at.height + "px" });
-        }
-        src.click();
+        const at = event.currentTarget.getBoundingClientRect();
+        Object.assign(src.style, { left: at.left + "px", top: at.top + "px", width: at.width + "px", height: at.height + "px" });
+        // HTMLElement.click() reports (0, 0). Supply the pointer position too,
+        // or the centre of the visible plus for keyboard activation.
+        const x = event.detail ? event.clientX : at.left + at.width / 2;
+        const y = event.detail ? event.clientY : at.top + at.height / 2;
+        src.dispatchEvent(new MouseEvent("click", {
+            bubbles: true, cancelable: true, view: window, detail: 1,
+            clientX: x, clientY: y,
+            screenX: event.detail ? event.screenX : window.screenX + x,
+            screenY: event.detail ? event.screenY : window.screenY + y,
+        }));
     }
 
-    function act(key) {
+    function act(key, event) {
         // Start is a page above the rest; any other button leaves it.
         if (key === "start") { window.LumenSettings?.close(); return window.LumenStart?.toggle(); }
         window.LumenStart?.close();
         const i = TABS.indexOf(key);
         if (i >= 0) return tabs()[i]?.querySelector(".MenuButton")?.click();
-        if (key === "add") return addGame();
+        if (key === "add") return addGame(event);
         if (key === "downloads") return steam().SteamUIStore?.Navigate("/library/downloads");
         if (key === "friends") return document.getElementById("lumen-friends-dock") && window.__lumenFriendsDock?.toggle ? window.__lumenFriendsDock.toggle() : document.querySelector(".FriendsButton")?.click();
         if (key === "lumen") return window.LumenSettings?.toggle();
@@ -70,7 +77,7 @@
         b.className = "lumen-rail__btn";
         b.dataset.key = key;
         b.innerHTML = ICONS[key];
-        b.addEventListener("click", () => act(key));
+        b.addEventListener("click", event => act(key, event));
         return b;
     }
 

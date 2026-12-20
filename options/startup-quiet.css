@@ -1,2 +1,11 @@
 /* Startup screen: Quiet, a mark and one line (js/startup.js reads --lumen-startup). */
 :root { --lumen-startup: quiet; }
+
+/* Only the sign-in progress image. Steam retains the status and controls. */
+.Login .LoginStatusContainer img[alt="Steam Spinner"] {
+    content: url("../shared/login-quiet.svg") !important;
+    width: 88px !important;
+    height: 100px !important;
+    object-fit: contain;
+    animation: none !important;
+}

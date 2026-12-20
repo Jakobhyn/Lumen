@@ -2,7 +2,7 @@
 // Steam builds its main window in steps (frame, header, game list, page),
 // which flickers through half-drawn states. If this script runs before the
 // library is there, it covers the window with a Lumen status and releases
-// the window as soon as the client is ready.
+// the window after the animation and the first page have settled.
 (() => {
     if (window.__lumenStartup) return;
     window.__lumenStartup = true;
@@ -11,12 +11,12 @@
     // Steam creates the main window hidden while you are still signing in,
     // so the safety limit only counts while the window is visible.
     const MAX_VISIBLE_MS = 20000;
-    // A start on another page (store, community) has no library page; the
-    // header standing for a moment is enough then.
-    const HEADER_GRACE_MS = 2500;
+    const HEADER_GRACE_MS = 5000; // Store, community or unavailable library data
+    const INTRO_MS = 3000;
+    const SETTLE_MS = 800;
 
     const hasHeader = () => !!document.querySelector(".ContentFrame .TopBar, .TopBar");
-    const hasLibrary = () => !!document.querySelector(S(".AppDetailsMain"));
+    const hasLibrary = () => !!document.querySelector(S(".AppDetailsMain > *, .lumen-home > *"));
 
     // Already drawn (the theme was loaded into a running Steam): nothing to cover.
     if (hasHeader() && hasLibrary()) return;
@@ -109,7 +109,9 @@
     const splash = document.createElement("div");
     splash.className = `lumen-startup lumen-startup--${mode}`;
     splash.setAttribute("role", "status");
-    let statsTimer = 0;
+    let skyEl;
+    let refresh = () => {};
+    let changedAt = 0;
     if (mode === "quiet") {
         const label = document.createElement("span");
         label.textContent = words.starting;
@@ -118,48 +120,73 @@
         mark.setAttribute("aria-hidden", "true");
         splash.append(mark, label);
     } else {
-        const skyEl = buildSky();
+        skyEl = buildSky();
+        // A hidden Steam window can still advance CSS animation timelines.
+        // Keep the entire SVG out of layout until the first visible paint.
+        skyEl.style.display = "none";
         const hello = document.createElement("p");
         hello.className = "lumen-startup__greeting";
         const stats = document.createElement("p");
         stats.className = "lumen-startup__stats";
-        const refresh = () => { hello.textContent = greetingLine(); stats.textContent = statsLine(); };
+        refresh = () => {
+            const title = greetingLine(), counts = statsLine();
+            if (hello.textContent === title && stats.textContent === counts) return;
+            hello.textContent = title;
+            stats.textContent = counts;
+            changedAt = performance.now();
+        };
         refresh();
-        statsTimer = setInterval(refresh, 500);
         splash.append(skyEl, hello, stats);
     }
     (document.body || document.documentElement).append(splash);
     window.__lumenStartupShown = true;
 
-    let done = false, headerTimer = 0, maxTimer = 0;
+    const animated = mode === "constellation" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let visibleAt, headerAt, pageAt, timer;
 
     function finish() {
-        if (done) return;
-        done = true;
-        observer.disconnect();
-        clearTimeout(headerTimer);
-        clearTimeout(maxTimer);
-        clearInterval(statsTimer);
-        document.removeEventListener("visibilitychange", startMaxTimer);
+        clearInterval(timer);
+        document.removeEventListener("visibilitychange", visibility);
         splash.classList.add("is-done");
-        // Remove after the fade (and anyway, in case transitions don't run).
         splash.addEventListener("transitionend", () => splash.remove(), { once: true });
         setTimeout(() => splash.remove(), 800);
     }
 
     function check() {
-        if (hasHeader() && hasLibrary()) return finish();
-        if (hasHeader() && !headerTimer) headerTimer = setTimeout(finish, HEADER_GRACE_MS);
+        const now = performance.now();
+        if (now - visibleAt >= MAX_VISIBLE_MS) return finish();
+        refresh();
+        headerAt = hasHeader() ? headerAt ?? now : undefined;
+        pageAt = headerAt !== undefined && hasLibrary() ? pageAt ?? now : undefined;
+        if (headerAt === undefined || (animated && now - visibleAt < INTRO_MS)) return;
+        if (now - changedAt < SETTLE_MS) return;
+        if (pageAt === undefined ? now - headerAt < HEADER_GRACE_MS : now - pageAt < SETTLE_MS) return;
+        // A busy renderer may start the CSS animation late.
+        if (animated && splash.getAnimations?.({ subtree: true }).some(a =>
+            a.animationName?.startsWith("lumen-startup-") && a.playState === "running")) return;
+        finish();
     }
 
-    function startMaxTimer() {
-        if (maxTimer || document.visibilityState !== "visible") return;
-        maxTimer = setTimeout(finish, MAX_VISIBLE_MS);
+    let frame;
+    function begin() {
+        if (document.visibilityState !== "visible") return;
+        if (skyEl) skyEl.style.removeProperty("display");
+        visibleAt = performance.now();
+        headerAt = pageAt = undefined;
+        timer = setInterval(check, 300);
+        check();
     }
 
-    const observer = new MutationObserver(check);
-    observer.observe(document.documentElement, { childList: true, subtree: true });
-    document.addEventListener("visibilitychange", startMaxTimer);
-    startMaxTimer();
-    check();
+    function visibility() {
+        clearInterval(timer);
+        cancelAnimationFrame(frame);
+        if (skyEl) skyEl.style.display = "none";
+        if (document.visibilityState !== "visible") return;
+        if (!animated) return begin();
+        // Let Steam paint the window once before starting the constellation.
+        frame = requestAnimationFrame(() => { frame = requestAnimationFrame(begin); });
+    }
+
+    document.addEventListener("visibilitychange", visibility);
+    visibility();
 })();

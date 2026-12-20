@@ -12,17 +12,18 @@
     const MARGIN = 8;   // to the window's edges
     let x = 0, y = 0, overAchievement = false, queued = false;
     let cover = null;
-    let outgoing = null;
+    const outgoing = new WeakMap();
 
     // Older Steam CEF reports shelf coordinates before CSS zoom. Compare
     // rendered and layout widths so newer engines don't scale twice.
     function placePreview(box) {
         // Steam keeps the previous preview alive briefly after mouseover.
         // Only reuse it once Steam writes the new game's coordinates.
-        if (box === outgoing && box.style.getPropertyPriority("left") === "important") return;
-        if (outgoing) {
-            outgoing.style.removeProperty("visibility");
-            outgoing = null;
+        if (outgoing.has(box)) {
+            if (outgoing.get(box) !== cover && box.style.getPropertyPriority("left") === "important") return;
+            box.style.removeProperty("visibility");
+            box.removeAttribute("data-lumen-preview-out");
+            outgoing.delete(box);
         }
         const shelf = cover.closest(".lumen-shelves > .Focusable[data-id]");
         if (!shelf) return;
@@ -49,10 +50,6 @@
 
     function place() {
         queued = false;
-        if (outgoing && !outgoing.isConnected) {
-            outgoing.style.removeProperty("visibility");
-            outgoing = null;
-        }
         if (!overAchievement && !cover?.isConnected) return;
         for (const box of document.querySelectorAll(S(".HoverPosition"))) {
             if (cover?.isConnected && box.querySelector(S(".AppPortraitHover"))) {
@@ -62,11 +59,18 @@
             if (!overAchievement) continue;
             if (!box.querySelector(S(".AppDetailsHover"))) continue;
             const { width, height } = box.getBoundingClientRect();
-            let left = x + GAP;
-            if (left + width > window.innerWidth - MARGIN) left = Math.max(MARGIN, x - GAP - width);
-            const top = Math.min(Math.max(MARGIN, y - height / 2), Math.max(MARGIN, window.innerHeight - height - MARGIN));
-            set(box, "left", `${Math.round(left)}px`);
-            set(box, "top", `${Math.round(top)}px`);
+            const origin = box.offsetParent?.getBoundingClientRect();
+            const maxLeft = window.innerWidth - MARGIN - width;
+            const maxTop = window.innerHeight - MARGIN - height;
+            let left = x + GAP, top = y - height / 2;
+            if (left > maxLeft) left = x - GAP - width;
+            if (left < MARGIN) {
+                // Neither side fits in a narrow window. Clear the pointer vertically.
+                left = Math.min(maxLeft, x - width / 2);
+                top = y + GAP <= maxTop ? y + GAP : y - GAP - height;
+            }
+            set(box, "left", Math.round(Math.max(MARGIN, left) - (origin?.left || 0)) + "px");
+            set(box, "top", Math.round(Math.max(MARGIN, Math.min(top, maxTop)) - (origin?.top || 0)) + "px");
         }
     }
 
@@ -76,23 +80,39 @@
         requestAnimationFrame(place);
     };
 
-    document.addEventListener("mouseover", e => {
-        const next = e.target.closest?.(S(".lumen-shelves .LibraryItemBox"));
+    function coverAt(target) {
+        // The lifted cover and its date share one stationary hit area.
+        const tile = target?.closest?.(S(".HoversEnabled"));
+        return tile?.querySelector(S(":scope > .LibraryItemBox")) ??
+            target?.closest?.(S(".LibraryItemBox")) ?? null;
+    }
+
+    function changeCover(next) {
         if (next === cover) return;
         if (cover) {
-            const box = document.querySelector(S(".AppPortraitHover"))?.closest(S(".HoverPosition"));
-            if (box?.style.getPropertyPriority("left") === "important") {
-                outgoing = box;
+            for (const box of document.querySelectorAll(S(".HoverPosition"))) {
+                if (outgoing.has(box) || !box.querySelector(S(".AppPortraitHover"))) continue;
+                outgoing.set(box, cover);
+                box.setAttribute("data-lumen-preview-out", "");
                 set(box, "visibility", "hidden");
             }
         }
         cover = next;
+        if (next) schedule();
+    }
+
+    document.addEventListener("mouseover", e => changeCover(coverAt(e.target)), true);
+    // Don't wait for another mouseover: the pointer may leave Steam entirely.
+    document.addEventListener("mouseout", e => {
+        if (cover) changeCover(coverAt(e.relatedTarget));
     }, true);
+    window.addEventListener("blur", () => changeCover(null));
 
     document.addEventListener("mousemove", e => {
         x = e.clientX;
         y = e.clientY;
-        overAchievement = !!e.target.closest?.("[class*='Achievement']");
+        // Steam's generated class names do not contain the word Achievement.
+        overAchievement = !!e.target.closest?.(S(".PrimaryAchievement, .AchievementHoverContainer, .AchievementRow, .AchievementRemainder, .RecentAchievement, [class*='Achievement']"));
         schedule();
     }, { capture: true, passive: true });
 
@@ -100,7 +120,10 @@
     // its own position on it each time; move it whenever that happens.
     new MutationObserver(records => {
         // Correct Steam's inline position before the first painted frame.
-        if (cover && records.some(r => r.attributeName === "style" && r.target.matches(S(".HoverPosition")))) {
+        if ((cover || overAchievement) && records.some(r =>
+            (r.attributeName === "style" && r.target.matches(S(".HoverPosition"))) ||
+            (r.addedNodes.length && [...r.addedNodes].some(n => n.nodeType === 1 &&
+                (n.matches(S(".AppPortraitHover")) || n.querySelector(S(".AppPortraitHover"))))))) {
             place();
         } else {
             schedule();

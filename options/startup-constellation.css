@@ -1,2 +1,11 @@
 /* Startup screen: Constellation (js/startup.js reads --lumen-startup). */
 :root { --lumen-startup: constellation; }
+
+/* Only the sign-in progress image. Steam retains the status and controls. */
+.Login .LoginStatusContainer img[alt="Steam Spinner"] {
+    content: url("../shared/login-constellation.svg") !important;
+    width: min(360px, 72vw) !important;
+    height: 100px !important;
+    object-fit: contain;
+    animation: none !important;
+}
