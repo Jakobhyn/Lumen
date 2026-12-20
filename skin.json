@@ -189,7 +189,7 @@
             }
         },
         "Animations": {
-            "description": "On lifts game covers and store capsules under the pointer, zooms their art a little and fades menus in, Off leaves them still",
+            "description": "On lifts game covers and store capsules under the pointer, zooms their art a little and fades menus in, Off drops these effects",
             "tab": "Window",
             "default": "On",
             "values": {

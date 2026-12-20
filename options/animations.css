@@ -31,26 +31,33 @@
     .HoversEnabled.HoversEnabled > .LibraryItemBox:not(.DownloadsPage *) img { transition: scale var(--lumen-dur) var(--lumen-ease); }
     .HoversEnabled.HoversEnabled:hover > .LibraryItemBox:not(.DownloadsPage *) img { scale: var(--lumen-zoom); }
 
-    /* ---- Store capsules ---- */
-    .store_capsule { transition: translate var(--lumen-dur) var(--lumen-ease), box-shadow var(--lumen-dur) var(--lumen-ease); }
-
-    .store_capsule:hover {
-        z-index: 1;
-        translate: 0 calc(-1 * var(--lumen-lift));
-        box-shadow: var(--lumen-shadow-lg);
-    }
+    /* ---- Store capsules (front page) ----
+       Steam grows the whole art frame by 5% on hover. Here the capsule rises
+       instead and the art zooms inside its frame, as on library covers. */
+    .sale_capsule { position: relative; transition: translate var(--lumen-dur) var(--lumen-ease); }
+    .sale_capsule.sale_capsule:hover { z-index: 3; translate: 0 calc(-1 * var(--lumen-lift)); }
 
     /* Keeps the hover over the strip the capsule has just left. */
-    .store_capsule::after {
+    .sale_capsule::after {
         content: "";
         position: absolute;
         inset: 100% 0 auto;
         height: var(--lumen-lift);
     }
 
-    .store_capsule .capsule { overflow: hidden; }
-    .store_capsule .capsule > img { transition: scale var(--lumen-dur) var(--lumen-ease); }
-    .store_capsule:hover .capsule > img { scale: var(--lumen-zoom); }
+    .sale_capsule > .capsule_image_ctn {
+        overflow: hidden;
+        transition: box-shadow var(--lumen-dur) var(--lumen-ease);
+    }
+
+    .sale_capsule:hover > .capsule_image_ctn {
+        transform: none !important;
+        box-shadow: var(--lumen-shadow-lg);
+    }
+
+    /* opacity: Steam fades the art out when the capsule's trailer starts. */
+    .sale_capsule > .capsule_image_ctn > img { transition: scale var(--lumen-dur) var(--lumen-ease), opacity var(--lumen-dur) ease; }
+    .sale_capsule:hover > .capsule_image_ctn > img { scale: var(--lumen-zoom); }
 
     /* ---- Menus ----
        Each menu is its own window: the box is there at once and its rows

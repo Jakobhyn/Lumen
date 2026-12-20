@@ -39,11 +39,15 @@ test("covers and capsules rise under the pointer, the download queue's do not", 
     const w = page(`
         <div class="HoversEnabled"><div class="LibraryItemBox" id="grid"><img></div></div>
         <div class="DownloadsPage"><div class="HoversEnabled"><div class="LibraryItemBox" id="queue"><img></div></div></div>
-        <a class="store_capsule" id="shop"><div class="capsule"><img></div></a>`);
+        <a class="sale_capsule" id="shop"><div class="capsule_image_ctn"><img class="sale_capsule_image"></div></a>`);
     const lifted = new Set(selectorsSetting("translate").flatMap(s => [...w.document.querySelectorAll(s)].map(e => e.id)));
     assert.ok(lifted.has("grid"), "library cover");
     assert.ok(lifted.has("shop"), "store capsule");
     assert.ok(!lifted.has("queue"), "download queue");
+});
+
+test("on the store, Steam's zoom of the whole frame gives way to the one inside it", () => {
+    assert.match(css(), /\.sale_capsule:hover > \.capsule_image_ctn \{[^}]*transform: none !important/);
 });
 
 test("the art zooms inside its frame, not the frame", () => {
