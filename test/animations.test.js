@@ -55,3 +55,20 @@ test("the art zooms inside its frame, not the frame", () => {
     assert.ok(zoomed.length >= 2, "library and store");
     for (const selector of zoomed) assert.match(selector, /img$/);
 });
+
+test("Lumen's own cover rows move like Steam's covers", () => {
+    const w = page(`
+        <button class="lumen-recent__game"><span class="lumen-recent__frame" id="ready"><img></span></button>
+        <li class="lumen-shelf__item"><button class="lumen-shelf__game"><span class="lumen-shelf__frame" id="shelf"><img></span></button></li>`);
+    const lifted = new Set(selectorsSetting("translate").flatMap(s => [...w.document.querySelectorAll(s)].map(e => e.id)));
+    assert.ok(lifted.has("ready"), "ready to play row");
+    assert.ok(lifted.has("shelf"), "recently played shelf");
+});
+
+test("menu windows get the script that starts the fade again", () => {
+    const script = skin.Conditions.Animations.values.On.TargetJs;
+    assert.strictEqual(script.src, "js/menu-motion.js");
+    const reaches = where => script.affects.some(re => new RegExp(re).test(where));
+    for (const where of ["Steam Root Menu", "View Root Menu", "Account Menu", "Library Supernav", "Menu"]) assert.ok(reaches(where), where);
+    assert.ok(!reaches("Steam"), "the main window draws its menus anew");
+});

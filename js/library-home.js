@@ -291,7 +291,9 @@
             let i = 0;
             cover.onerror = () => { if (++i < urls.length) cover.src = urls[i]; else cover.onerror = null; };
             cover.src = urls[0];
-            button.append(cover, el("span", "lumen-recent__name", app.display_name), el("span", "lumen-recent__when", line(app)));
+            const frame = el("span", "lumen-recent__frame");
+            frame.append(cover);
+            button.append(frame, el("span", "lumen-recent__name", app.display_name), el("span", "lumen-recent__when", line(app)));
             item.append(button);
             row.append(item);
         }
@@ -320,7 +322,9 @@
             let i = 0;
             cover.onerror = () => { if (++i < urls.length) cover.src = urls[i]; else cover.onerror = null; };
             cover.src = urls[0];
-            button.append(cover, el("span", "lumen-shelf__name", app.display_name), el("span", "lumen-shelf__when", ago(app.rt_last_time_played)));
+            const frame = el("span", "lumen-shelf__frame");
+            frame.append(cover);
+            button.append(frame, el("span", "lumen-shelf__name", app.display_name), el("span", "lumen-shelf__when", ago(app.rt_last_time_played)));
             const play = el("button", "lumen-shelf__play", t.play);
             play.type = "button";
             play.onclick = () => shared().SteamClient?.Apps?.RunGame(String(app.appid), "", -1, 100);

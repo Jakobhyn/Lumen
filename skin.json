@@ -201,6 +201,12 @@
                             "^https://store\\.steampowered\\.com/"
                         ],
                         "src": "options/animations.css"
+                    },
+                    "TargetJs": {
+                        "affects": [
+                            "^(.* Menu|Menu|.*Supernav)$"
+                        ],
+                        "src": "js/menu-motion.js"
                     }
                 },
                 "Off": {}

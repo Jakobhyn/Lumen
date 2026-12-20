@@ -31,6 +31,32 @@
     .HoversEnabled.HoversEnabled > .LibraryItemBox:not(.DownloadsPage *) img { transition: scale var(--lumen-dur) var(--lumen-ease); }
     .HoversEnabled.HoversEnabled:hover > .LibraryItemBox:not(.DownloadsPage *) img { scale: var(--lumen-zoom); }
 
+    /* ---- Lumen's own cover rows (library home) ----
+       The same rise and zoom. The game's button keeps still and holds the
+       hover; on the recently played shelf the whole cell does, so that its
+       Play button, which rises along, keeps the cover up. */
+    .lumen-recent__frame.lumen-recent__frame,
+    .lumen-shelf__frame.lumen-shelf__frame { transition: translate var(--lumen-dur) var(--lumen-ease), box-shadow var(--lumen-dur) var(--lumen-ease), border-color var(--lumen-dur-fast) ease; }
+
+    .lumen-recent__game:hover > .lumen-recent__frame,
+    .lumen-shelf__item:hover .lumen-shelf__frame {
+        translate: 0 calc(-1 * var(--lumen-lift));
+        box-shadow: var(--lumen-shadow-lg);
+    }
+
+    .lumen-recent__frame > img,
+    .lumen-shelf__frame > img { transition: scale var(--lumen-dur) var(--lumen-ease); }
+
+    .lumen-recent__game:hover > .lumen-recent__frame > img,
+    .lumen-shelf__item:hover .lumen-shelf__frame > img { scale: var(--lumen-zoom); }
+
+    /* The ready-to-play row shows one line of covers and cuts off the rest; it
+       gets room above for the rise. */
+    .lumen-recent__row.lumen-recent__row { margin-top: -4px; padding-top: 4px; }
+
+    .lumen-shelf__play.lumen-shelf__play { transition: opacity var(--lumen-dur-fast) ease, background var(--lumen-dur-fast) ease, translate var(--lumen-dur) var(--lumen-ease); }
+    .lumen-shelf__item:hover .lumen-shelf__play { translate: 0 calc(-1 * var(--lumen-lift)); }
+
     /* ---- Store capsules (front page) ----
        Steam grows the whole art frame by 5% on hover. Here the capsule rises
        instead and the art zooms inside its frame, as on library covers. */
