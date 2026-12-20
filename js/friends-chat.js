@@ -16,15 +16,24 @@
         "ShowAndOrActivateTabByID", "CloseTab", "ConvertDefaultTabSetToPopup", "SerializePopupState"];
     let ui = null;
     let chats = null;   // Steam's chat data for the main window
+    let host = null;    // the friends column
+    const S = selector => window.LumenSel?.(selector) ?? selector;   // shared/names.js
 
     const inPopup = () => !!chats.GetPopupForTabSet(chats.default_tabset);
     const docked = () => chats.IsFriendsListSingleWindow() && !inPopup() ? chats.default_tabset.tabCount : 0;
     const minimize = on => root.classList.toggle("lumen-chat-min", on);
 
+    // Steam marks the tab in front only with a generated class, so the theme
+    // marks it itself for its accent.
+    function markActive() {
+        const { tabs, activeTab } = chats.default_tabset;
+        host.querySelectorAll(S(".ChatTab")).forEach((tab, i) => tab.toggleAttribute("data-lumen-active", tabs[i] === activeTab));
+    }
+
     function sync() {
         const open = docked() > 0;
         root.classList.toggle("lumen-chat-open", open);
-        if (open) return;
+        if (open) return markActive();
         minimize(false);
         if (chats.IsFriendsListSingleWindow() && !chats.default_tabset.tabCount) chats.SetFriendsListSingleWindowMode(false);
     }
@@ -68,7 +77,7 @@
         });
     }
 
-    function controls(host) {
+    function controls() {
         const bar = document.createElement("div");
         bar.className = "lumen-chat-controls";
         const actions = { minimize: () => minimize(!root.classList.contains("lumen-chat-min")), popout, close };
@@ -91,19 +100,20 @@
             if (queued) return;
             queued = true;
             requestAnimationFrame(() => { queued = false; sync(); });
-        }).observe(host, { childList: true, subtree: true });
+        }).observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     }
 
     function attach() {
         const opener = window.opener;
-        const host = document.getElementById("lumen-friends-dock");
+        const dock = document.getElementById("lumen-friends-dock");
         const store = opener?.g_FriendsUIApp?.m_UIStore;
-        if (!opener?.__lumenFriendsDockMounted || !host || !store) return false;
+        if (!opener?.__lumenFriendsDockMounted || !dock || !store) return false;
         if (NEEDED.some(name => typeof store[name] !== "function")) return null;
         ui = store;
+        host = dock;
         chats = ui.GetRootChatPerContextData();
         wrap();
-        controls(host);
+        controls();
         sync();
         return true;
     }

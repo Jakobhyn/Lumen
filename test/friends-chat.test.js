@@ -156,3 +156,24 @@ test("Steam internals that changed leave chats as they were", async () => {
     assert.equal(s.u.ShowAndOrActivateTabByID, s.orig);
     assert.equal(q(".lumen-chat-controls"), null);
 });
+
+test("the active tab is marked, and the mark follows a switch", async () => {
+    const { w, s, q, open } = await main();
+    const set = s.d.default_tabset;
+    const tree = q(".lumen-dock-tree");
+    open("friend-1");
+    open("friend-2");
+    const tabs = ["one", "two"].map(name => {
+        const tab = w.document.createElement("div");
+        tab.className = "ChatTab " + name;
+        tree.append(tab);
+        return tab;
+    });
+    set.activeTab = set.tabs[1];
+    await tick(50);
+    assert.deepEqual(tabs.map(t => t.hasAttribute("data-lumen-active")), [false, true]);
+    set.activeTab = set.tabs[0];
+    tabs[0].classList.add("switched");   // Steam re-renders by changing classes
+    await tick(50);
+    assert.deepEqual(tabs.map(t => t.hasAttribute("data-lumen-active")), [true, false]);
+});
