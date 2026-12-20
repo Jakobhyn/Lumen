@@ -3018,6 +3018,8 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 .ChatTabs .ChatTab::before,
 .ChatTabs .ChatTab::after { display: none; }
 .ChatTabs.OneTab .ChatTab { background: transparent; }
+/* the friend in a tab has no hover bar of its own: the tab is what lights up */
+.ChatTabs .friend:hover { background: transparent !important; }
 .ChatTabs .avatarHolder { margin: 0 4px; }
 
 /* Entry box: the frame, an input that lights up in the accent, one accent
