@@ -103,11 +103,15 @@
     --lumen-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
 
     /* Motion: hover changes color only; movement is for what opens,
-       expands or arrives. */
+       expands or arrives. One exception, with Animations on: the game cover
+       or capsule under the pointer rises and its art comes closer. */
     --lumen-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
     --lumen-dur-fast: 120ms;  /* hover, color */
     --lumen-dur: 200ms;       /* open, close, move */
     --lumen-dur-slow: 400ms;  /* the trailer arriving */
+    --lumen-lift: 3px;        /* how far a cover rises */
+    --lumen-zoom: 1.03;       /* how much its art grows */
+    --lumen-drop: 4px;        /* how far a menu's rows settle */
 
     /* Keyboard focus: one ring everywhere */
     --lumen-focus-ring: 2px solid var(--lumen-accent);
