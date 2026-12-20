@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lumen · README picture frame</title>
+<!-- One screenshot as a window on a dark ground, lit from behind in the game's
+     color. tools/readme-frames.js calls show() and photographs #stage. -->
+<style>
+    :root { --light: #60cdff; }
+    html, body { margin: 0; background: #111111; }
+    #stage { position: relative; width: 1600px; height: 900px; overflow: hidden; background: #111111; }
+
+    /* The light: the picture's own colors, spread out, plus the game's color. */
+    #spill, #tint { position: absolute; }
+    #spill { object-fit: cover; filter: blur(64px) saturate(1.7); opacity: .5; }
+    #tint { background: radial-gradient(closest-side, color-mix(in srgb, var(--light) 46%, transparent), transparent); }
+
+    #window {
+        position: absolute; overflow: hidden; border-radius: 14px;
+        background: #1a1a1a;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 12%), 0 32px 80px rgb(0 0 0 / 60%), 0 8px 24px rgb(0 0 0 / 45%);
+    }
+    #window img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+
+    /* The window's shape alone, white on black: ffmpeg cuts animation frames with it. */
+    html.mask body, html.mask #stage { background: #000000; }
+    html.mask #window { background: #ffffff; box-shadow: none; }
+    html.mask img, html.mask #tint { visibility: hidden; }
+</style>
+<div id="stage">
+    <div id="tint"></div>
+    <div id="window"></div>
+</div>
+<script>
+    const $ = id => document.getElementById(id);
+    // The two pictures only exist once show() has something to put in them.
+    const spill = Object.assign(new Image(), { id: "spill" });
+    const picture = Object.assign(new Image(), { id: "shot" });
+    $("stage").prepend(spill);
+    $("window").append(picture);
+    const place = (e, x, y, w, h) => Object.assign(e.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+    let lit = null;
+
+    // shot: picture URL; light: picture the glow is taken from (kept while an
+    // animation plays, so only the window changes); color: the game's accent.
+    window.show = async ({ shot, color, light, width = 1600, margin = 64, mask = false }) => {
+        document.documentElement.classList.toggle("mask", mask);
+        picture.src = shot;
+        await picture.decode();
+        const w = width - 2 * margin;
+        const h = Math.round(w * picture.naturalHeight / picture.naturalWidth);
+        const height = h + 2 * margin;
+        Object.assign($("stage").style, { width: width + "px", height: height + "px" });
+        document.documentElement.style.setProperty("--light", color);
+        place($("window"), margin, margin, w, h);
+        const from = light || shot;
+        if (from !== lit) {
+            lit = from;
+            spill.src = from;
+            await spill.decode();
+        }
+        place(spill, margin, margin + 24, w, h);
+        place($("tint"), width * .1, height - 3.2 * margin, width * .8, 6.4 * margin);
+        return { width, height, x: margin, y: margin, w, h };
+    };
+</script>
