@@ -188,6 +188,24 @@
                 }
             }
         },
+        "Animations": {
+            "description": "On lifts game covers and store capsules under the pointer, zooms their art a little and fades menus in, Off leaves them still",
+            "tab": "Window",
+            "default": "On",
+            "values": {
+                "On": {
+                    "TargetCss": {
+                        "affects": [
+                            "^(Steam|Steam Games List)$",
+                            "^(.* Menu|Menu|.*Supernav)$",
+                            "^https://store\\.steampowered\\.com/"
+                        ],
+                        "src": "options/animations.css"
+                    }
+                },
+                "Off": {}
+            }
+        },
         "Library page": {
             "description": "Cinematic fills the first screen with the game, its logo and a larger play bar",
             "tab": "Library",

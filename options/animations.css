@@ -1,0 +1,63 @@
+/* Animations: On. What you point at answers: a game cover or store capsule
+   rises a little and its art comes closer, and a menu fades in as it opens.
+   Everything else on hover still changes color only, and nothing here moves
+   when the system asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+    /* ---- Game covers (library, shelves) ----
+       translate and scale stand beside transform, which client.css switches off
+       to keep Steam's own tilt away. The wrapper keeps still and holds the
+       hover, so a rising cover cannot slip from under the pointer and flicker.
+       The download queue's capsules sit in a row that would cut them off. */
+    .HoversEnabled.HoversEnabled > .LibraryItemBox:not(.DownloadsPage *) {
+        transition: translate var(--lumen-dur) var(--lumen-ease), box-shadow var(--lumen-dur) var(--lumen-ease), filter var(--lumen-dur-fast) ease;
+    }
+
+    .HoversEnabled.HoversEnabled:hover > .LibraryItemBox:not(.DownloadsPage *) {
+        translate: 0 calc(-1 * var(--lumen-lift));
+        box-shadow: var(--lumen-shadow-lg) !important;
+        /* Steam zooms wide capsules itself; the zoom below is the only one. */
+        --capsule-landscape-image-transform: none !important;
+    }
+
+    /* The library home marks the cover under the pointer with a ring too. */
+    .lumen-shelves .HoversEnabled.HoversEnabled:hover > .LibraryItemBox {
+        box-shadow: 0 0 0 2px var(--lumen-stroke-strong), var(--lumen-shadow-lg) !important;
+    }
+
+    /* The badges over a cover rise with it. */
+    .HoversEnabled.HoversEnabled > .LibraryItemBoxSubscript:not(.DownloadsPage *) { transition: translate var(--lumen-dur) var(--lumen-ease); }
+    .HoversEnabled.HoversEnabled:hover > .LibraryItemBoxSubscript:not(.DownloadsPage *) { translate: 0 calc(-1 * var(--lumen-lift)); }
+
+    .HoversEnabled.HoversEnabled > .LibraryItemBox:not(.DownloadsPage *) img { transition: scale var(--lumen-dur) var(--lumen-ease); }
+    .HoversEnabled.HoversEnabled:hover > .LibraryItemBox:not(.DownloadsPage *) img { scale: var(--lumen-zoom); }
+
+    /* ---- Store capsules ---- */
+    .store_capsule { transition: translate var(--lumen-dur) var(--lumen-ease), box-shadow var(--lumen-dur) var(--lumen-ease); }
+
+    .store_capsule:hover {
+        z-index: 1;
+        translate: 0 calc(-1 * var(--lumen-lift));
+        box-shadow: var(--lumen-shadow-lg);
+    }
+
+    /* Keeps the hover over the strip the capsule has just left. */
+    .store_capsule::after {
+        content: "";
+        position: absolute;
+        inset: 100% 0 auto;
+        height: var(--lumen-lift);
+    }
+
+    .store_capsule .capsule { overflow: hidden; }
+    .store_capsule .capsule > img { transition: scale var(--lumen-dur) var(--lumen-ease); }
+    .store_capsule:hover .capsule > img { scale: var(--lumen-zoom); }
+
+    /* ---- Menus ----
+       Each menu is its own window: the box is there at once and its rows
+       settle into it. */
+    .contextMenu.visible > .contextMenuContents { animation: lumen-menu-in var(--lumen-dur) var(--lumen-ease) both; }
+
+    @keyframes lumen-menu-in {
+        from { opacity: 0; translate: 0 calc(-1 * var(--lumen-drop)); }
+    }
+}

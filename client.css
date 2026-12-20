@@ -538,7 +538,7 @@ textarea:placeholder-shown { font-style: normal !important; }
 .AppDetailsMain .PlayBar .StatusAndStats { max-height: none !important; }
 
 /* Steam lifts, tilts and shadows a game capsule on hover; Lumen only
-   brightens it. */
+   brightens it. With Animations on, options/animations.css raises it straight. */
 .LibraryItemBox:hover { transform: none !important; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5) !important; }
 
 /* "From your Steam library. Change preferred copy" under shared games: one quiet line. */
