@@ -6,7 +6,7 @@ const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 const { page, load } = require("./helpers");
-const { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within, withNames, printUnmatched, settingFiles, print, connect } = require("../tools/doctor");
+const { runViews, themeFiles, appliedFiles, hooksExpression, sameExpression, within, withNames, printUnmatched, settingFiles, print, connect, readBaseline } = require("../tools/doctor");
 
 const doctor = path.join(__dirname, "..", "tools", "doctor.js");
 
@@ -276,4 +276,15 @@ test("the start page has a view of its own, which opens it", async () => {
     w.LumenStart = { open: () => calls.push("open") };
     await w.eval(start.prepare);
     assert.deepStrictEqual(calls, ["open"]);
+});
+
+test("a missing baseline reads as none, and a broken one is not hidden", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lumen-doctor-"));
+    const file = path.join(dir, "doctor-baseline.json");
+    assert.equal(readBaseline(file), undefined);
+    fs.writeFileSync(file, '{"app":1}');
+    assert.deepEqual(readBaseline(file), { app: 1 });
+    fs.writeFileSync(file, "{");
+    assert.throws(() => readBaseline(file), SyntaxError);
+    fs.rmSync(dir, { recursive: true });
 });
