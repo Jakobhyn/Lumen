@@ -1,0 +1,74 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lumen · README banner</title>
+<!-- The README's header: the name on the left, the client on the right, and the
+     light behind it following the game on screen. tools/readme-frames.js calls
+     show() once per frame and photographs #stage. -->
+<style>
+    @font-face { font-family: "Lumen Display"; src: local("Segoe UI Variable Display"), local("Segoe UI"); font-weight: 400 700; }
+    html, body { margin: 0; background: #111111; }
+    #stage {
+        position: relative; width: 1600px; height: 720px; overflow: hidden;
+        background: #111111; color: #ffffff; font-family: "Lumen Display", sans-serif;
+    }
+    .layer { position: absolute; inset: 0; }
+    .spill { position: absolute; left: 640px; top: 130px; width: 1000px; height: 500px; object-fit: cover; filter: blur(80px) saturate(1.8); opacity: .7; }
+    .tint { position: absolute; left: 420px; top: -40px; width: 1400px; height: 820px; }
+    .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+    #window {
+        position: absolute; left: 648px; top: 96px; width: 1110px; height: 560px; overflow: hidden;
+        border-radius: 14px; background: #1a1a1a;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 12%), 0 32px 80px rgb(0 0 0 / 60%), 0 8px 24px rgb(0 0 0 / 45%);
+    }
+    #words { position: absolute; left: 96px; top: 184px; width: 480px; }
+    #words svg { width: 72px; height: 72px; display: block; }
+    h1 { margin: 24px 0 16px; font-size: 128px; line-height: 1; font-weight: 600; }
+    p { margin: 0; font-size: 32px; line-height: 1.4; color: rgb(255 255 255 / 76%); }
+    #words p + p { margin-top: 24px; font-size: 20px; color: rgb(255 255 255 / 52%); }
+</style>
+<div id="stage">
+    <div id="lights" class="layer"></div>
+    <div id="window"></div>
+    <div id="words">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="#ffffff"><path d="M5 4h4v11h10l-3 5H5z M12 4h7l-4 7h-3z"/></svg>
+        <h1>Lumen</h1>
+        <p>A calm, dark theme for Steam.<br>The game brings the color.</p>
+        <p>Built for Millennium</p>
+    </div>
+</div>
+<script>
+    // slides: [{ shot, color }]; mix: position in the loop, 1.5 is halfway
+    // between the second and the third slide.
+    window.show = async ({ slides, mix = 0 }) => {
+        const lights = document.getElementById("lights");
+        const frame = document.getElementById("window");
+        if (!frame.children.length) {
+            for (const { shot, color } of slides) {
+                const light = document.createElement("div");
+                light.className = "layer";
+                const spill = document.createElement("img");
+                spill.className = "spill";
+                spill.src = shot;
+                const tint = document.createElement("div");
+                tint.className = "tint";
+                tint.style.background = `radial-gradient(closest-side, color-mix(in srgb, ${color} 56%, transparent), transparent)`;
+                light.append(spill, tint);
+                lights.append(light);
+                const img = document.createElement("img");
+                img.className = "shot";
+                img.src = shot;
+                frame.append(img);
+            }
+            await Promise.all([...document.images].map(i => i.decode()));
+        }
+        const i = Math.floor(mix) % slides.length;
+        const t = mix - Math.floor(mix);
+        const next = (i + 1) % slides.length;
+        [...frame.children].forEach((img, k) => {
+            img.style.zIndex = k === next ? 2 : 1;
+            img.style.opacity = k === i ? 1 : k === next ? t : 0;
+        });
+        [...lights.children].forEach((light, k) => { light.style.opacity = k === i ? 1 - t : k === next ? t : 0; });
+        return { width: 1600, height: 720 };
+    };
+</script>
