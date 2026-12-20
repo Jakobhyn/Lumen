@@ -460,3 +460,15 @@ test("the shelf is in the library with the sidebar on, too", async () => {
     await tick(30);
     assert.strictEqual(shelfNames(w).length, 3);
 });
+
+test("every cover sits in a frame of its own, so its art can grow inside it", async () => {
+    // The shelf sits inside Steam's library home, the ready-to-play row on the start page.
+    for (const [row, options] of [["lumen-shelf", { html: steamHome() }], ["lumen-recent", {}]]) {
+        const w = client(busy, { extra: extras(), ...options });
+        load(w, "js/library-home.js");
+        await tick(30);
+        const covers = w.document.querySelectorAll(`.${row}__cover`);
+        assert.ok(covers.length, row);
+        for (const cover of covers) assert.ok(cover.parentElement.classList.contains(`${row}__frame`), row);
+    }
+});

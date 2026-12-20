@@ -37,13 +37,13 @@ Two load-order rules that cause real bugs:
   - **Colors:** five base colors (`frame`, `bg`, `layer`, `layer-2`, `text`) plus the accent; every other color is mixed from them. Steam's own color ramps are mapped here too.
   - **Type:** five sizes `--lumen-fs-small|body|section|title|display` (12/14/18/32/44), weights 400 and 600, sentence case, no tracking.
   - **Spacing:** padding, margin and gap on the 4px grid (4, 8, 12, 16, 24, 32, 48).
-  - **Motion:** `--lumen-dur-fast` for hover and color, `--lumen-dur` for opening and moving, `--lumen-dur-slow` for the trailer. Hover changes color only.
+  - **Motion:** `--lumen-dur-fast` for hover and color, `--lumen-dur` for opening and moving, `--lumen-dur-slow` for the trailer. Hover changes color only; the one exception is the Animations setting (`options/animations.css`), where covers and store capsules rise by `--lumen-lift` and their art grows by `--lumen-zoom`, all behind `prefers-reduced-motion`.
   - **Focus:** `--lumen-focus-ring` and `--lumen-focus-offset`.
   - **Accent:** reserved for Play and primary actions, selection and progress.
 - **`client.css`**: all client windows (main window, friends, menus, dialogs). Organized in `/* ---- Section ---- */` blocks per area.
 - **`webkit.css`**: store and community pages.
 - **`signin.css`**: the sign-in / account-chooser window.
-- **`options/`**: CSS switched on by settings: accent presets, compact header, cinematic library page, floating bottom bar, store hero modes.
+- **`options/`**: CSS switched on by settings: accent presets, compact header, cinematic library page, floating bottom bar, store hero modes, animations.
 - **`store/`**: the cinematic store app page (`hero.js`/`hero.css`: hero, facts row, media strip, viewer) and store browsing (`browse.css`, `hover.js`).
 - **`js/`**: main-window scripts. Each is an IIFE guarded by a `window.__lumen*` flag and re-mounts through a rAF-throttled `MutationObserver`, because Steam's React UI re-renders and replaces nodes.
 - **`shared/dash.js`**: `window.LumenDash`, a small MSE DASH player for Steam trailers (video-only for background trailers, with audio for the store viewer). Used by store and library.

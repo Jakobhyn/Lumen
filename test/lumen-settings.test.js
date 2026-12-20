@@ -14,6 +14,10 @@ const CONDITIONS = {
         On: {},
         Off: { TargetCss: { affects: [".*"], src: "options/autoplay-off.css" } },
     } },
+    Animations: { tab: "Window", default: "On", values: {
+        On: { TargetCss: { affects: ["^(Steam|Steam Games List)$"], src: "options/animations.css" } },
+        Off: {},
+    } },
     "Store trailer": { tab: "Store", default: "Cinematic", values: { Cinematic: {}, Still: {}, Classic: {} } },
     "Bottom bar": { tab: "Window", default: "Floating", values: {
         Floating: { TargetCss: { affects: ["^(Steam|Steam Games List)$"], src: "options/bottom-floating.css" } },
@@ -345,4 +349,47 @@ test("the switch speaks German", async () => {
     w.LumenSettings.open();
     await tick(30);
     assert.match($(w, ".lumen-settings__row").textContent, /Trailer automatisch abspielen/);
+});
+
+// The second row of the page, under trailer autoplay.
+const animations = w => $$(w, ".lumen-settings__row")[1];
+
+test("the page has a switch for animations too, on by default", async () => {
+    const { w, calls } = client({ Accent: "Violet" });
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    w.LumenSettings.open();
+    await tick(30);
+    const sw = animations(w).querySelector("[role=switch]");
+    assert.strictEqual(sw.getAttribute("aria-label"), "Animations");
+    assert.strictEqual(sw.getAttribute("aria-checked"), "true");
+    sw.click();
+    await tick(10);
+    const save = calls.filter(c => c[0] === "Core_ChangeCondition").at(-1)[1];
+    assert.deepStrictEqual({ ...save }, { theme: "Lumen", newData: "Off", condition: "Animations" });
+    assert.strictEqual(sw.getAttribute("aria-checked"), "false");
+});
+
+test("switching animations back on adds the stylesheet ahead of the theme", async () => {
+    const { w } = client({ Accent: "Violet", Animations: "Off" });
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    w.LumenSettings.open();
+    await tick(30);
+    animations(w).querySelector("[role=switch]").click();
+    await tick(10);
+    const links = $$(w, "link[rel=stylesheet]").map(l => l.getAttribute("href"));
+    const at = name => links.findIndex(href => href.endsWith(name));
+    assert.ok(at("options/animations.css") >= 0, "added");
+    assert.ok(at("options/animations.css") < at("client.css"), "before the base CSS");
+});
+
+test("the animations switch speaks German", async () => {
+    const { w } = client();
+    w.history.replaceState(null, "", "/index.html?LANGUAGE=german");
+    load(w, "js/lumen-settings.js");
+    await tick(30);
+    w.LumenSettings.open();
+    await tick(30);
+    assert.match(animations(w).textContent, /Animationen/);
 });
