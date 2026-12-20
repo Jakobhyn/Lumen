@@ -181,7 +181,10 @@ async function connected(html, use) {
     const real = { targets: cdp.targets, session: cdp.session };
     const w = page(html);
     const sent = [];
-    cdp.targets = async () => [{ title: "Steam", url: "about:blank", webSocketDebuggerUrl: "ws://main" }];
+    cdp.targets = async () => [
+        { title: "Steam", url: "about:blank", webSocketDebuggerUrl: "ws://main" },
+        { title: "Store", url: "https://store.steampowered.com/cart/", webSocketDebuggerUrl: "ws://web" },
+    ];
     cdp.session = async () => ({
         send: async (method, params) => {
             sent.push(method);
@@ -191,7 +194,7 @@ async function connected(html, use) {
     });
     try {
         const steam = await connect();
-        await use(steam);
+        await use(steam, w);
         steam.close();
     } finally {
         Object.assign(cdp, real);
@@ -231,4 +234,19 @@ test("a view left out of the comparison is named, and nothing compared is not ca
         "? home not checked: Lumen settings differ",
         "Nothing could be compared.",
     ]);
+});
+
+// Loading a page leaves Steam's web view unshown: 1x1 after a start, so the
+// page lays out like a phone and the desktop header never appears.
+test("a web page is shown, not just loaded, when visiting and when going back to it", async () => {
+    const calls = [];
+    const cart = "https://store.steampowered.com/cart/";
+    await connected("", async (steam, w) => {
+        w.MainWindowBrowserManager = { ShowURL: url => calls.push(["show", url]), LoadURL: url => calls.push(["load", url]) };
+        w.SteamUIStore = { Navigate: to => calls.push(["navigate", to]) };
+        assert.strictEqual(await steam.open({ name: "cart", url: cart, ready: "true" }), true);
+        await steam.restore({ web: true, url: cart });
+        await steam.restore({ web: false, path: "/library/home" });
+    });
+    assert.deepStrictEqual(calls, [["show", cart], ["show", cart], ["navigate", "/library/home"]]);
 });

@@ -184,12 +184,14 @@ async function connect() {
             return { web: !!local && getComputedStyle(local).display === "none", url: browser?.m_URL, path: browser?.m_lastLocation?.pathname };
         })()`),
         restore: state => inClient(state.web && /^https:/.test(state.url)
-            ? `${SHARED}.MainWindowBrowserManager.LoadURL(${JSON.stringify(state.url)})`
+            ? `${SHARED}.MainWindowBrowserManager.ShowURL(${JSON.stringify(state.url)})`
             : `${SHARED}.SteamUIStore.Navigate(${JSON.stringify(state.path || "/library/home")})`),
         async open(view) {
+            // ShowURL, not LoadURL: that loads behind the library, into a view
+            // that is 1x1 until shown and so lays the page out like a phone.
             await inClient(view.path
                 ? `${SHARED}.SteamUIStore.Navigate(${JSON.stringify(view.path)})`
-                : `${SHARED}.MainWindowBrowserManager.LoadURL(${JSON.stringify(view.url)})`);
+                : `${SHARED}.MainWindowBrowserManager.ShowURL(${JSON.stringify(view.url)})`);
             for (const until = Date.now() + 15000; Date.now() < until; await sleep(250)) {
                 const found = view.path ? await run(client, withNames(ready(view))) : await webWindow(view);
                 if (!found) continue;
