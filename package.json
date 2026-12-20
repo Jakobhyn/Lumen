@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "check": "node tools/check.js",
+    "doctor": "node tools/doctor.js",
     "lint": "npm run lint:js && npm run lint:css",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"**/*.css\"",

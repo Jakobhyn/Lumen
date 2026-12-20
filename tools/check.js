@@ -5,10 +5,12 @@
 // - every theme script passes `node --check`
 // - root-colors.css only holds opaque #hex values (anything else breaks Steam's start)
 // - theme CSS stays on Lumen's type, spacing and motion scales (see tokens.css)
+// - no new class names that Steam generates (tools/generated-names.json)
 // - with --tag, the tag matches the version in skin.json
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
+const { generatedNames } = require("./selectors");
 
 // LUMEN_ROOT lets the tests point the checks at a fixture theme.
 const root = path.resolve(process.env.LUMEN_ROOT || path.join(__dirname, ".."));
@@ -157,6 +159,20 @@ for (const rel of [...refs].filter(f => f.endsWith(".css") && f !== skin.RootCol
         }
     }
 }
+
+// Steam renames its generated classes with every build, so a rule on one is
+// gone after the next update. The list holds the ones still in use; it only
+// shrinks.
+const listFile = "tools/generated-names.json";
+const listed = new Set(exists(listFile) ? JSON.parse(fs.readFileSync(path.join(root, listFile), "utf8")) : []);
+const used = new Set();
+for (const rel of files.filter(f => /\.(css|js)$/.test(f) && !/^(\.|preview\/|docs\/)/.test(f))) {
+    for (const name of generatedNames(fs.readFileSync(path.join(root, rel), "utf8"), path.extname(rel))) {
+        used.add(name);
+        if (!listed.has(name)) fail(`${rel}: generated class name .${name} changes with Steam builds; hook on an id, data attribute or role instead`);
+    }
+}
+for (const name of listed) if (!used.has(name)) fail(`${listFile}: ${name} is no longer used; remove it from the list`);
 
 const tagArg = process.argv.indexOf("--tag");
 if (tagArg !== -1) {

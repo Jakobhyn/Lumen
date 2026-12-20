@@ -92,6 +92,8 @@ node tools/cdp.js click "^Steam$" 400 300               # real mouse click at CS
 sh tools/push.sh "^Steam$" dev/.combo.css               # live-inject CSS as <style id="lumen-dev">
 ```
 
+- **After a Steam update:** `npm run doctor` visits library, store and community views in the running client and lists what stopped matching since the last `npm run doctor -- --save` (baseline in `dev/`, one per machine). It moves the Steam window, so save a baseline while things work. A view seen with other Lumen settings than then is not compared; save again after changing one. A rule for something that shows only in some states (a friend away, a finished download, a full cart) can be listed after an ordinary day, so look before fixing it. `node tools/doctor.js hooks|same` help to find a stable replacement for a selector.
+- **No generated class names:** `tools/check.js` rejects new ones; `tools/generated-names.json` lists those still in use and only shrinks.
 - **Live CSS:** when pushing CSS to the main window, concatenate in Millennium's order, options first and then `client.css`: `cat options/header-compact.css options/library-cinematic.css options/bottom-floating.css client.css > dev/.combo.css`.
 - **Live JS:** to inject a script, reset its `window.__lumen*` guard first.
 - **Never** call `location.reload()` on the `Steam` main window: it closes the window and needs a full Steam restart. Navigating store pages, or `SteamUIStore.Navigate` in the library, is fine.

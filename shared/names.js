@@ -1,23 +1,34 @@
 // Lumen: Steam's own class names for theme scripts.
-// Steam's client now ships only minified class names (Ts7QPz3pNsA-) and
-// Millennium translates the names in theme CSS. A script's querySelector gets
-// no such help, so this turns ".AppDetailsMain" into
-// ":is(.AppDetailsMain, .Ts7QPz3pNsA-)" from Millennium's class map. Without
-// the map (older Steam, tests) the selector is left as it is.
+// Steam's client ships only minified class names (Ts7QPz3pNsA-). Millennium
+// translates the names in theme CSS and in the strings of theme scripts; this
+// covers selectors put together at run time and tools/doctor.js. It turns
+// ".AppDetailsMain" into ":is(.AppDetailsMain,.Ts7QPz3pNsA-)" from
+// Millennium's class table. Without the table (older Steam, tests) the
+// selector is left as it is.
 //
 //   document.querySelector(LumenSel(".AppDetailsMain .PlayBar"))
 (() => {
     if (window.__lumenNames) return;
     window.__lumenNames = true;
 
-    const map = () => (window.opener || window).MILLENNIUM_API?.classMap;
+    const known = new Map();   // name → its classes, once the table is there
 
-    window.LumenSel = selector => {
-        const names = map();
-        if (!names) return selector;
-        return selector.replace(/\.([A-Za-z][\w-]*)/g, (all, name) => {
-            const hashed = Object.hasOwn(names, name) ? names[name] : null;
-            return hashed ? `:is(.${name},.${CSS.escape(hashed)})` : all;
-        });
-    };
+    // A name stands for one class per module that uses it: classMapList has
+    // them all, classMap only one of them.
+    function classesOf(name) {
+        const { classMapList, classMap } = (window.opener || window).MILLENNIUM_API || {};
+        const maps = classMapList || (classMap ? [classMap] : []);
+        if (!maps.length) return [];
+        let found = known.get(name);
+        if (!found) {
+            found = [...new Set(maps.map(m => Object.hasOwn(m, name) ? m[name] : null).filter(c => c && c !== name))];
+            known.set(name, found);
+        }
+        return found;
+    }
+
+    window.LumenSel = selector => selector.replace(/\.([A-Za-z][\w-]*)/g, (all, name) => {
+        const classes = classesOf(name);
+        return classes.length ? `:is(.${name},${classes.map(c => "." + CSS.escape(c)).join(",")})` : all;
+    });
 })();

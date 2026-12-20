@@ -127,3 +127,23 @@ test("raw font sizes, off-grid spacing, raw durations and tracked caps fail", ()
     assert.match(r.stderr, /without tracking/);
     assert.match(r.stderr, /uppercase.*sentence case/);
 });
+
+// Steam renames its generated classes with every build.
+const generated = files => fixture({ "skin.json": skin(), "root.css": ":root { --a: #112233; }", ...files });
+
+test("a new generated class name fails", () => {
+    const r = run(generated({ "a.css": ".Abc12defGHi- { color: red; }" }));
+    assert.strictEqual(r.status, 1);
+    assert.match(r.stderr, /a\.css: generated class name \.Abc12defGHi-/);
+});
+
+test("a listed generated name passes", () => {
+    const r = run(generated({ "a.css": ".Abc12defGHi- { color: red; }", "tools/generated-names.json": ["Abc12defGHi-"] }));
+    assert.strictEqual(r.status, 0, r.stderr);
+});
+
+test("a listed name that is gone fails, so the list only shrinks", () => {
+    const r = run(generated({ "tools/generated-names.json": ["Abc12defGHi-"] }));
+    assert.strictEqual(r.status, 1);
+    assert.match(r.stderr, /Abc12defGHi- is no longer used/);
+});
