@@ -262,6 +262,16 @@ function printUnmatched(files, result) {
     }
 }
 
+// Read without asking first whether it exists: the answer could be stale by the time the run writes it.
+function readBaseline(file) {
+    try {
+        return JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch (e) {
+        if (e.code === "ENOENT") return undefined;
+        throw e;
+    }
+}
+
 async function main(args) {
     const [command, target, ...rest] = args;
     const steam = await connect();
@@ -278,7 +288,7 @@ async function main(args) {
             console.log(answer);
             return answer.startsWith("same") ? 0 : 1;
         }
-        const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, "utf8")) : undefined;
+        const baseline = readBaseline(BASELINE);
         const files = themeFiles(ROOT);
         const app = baseline?.app || await steam.lastPlayed();
         const result = { steam: steamBuild(), ...await runViews(steam, require("./doctor-views"), files, app, settingFiles(ROOT)) };
@@ -302,7 +312,7 @@ async function main(args) {
     }
 }
 
-module.exports = { runViews, themeFiles, settingFiles, appliedFiles, hooksExpression, sameExpression, within, withNames, print, printUnmatched, connect };
+module.exports = { runViews, themeFiles, settingFiles, appliedFiles, hooksExpression, sameExpression, within, withNames, print, printUnmatched, connect, readBaseline };
 
 if (require.main === module) {
     main(process.argv.slice(2)).then(
