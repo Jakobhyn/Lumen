@@ -27,8 +27,9 @@ async function browser() {
     for (let i = 0; i < 100 && !page; i++) {
         await sleep(100);
         try {
-            const [port] = fs.readFileSync(path.join(profile, "DevToolsActivePort"), "utf8").split("\n");
-            page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === "page");
+            // Only a port number is taken from the file, nothing else reaches the address.
+            const port = Number(fs.readFileSync(path.join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]);
+            if (Number.isInteger(port) && port > 0 && port < 65536) page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === "page");
         } catch { /* not up yet */ }
     }
     if (!page) { child.kill(); throw new Error("headless browser did not start"); }
@@ -36,7 +37,13 @@ async function browser() {
     await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
     let id = 0;
     const pending = new Map();
-    ws.onmessage = m => { const d = JSON.parse(m.data); pending.get(d.id)?.(d); pending.delete(d.id); };
+    ws.onmessage = m => {
+        const d = JSON.parse(m.data);
+        const answer = pending.get(d.id);
+        if (typeof answer !== "function") return;   // an event, not a reply
+        pending.delete(d.id);
+        answer(d);
+    };
     const send = (method, params = {}) => new Promise((res, rej) => {
         const timer = setTimeout(() => rej(new Error("the browser did not answer " + method)), 30000);
         pending.set(++id, d => { clearTimeout(timer); if (d.error) rej(new Error(d.error.message)); else res(d.result); });
