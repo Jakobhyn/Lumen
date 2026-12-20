@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lumen · SteamBrew</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#100f18;color:white;font:44px "Segoe UI",sans-serif}
+main{width:1600px;height:900px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 86% 20%,#85543a,transparent 45%),radial-gradient(ellipse at 15% 120%,#503979,transparent 53%),linear-gradient(115deg,#161420,#14111c 50%,#34233e)}
+canvas{position:absolute;inset:0}
+article{position:absolute;left:104px;top:200px}
+svg{display:block;width:130px;margin-left:-23px;filter:drop-shadow(0 0 34px #c099ff50)}
+h1{font:650 154px/1 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-9px;margin:12px 0 38px}
+p{margin:0;color:#e3deeefa;line-height:1.28;letter-spacing:-1px}
+figure{position:absolute;margin:0;overflow:hidden;aspect-ratio:368/192;border-radius:20px;box-shadow:0 0 0 2px #ffffff38,0 30px 66px #060410ad,0 5px 16px #0006}
+img{position:absolute;width:108.7%;height:116.67%;left:-4.35%;top:-8.33%}
+.back{left:797px;top:101px;width:916px;transform:rotate(5deg)}
+.front{left:643px;top:335px;width:950px;transform:rotate(-4deg)}
+.splash{background:radial-gradient(ellipse at 77% 0%,#ffb96c,transparent 40%),radial-gradient(ellipse at 12% 65%,#8052d6,transparent 48%),linear-gradient(140deg,#17132c,#492441 60%,#171123)}
+.splash article,.splash figure{display:none}
+</style>
+<main>
+<canvas width="1600" height="900"></canvas>
+<article>
+<svg viewBox="0 0 24 24"><defs><linearGradient id="l" x2="1" y2="1"><stop stop-color="#ffe2b7"/><stop offset=".58" stop-color="#c5a5ff"/><stop offset="1" stop-color="#8760ff"/></linearGradient></defs><path fill="url(#l)" d="M5 4h4v11h10l-3 5H5z M12 4h7l-4 7h-3z"/></svg>
+<h1>Lumen</h1>
+<p>A cinematic<br>theme for Steam</p>
+</article>
+<figure class="back"><img src="../screenshots/library-home.jpg"></figure>
+<figure class="front"><img src="../screenshots/library-game.jpg"></figure>
+</main>
+<script>
+window.show=async ({splash})=>{
+ document.querySelector("main").classList.toggle("splash",splash);
+ await Promise.all([...document.images].map(i=>i.decode()));
+ const c=document.querySelector("canvas").getContext("2d");
+ c.clearRect(0,0,1600,900);
+ let seed=71;
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+ for(let i=0;i<280;i++){
+   const x=rand()*1600,y=rand()*900;
+   c.fillStyle="rgba(255,235,215,"+rand()*.65+")";
+   c.beginPath();c.arc(x,y,rand()*1.9,0,7);c.fill();
+ }
+ const g=c.createLinearGradient(0,0,1500,0);
+ g.addColorStop(0,"#ab86ff");g.addColorStop(.52,"#ac76fc");g.addColorStop(1,"#ffca85");
+ c.strokeStyle=g;
+ for(let i=0;i<640;i++){
+   const t=i/640;
+   c.globalAlpha=(splash ? .092 : .03)*(1-t)**2;
+   c.lineWidth=splash ? 5 : 1.5;
+   c.beginPath();c.moveTo(-50,744+t*300);c.bezierCurveTo(850,1200-t*600,750,-250+t*1400,1690,120+t*410);c.stroke();
+ }
+ c.globalAlpha=1;
+ return {width:1600,height:900};
+};
+</script>
