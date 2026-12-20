@@ -1,0 +1,27 @@
+# Opens an issue for the maintainer when Valve ships a new Steam client. Nothing of it is part of the theme.
+name: Steam update watch
+
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: steam-watch
+
+jobs:
+  watch:
+    name: Watch for a new Steam client
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node tools/steam-watch.js
+        env:
+          GH_TOKEN: ${{ github.token }}
