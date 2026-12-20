@@ -75,6 +75,12 @@ right away, and to fix things in one place.
   friends panel is mounted, the header menu has its buttons, …).
 - `npm run doctor -- --save` accepts the current state as the new baseline.
 - A view that cannot be reached is reported as "not checked", never as fine.
+  The same goes for a view seen with other Lumen settings than the baseline
+  (added 2026-12-20: with the friends list undocked, dozens of rules read as
+  broken otherwise).
+- Added 2026-12-20: the start page has a view of its own, since it is in the
+  window only while open; web views are shown, not just loaded, and every
+  window is kept visible over the debug connection.
 
 ### 2. Web pages (`webkit.css`, `store/browse.css`, `store/wishlist.css`)
 
