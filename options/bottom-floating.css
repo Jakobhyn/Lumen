@@ -130,7 +130,6 @@ div:has(> .BottomBar) {
     object-fit: cover;
 }
 
-.BottomBar .DownloadStatus > div:not(:has(.Queue)) .IconBevel { display: none !important; }
 .BottomBar .DownloadStatus > div:not(:has(.Queue)) .tool-tip-source { display: flex; align-items: center; }
 .BottomBar .DownloadStatus > div:not(:has(.Queue)) > div { display: flex !important; align-items: center; gap: 12px; width: 100%; }
 
