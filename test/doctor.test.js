@@ -250,3 +250,30 @@ test("a web page is shown, not just loaded, when visiting and when going back to
     });
     assert.deepStrictEqual(calls, [["show", cart], ["show", cart], ["navigate", "/library/home"]]);
 });
+
+// The start page is in the window only while it is open, so what matched would
+// depend on what the person happened to have on screen.
+test("the start page is closed for the library views and put back afterwards", async () => {
+    const calls = [];
+    await connected('<div class="lumen-start"></div>', async (steam, w) => {
+        w.LumenStart = { open: () => calls.push("open"), close: () => calls.push("close") };
+        w.SteamUIStore = { Navigate: to => calls.push("navigate " + to) };
+        w.MainWindowBrowserManager = { m_lastLocation: { pathname: "/library/home" } };
+        const state = await steam.current();
+        assert.strictEqual(state.startPage, true);
+        await steam.open({ name: "home", path: "/library/home", ready: "true" });
+        await steam.restore(state);
+        await steam.restore({ web: false, path: "/library/home", startPage: false });
+    });
+    assert.deepStrictEqual(calls, ["navigate /library/home", "close", "navigate /library/home", "open", "navigate /library/home", "close"]);
+});
+
+test("the start page has a view of its own, which opens it", async () => {
+    const start = require("../tools/doctor-views").find(v => v.name === "library-start");
+    assert.strictEqual(start?.path, "/library/home");
+    const calls = [];
+    const w = page("");
+    w.LumenStart = { open: () => calls.push("open") };
+    await w.eval(start.prepare);
+    assert.deepStrictEqual(calls, ["open"]);
+});

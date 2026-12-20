@@ -32,6 +32,15 @@ module.exports = [
     },
     { name: "library-downloads", path: "/library/downloads", ready: clientAt("/library/downloads") },
     {
+        // in the window only while open, and only with the sidebar
+        name: "library-start", path: "/library/home", ready: clientAt("/library/home"),
+        prepare: `(async () => {
+            window.LumenStart?.open();
+            await new Promise(done => setTimeout(done, 1500));
+        })()`,
+        anchors: { "start page": has(".lumen-start .lumen-home__stage") },
+    },
+    {
         name: "store-front", url: "https://store.steampowered.com/",
         ready: `location.pathname === "/" && ${has(".home_page_body_ctn, .home_page_content")}`,
     },

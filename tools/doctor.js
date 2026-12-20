@@ -181,17 +181,24 @@ async function connect() {
         current: () => inClient(`(() => {
             const local = document.querySelector(LumenSel(".LocalContentContainer"));
             const browser = ${SHARED}.MainWindowBrowserManager;
-            return { web: !!local && getComputedStyle(local).display === "none", url: browser?.m_URL, path: browser?.m_lastLocation?.pathname };
+            return { web: !!local && getComputedStyle(local).display === "none", url: browser?.m_URL, path: browser?.m_lastLocation?.pathname,
+                startPage: !!document.querySelector(".lumen-start") };
         })()`),
-        restore: state => inClient(state.web && /^https:/.test(state.url)
-            ? `${SHARED}.MainWindowBrowserManager.ShowURL(${JSON.stringify(state.url)})`
-            : `${SHARED}.SteamUIStore.Navigate(${JSON.stringify(state.path || "/library/home")})`),
+        async restore(state) {
+            await inClient(state.web && /^https:/.test(state.url)
+                ? `${SHARED}.MainWindowBrowserManager.ShowURL(${JSON.stringify(state.url)})`
+                : `${SHARED}.SteamUIStore.Navigate(${JSON.stringify(state.path || "/library/home")})`);
+            // opening it goes to the library, so never on top of a web page
+            await inClient(`window.LumenStart?.${state.startPage && !state.web ? "open" : "close"}()`);
+        },
         async open(view) {
             // ShowURL, not LoadURL: that loads behind the library, into a view
             // that is 1x1 until shown and so lays the page out like a phone.
             await inClient(view.path
                 ? `${SHARED}.SteamUIStore.Navigate(${JSON.stringify(view.path)})`
                 : `${SHARED}.MainWindowBrowserManager.ShowURL(${JSON.stringify(view.url)})`);
+            // the start page stays over the library views; one view opens it itself
+            if (view.path) await inClient("window.LumenStart?.close()");
             for (const until = Date.now() + 15000; Date.now() < until; await sleep(250)) {
                 const found = view.path ? await run(client, withNames(ready(view))) : await webWindow(view);
                 if (!found) continue;
