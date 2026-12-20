@@ -2677,34 +2677,34 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 /* Round avatars with the status as a ring (friends) or a dot (you),
    instead of Steam's thin bar beside the picture. Steam's own status
    colours: in game green, online blue, offline grey; away is dimmed. */
-.friendlist .avatarHolder {
+:is(.friendlist, .ChatTabs) .avatarHolder {
     --lumen-status: #6b7079;
     position: relative;
     overflow: visible !important;
 }
 
-.friendlist .avatarHolder.online { --lumen-status: #57cbde; }
-.friendlist .avatarHolder.ingame { --lumen-status: #90ba3c; }
-.friendlist .avatarHolder.awayOrSnooze { --lumen-status-opacity: 0.45; }
+:is(.friendlist, .ChatTabs) .avatarHolder.online { --lumen-status: #57cbde; }
+:is(.friendlist, .ChatTabs) .avatarHolder.ingame { --lumen-status: #90ba3c; }
+:is(.friendlist, .ChatTabs) .avatarHolder.awayOrSnooze { --lumen-status-opacity: 0.45; }
 
-.friendlist .avatarHolder .avatarStatus { display: none !important; }
+:is(.friendlist, .ChatTabs) .avatarHolder .avatarStatus { display: none !important; }
 
 /* Points-shop avatar frames are square pictures laid over the avatar;
    they do not fit round avatars. */
-.friendlist .avatarHolder .avatarFrame { display: none !important; }
+:is(.friendlist, .ChatTabs) .avatarHolder .avatarFrame { display: none !important; }
 
-.friendlist .avatarHolder img.avatar {
+:is(.friendlist, .ChatTabs) .avatarHolder img.avatar {
     border: 0 !important;
     border-radius: var(--lumen-radius) !important;
     box-shadow: none !important;
 }
 
-.friendlist .friend .avatarHolder img.avatar {
+:is(.friendlist, .ChatTabs) .friend .avatarHolder img.avatar {
     outline: 2px solid color-mix(in srgb, var(--lumen-status) calc(var(--lumen-status-opacity, 1) * 100%), transparent);
     outline-offset: 2px;
 }
 
-.friendlist .friend .avatarHolder:not(.online, .ingame) img.avatar { outline-color: transparent; opacity: 0.6; }
+:is(.friendlist, .ChatTabs) .friend .avatarHolder:not(.online, .ingame) img.avatar { outline-color: transparent; opacity: 0.6; }
 
 /* Your own avatar in the header: a status dot at the bottom right */
 .friendlist .titleBarContainer .avatarHolder::after {
@@ -2994,6 +2994,105 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
     background: var(--lumen-bg) !important;
     background-image: none !important;
 }
+
+/* Header and tabs: the dark frame; a tab is as wide as its name, and a
+   popped-out chat with one tab shows it without a box */
+.ChatTabs {
+    background: var(--lumen-frame) !important;
+    background-image: none !important;
+}
+.ChatTabs .ChatTab { width: auto; max-width: 240px; border-radius: var(--lumen-radius) var(--lumen-radius) 0 0; }
+.ChatTabs .ChatTab::before,
+.ChatTabs .ChatTab::after { display: none; }
+.ChatTabs.OneTab .ChatTab { background: transparent; }
+.ChatTabs .avatarHolder { margin: 0 4px; }
+
+/* Entry box: the frame, an input that lights up in the accent, one accent
+   button to send and quiet accent icons for the rest */
+.chatEntry.chatEntry {
+    align-items: center;
+    padding: 8px;
+    background: var(--lumen-frame) !important;
+    border-top: 1px solid var(--lumen-stroke);
+}
+.chatEntry textarea {
+    padding: 8px 12px !important;
+    border-radius: var(--lumen-radius) !important;
+    caret-color: var(--lumen-accent);
+}
+.chatEntry textarea:focus { border-color: var(--lumen-accent) !important; }
+/* Steam boxes the buttons in dark wells; here they sit on the frame, in line
+   with the input */
+.chatEntry form,
+.chatEntry .chatEntryActionsContainer,
+.chatEntry .chatEntryActionsGroup,
+.chatEntry .ChatMessageEntryVoice.ChatMessageEntryVoice,
+.chatEntry .buttonsContainer {
+    align-items: center;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+.chatEntry form { gap: 8px; }
+.chatEntry form textarea { margin: 0 !important; }
+.chatEntry .chatEntryActionsContainer { align-self: center; }
+.chatEntry .chatEntryActionsGroup { gap: 4px; margin-left: 8px !important; }
+.chatEntry .ChatMessageEntryVoice.ChatMessageEntryVoice { margin-left: 4px !important; }
+.chatEntry :is(.chatSubmitButton, .VoiceToggle) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+}
+.chatEntry .VoiceToggle { width: 40px !important; min-width: 40px !important; height: 40px !important; min-height: 40px !important; }
+.chatEntry .buttonsContainer { display: flex; height: 40px !important; width: 40px !important; }
+.chatEntry .chatSubmitButton {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    align-self: center;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: var(--lumen-radius) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--lumen-pastel) !important;
+    transition: var(--lumen-button-transition);
+}
+.chatEntry .chatSubmitButton:hover,
+.chatEntry .VoiceToggle:hover { background: var(--lumen-accent-soft) !important; }
+.chatEntry form .chatSubmitButton { background: var(--lumen-accent) !important; color: var(--lumen-on-accent) !important; }
+.chatEntry form .chatSubmitButton:hover { background: var(--lumen-accent-hover) !important; }
+.chatEntry form .chatSubmitButton:disabled { opacity: 0.45; }
+.chatEntry .VoiceToggle {
+    border: 0 !important;
+    border-radius: var(--lumen-radius) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--lumen-pastel) !important;
+    transition: var(--lumen-button-transition);
+}
+.chatEntry :is(.chatSubmitButton, .VoiceToggle) * { color: inherit !important; }
+.chatEntry :is(.chatSubmitButton, .VoiceToggle) svg * { fill: currentColor !important; }
+/* every icon in the middle of its button */
+.chatEntry :is(.chatSubmitButton, .VoiceToggle) div { display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; }
+.chatEntry :is(.chatSubmitButton, .VoiceToggle) svg { position: static !important; width: 24px; height: 24px; margin: 0 !important; }
+.chatEntry .VoiceToggleIconCtn { position: static !important; }
+
+/* "Invite a friend" above the messages */
+.inviteAnotherFriendButton { border-radius: var(--lumen-radius-control); color: var(--lumen-pastel) !important; transition: var(--lumen-button-transition); }
+.inviteAnotherFriendButton:hover { background: var(--lumen-accent-soft) !important; }
+.inviteAnotherFriendButton svg,
+.inviteAnotherFriendButton svg * { fill: currentColor !important; }
+
+/* Day dividers in the conversation */
+.chatHistory .timeDivision { color: var(--lumen-pastel) !important; }
+.chatHistory .horizDivider { background: var(--lumen-accent-edge) !important; }
 
 /* "New messages" pill above the entry box */
 .ChatRoomGroupDialog_history .Hidden > span {
