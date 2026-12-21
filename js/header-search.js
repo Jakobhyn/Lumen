@@ -91,6 +91,12 @@
     }
 
     // The whole document, so a stylesheet added or removed in <head> counts too.
-    new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
+    // Once per frame: enabled() has Chromium work out the styles again.
+    let queued = false;
+    new MutationObserver(() => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; mount(); });
+    }).observe(document.documentElement, { childList: true, subtree: true });
     mount();
 })();

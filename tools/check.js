@@ -5,12 +5,13 @@
 // - every theme script passes `node --check`
 // - root-colors.css only holds opaque #hex values (anything else breaks Steam's start)
 // - theme CSS stays on Lumen's type, spacing and motion scales (see tokens.css)
+// - no :has() rule that slows down every change in Steam's main window
 // - no new class names that Steam generates (tools/generated-names.json)
 // - with --tag, the tag matches the version in skin.json
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
-const { generatedNames } = require("./selectors");
+const { cssSelectors, generatedNames } = require("./selectors");
 
 // LUMEN_ROOT lets the tests point the checks at a fixture theme.
 const root = path.resolve(process.env.LUMEN_ROOT || path.join(__dirname, ".."));
@@ -128,6 +129,51 @@ const nestedHas = sel => {
 for (const rel of files.filter(f => f.endsWith(".css"))) {
     for (const { sel } of cssRules(rel)) {
         if (nestedHas(sel)) fail(`${rel}: "${sel}" puts :has() inside :has(); Chromium drops the whole rule`);
+    }
+}
+
+// Steam rebuilds parts of its window all the time. When a :has() rule ends in
+// a selector without a class, id or attribute ("> div", "> *", "svg"), or looks
+// for one, Chromium cannot tell which changes matter to it and goes through
+// most of the window on each of them: a few such rules once cost 150 ms per
+// change. Only what the main window loads counts; the others are small.
+const HAS = /:has\(/;
+function splitTop(sel, separator) {
+    const parts = [""];
+    let depth = 0;
+    for (const c of sel) {
+        if (c === "(" || c === "[") depth++;
+        else if (c === ")" || c === "]") depth--;
+        if (!depth && separator.test(c)) parts.push("");
+        else parts[parts.length - 1] += c;
+    }
+    return parts.map(p => p.trim()).filter(Boolean);
+}
+function hasArguments(sel) {
+    const found = [];
+    for (let at = sel.indexOf(":has("); at !== -1; at = sel.indexOf(":has(", at + 1)) {
+        let depth = 1, end = at + 5;
+        while (end < sel.length && depth) depth += { "(": 1, ")": -1 }[sel[end++]] || 0;
+        found.push(sel.slice(at + 5, end - 1));
+    }
+    return found;
+}
+const named = compound => /[.#[]/.test(compound);
+function slowHas(sel) {
+    if (!HAS.test(sel)) return false;
+    const compounds = splitTop(sel, /[\s>+~]/);
+    const target = compounds[compounds.length - 1];
+    if (!HAS.test(target) && !named(target)) return true;
+    return hasArguments(sel).some(arg => splitTop(arg, /,/).some(one => !named(splitTop(one, /[\s>+~]/).pop())));
+}
+const mainCss = new Set([
+    ...(skin.Patches || []).filter(p => new RegExp(p.MatchRegexString).test("Steam")).map(p => p.TargetCss),
+    ...Object.values(skin.Conditions || {}).flatMap(c => Object.values(c.values || {}).map(v => v.TargetCss?.src)),
+].filter(Boolean));
+for (const rel of mainCss) {
+    if (!exists(rel)) continue;
+    for (const sel of cssSelectors(fs.readFileSync(path.join(root, rel), "utf8"))) {
+        if (slowHas(sel)) fail(`${rel}: "${sel}" slows down every change in the window; name a class, id or attribute at the end of the rule and in its :has()`);
     }
 }
 

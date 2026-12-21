@@ -89,6 +89,38 @@ test("a more specific option rule passes", () => {
     assert.strictEqual(r.status, 0, r.stderr);
 });
 
+test("a :has() rule that ends in, or looks for, only tags and positions fails (it slows every DOM change)", () => {
+    const slow = [
+        ".Bar > div:not(:has(.Q)) > *",
+        ".Section:has(.Day) > div:first-child",
+        ".Bar:has(.Q) .Icon > svg",
+        "div:has(> div > input + img)",
+        ".Card > div:has(> div:nth-child(3)) .Header",
+        ".Card:has(.Q, > button) .Header",
+    ];
+    for (const sel of slow) {
+        const r = run(fixture({
+            "skin.json": skin({ Patches: [{ MatchRegexString: "^Steam$", TargetCss: "x.css" }] }),
+            "root.css": ":root { --a: #112233; }",
+            "x.css": `${sel} { color: red; }`,
+        }));
+        assert.strictEqual(r.status, 1, sel);
+        assert.match(r.stderr, /x\.css: .*slows down every change/, sel);
+    }
+});
+
+test("a :has() rule that names a class, id or attribute at both ends passes", () => {
+    const r = run(fixture({
+        "skin.json": skin({ Patches: [{ MatchRegexString: "^Steam$", TargetCss: "x.css" }] }),
+        "root.css": ":root { --a: #112233; }",
+        "x.css": [
+            "div:has(> .BottomBar)", ".Bar > div:has(.Q) .Icon", ".Bar > div:has(> button.Drop)", ".Bar > div:not(:has(.Q))",
+            "html:has(img[alt='Steam']) #page", ".Item:has(.a, .b):hover > [role='row']", ".A > div > *", ".Btn:has(+ .Next)::before",
+        ].map(sel => `${sel} { color: red; }`).join("\n"),
+    }));
+    assert.strictEqual(r.status, 0, r.stderr);
+});
+
 test("a :has() inside :has() fails (Chromium drops the whole rule)", () => {
     const r = run(fixture({
         "skin.json": skin(),

@@ -76,6 +76,7 @@ Fixtures are trimmed copies of real Steam markup.
 - RootColors values are `#rrggbb`.
 - Theme CSS stays on the type, spacing and motion scales.
 - Option rules collide with no base rules.
+- No `:has()` rule for the main window ends in, or looks for, only tags and positions (`> div`, `> *`, `svg`): each one makes Chromium go through most of the window on every DOM change. Prefer a rare class; one that Steam uses everywhere (`.Icon`, `.Panel`) is slow too, and the check cannot see that.
 - With `--tag vX.Y.Z`, the tag matches `skin.json`'s `version`.
 
 `LUMEN_ROOT=<dir>` points it at a fixture.
