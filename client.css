@@ -59,18 +59,26 @@ textarea:placeholder-shown { font-style: normal !important; }
 .SuperNav > svg.Arrow.Disabled { opacity: 0.35; }
 
 .BottomBar .AddGameButton .Icon,
-.BottomBar .FriendsButton .Icon,
-.BottomBar .DownloadStatus > div:has(.Queue) .Icon { background: currentColor; }
+.BottomBar .FriendsButton .Icon { background: currentColor; }
 
 .BottomBar .AddGameButton .Icon > svg,
-.BottomBar .FriendsButton .Icon > svg,
-.BottomBar .DownloadStatus > div:has(.Queue) .Icon > svg { visibility: hidden; }
+.BottomBar .FriendsButton .Icon > svg { visibility: hidden; }
 
 .BottomBar .AddGameButton .Icon { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14'/%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E") center / contain no-repeat; }
 
 .BottomBar .FriendsButton .Icon { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V15h0a2 2 0 0 1-2-2Z'/%3E%3C/svg%3E") center / contain no-repeat; }
 
-.BottomBar .DownloadStatus > div:has(.Queue) .Icon { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11'/%3E%3Cpath d='m7.5 10.5 4.5 4.5 4.5-4.5'/%3E%3Cpath d='M5 19.5h14'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* While nothing downloads. The button hands the look down to its .Icon: Steam
+   has icons everywhere, and a :has() rule that ends in one costs time on every
+   change in the window. */
+.BottomBar .DownloadStatus > div:has(.Queue) {
+    --lumen-queue-fill: currentColor;
+    --lumen-queue-glyph: hidden;
+    --lumen-queue-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11'/%3E%3Cpath d='m7.5 10.5 4.5 4.5 4.5-4.5'/%3E%3Cpath d='M5 19.5h14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.BottomBar .DownloadStatus .Icon { background: var(--lumen-queue-fill, none); -webkit-mask: var(--lumen-queue-mask, none); }
+.BottomBar .DownloadStatus .Icon > svg { visibility: var(--lumen-queue-glyph, visible); }
 
 /* ---- Window frame ---- */
 
@@ -274,7 +282,7 @@ textarea:placeholder-shown { font-style: normal !important; }
     visibility: hidden;
 }
 
-.LeftListSizableContainer div:has(> .SearchInput) div:has(> .DialogHeader) { visibility: visible; }
+.LeftListSizableContainer .AdvancedSearchPane > .Container { visibility: visible; }
 
 /* Compact group labels keep the game names visually prominent. */
 .LeftListSizableContainer .CollapseIconParent {
@@ -726,7 +734,7 @@ textarea:placeholder-shown { font-style: normal !important; }
 }
 
 /* Line the post box up with the title: drop the inner margins and padding. */
-.AppDetailsMain .AppDetailsSection:has(.AppActivityDay) > .Panel { margin: 0 !important; }
+.AppDetailsMain .AppDetailsSection:has(.AppActivityDay) > .AppDetailsSectionContainer { margin: 0 !important; }
 .AppDetailsMain .AppDetailsSection:has(.AppActivityDay) .Body.InnerContainer { padding: 0 !important; }
 
 .AppDetailsMain .AppDetailsSection:has(.AppActivityDay) .PostTextEntry {
@@ -1468,7 +1476,6 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
 
 .lumen-news > .Panel:focus-within { border-color: var(--lumen-accent); }
 .lumen-news > .Panel:nth-child(n+4) { display: none !important; }
-.Panel:has(> div > .lumen-news) > :first-child > :last-child { display: none; }
 
 .lumen-news > .Panel:first-child {
     grid-row: 1 / span 2;
@@ -1639,10 +1646,6 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
    out by Steam, so the whole shelf is scaled rather than resized. */
 .lumen-shelves > .Focusable[data-id] { zoom: 0.85; }
 
-/* Steam's library home has hashed class names; these rules hold on to the
-   shape of its markup instead: a game cell is a div whose child holds the
-   cover (`input + img`), the date badge is the cell's last child. */
-
 /* News and shelf end on the same edge as the page's titles, and the news box
    closes without Steam's rule under it. */
 .lumen-news { margin: 0 !important; padding-bottom: 24px !important; }
@@ -1668,9 +1671,9 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) { border-bottom-width: 0 !importa
 .lumen-shelves .tool-tip-source:hover svg circle { stroke: var(--lumen-text) !important; }
 .lumen-shelves .tool-tip-source:hover svg path { fill: var(--lumen-text) !important; }
 
-.lumen-shelves div:has(> button.DialogDropDown) > :first-child:not(button) { display: none; }
+.lumen-shelves .SortingDropDownLabel { display: none; }
 
-.lumen-shelves div:has(> button.DialogDropDown) > button.DialogDropDown {
+.lumen-shelves .SortingDropDown > button.DialogDropDown {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -1683,9 +1686,9 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) { border-bottom-width: 0 !importa
     transition: background var(--lumen-dur-fast) ease;
 }
 
-.lumen-shelves div:has(> button.DialogDropDown) > button.DialogDropDown:hover { background: var(--lumen-card-hover) !important; }
+.lumen-shelves .SortingDropDown > button.DialogDropDown:hover { background: var(--lumen-card-hover) !important; }
 
-.lumen-shelves div:has(> button.DialogDropDown) .DialogDropDown_CurrentDisplay {
+.lumen-shelves .ShowcaseHeader .SortingDropDown .DialogDropDown_CurrentDisplay {
     height: auto !important;
     padding: 0 !important;
     border: 0 !important;
@@ -1694,7 +1697,7 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) { border-bottom-width: 0 !importa
     font: var(--lumen-fs-small)/16px var(--lumen-font) !important;
 }
 
-.lumen-shelves div:has(> button.DialogDropDown) .DialogDropDown_Arrow {
+.lumen-shelves .ShowcaseHeader .SortingDropDown .DialogDropDown_Arrow {
     display: grid;
     place-items: center;
     width: 16px;
@@ -1704,7 +1707,7 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) { border-bottom-width: 0 !importa
 }
 
 /* Date on a cover: a small glass tag instead of Steam's blue-grey box. */
-.lumen-shelves div:has(> div > div > input + img) > div:last-child:not(:has(*)) {
+.lumen-shelves .HoversEnabled > .LibraryItemBoxSubscript {
     padding: 0 8px !important;
     border-radius: var(--lumen-radius-sm) !important;
     background: color-mix(in srgb, var(--lumen-bg) 72%, transparent) !important;
@@ -1714,15 +1717,14 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) { border-bottom-width: 0 !importa
 }
 
 /* Hover changes color only: the cover keeps its size and gets a ring. */
-.lumen-shelves div:has(> div > div > input + img),
-.lumen-shelves div:has(> div > div > input + img) > div:first-child { transform: none !important; }
-.lumen-shelves div:has(> div > div > input + img) > div:first-child { transition: box-shadow var(--lumen-dur-fast) ease; }
-.lumen-shelves div:has(> div > div > input + img):hover > div:first-child { box-shadow: 0 0 0 2px var(--lumen-stroke-strong) !important; }
+.lumen-shelves .HoversEnabled,
+.lumen-shelves .HoversEnabled > div:first-child { transform: none !important; }
+.lumen-shelves .HoversEnabled > div:first-child { transition: box-shadow var(--lumen-dur-fast) ease; }
+.lumen-shelves .HoversEnabled:hover > div:first-child { box-shadow: 0 0 0 2px var(--lumen-stroke-strong) !important; }
 
 /* The card that opens when the pointer rests on a game: the same glass card as
-   the tips elsewhere in Lumen. The root is the div with the blurred art
-   (`input + img`) first and the text second. */
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) {
+   the tips elsewhere in Lumen. The blurred art comes first, the text second. */
+.HoverPosition .AppPortraitHover {
     overflow: hidden;
     border: 1px solid var(--lumen-stroke-strong);
     border-radius: var(--lumen-radius-panel) !important;
@@ -1732,14 +1734,14 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
     font-family: var(--lumen-font);
 }
 
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:first-child { display: none; }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) { padding: 4px 12px 12px; box-sizing: border-box; }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) > * { padding-inline: 0 !important; margin-inline: 0 !important; }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) > div:first-child * { padding-inline: 0 !important; }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) > div:last-child { padding-inline: 4px !important; }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) > div:nth-child(2) { overflow: hidden; border-radius: var(--lumen-radius-sm); }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) > div:first-child * { color: var(--lumen-text) !important; font: 600 var(--lumen-fs-body)/18px var(--lumen-font) !important; }
-div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:first-child):not(.lumen-shelves *, .DownloadsPage *) > div:nth-child(2) > div:nth-child(n+3) * { color: var(--lumen-text-2) !important; font-size: var(--lumen-fs-small) !important; line-height: 16px !important; }
+.AppPortraitHover > .CapsuleBackgroundContainer { display: none; }
+.AppPortraitHover > .Content { padding: 4px 12px 12px; box-sizing: border-box; }
+.AppPortraitHover > .Content > * { padding-inline: 0 !important; margin-inline: 0 !important; }
+.AppPortraitHover > .Content > div:first-child * { padding-inline: 0 !important; }
+.AppPortraitHover > .Content > div:last-child { padding-inline: 4px !important; }
+.AppPortraitHover > .Content > div:nth-child(2) { overflow: hidden; border-radius: var(--lumen-radius-sm); }
+.AppPortraitHover > .Content > div:first-child * { color: var(--lumen-text) !important; font: 600 var(--lumen-fs-body)/18px var(--lumen-font) !important; }
+.AppPortraitHover > .Content > div:nth-child(n+3) * { color: var(--lumen-text-2) !important; font-size: var(--lumen-fs-small) !important; line-height: 16px !important; }
 
 /* ---- Library home: "Continue playing" banner (js/library-home.js) ---- */
 
@@ -2089,7 +2091,7 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 }
 
 /* Steam's playtime group follows the screenshot and ownership/update row. */
-.AppPortraitHover .ScreenshotCrossfade + div + div > div:has(> div:nth-child(3)) {
+.AppPortraitHover .PlaytimeDetails {
     margin: 4px 0 0 !important;
     padding: 8px 0 0 24px !important;
     border-top: 1px solid var(--lumen-stroke);
@@ -2097,7 +2099,7 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
     color: var(--lumen-text-2);
 }
 
-.AppPortraitHover .ScreenshotCrossfade + div + div > div:has(> div:nth-child(3)) > div:first-child {
+.AppPortraitHover .PlaytimeDetails > .Header {
     margin-inline-start: -24px;
     font: 500 var(--lumen-fs-small)/18px var(--lumen-font) !important;
     color: var(--lumen-text) !important;
@@ -2105,7 +2107,7 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 
 .lumen-tip__line,
 .AppPortraitHover .Owners:not(:empty),
-.AppPortraitHover .ScreenshotCrossfade + div + div > div:has(> div:nth-child(3)) > div:first-child {
+.AppPortraitHover .PlaytimeDetails > .Header {
     --lumen-tip-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2'/%3E%3C/svg%3E");
     display: flex;
     align-items: flex-start;
@@ -2114,7 +2116,7 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 
 .lumen-tip__line::before,
 .AppPortraitHover .Owners:not(:empty)::before,
-.AppPortraitHover .ScreenshotCrossfade + div + div > div:has(> div:nth-child(3)) > div:first-child::before {
+.AppPortraitHover .PlaytimeDetails > .Header::before {
     content: "";
     flex: none;
     width: 14px;
@@ -2129,7 +2131,7 @@ div:has(> div:first-child > div > input + img):has(> div:nth-child(2) > div:firs
 .AppPortraitHover .Owners:not(:empty) { --lumen-tip-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21v-2q0-5 8-5t8 5v2M17 5q6 3 0 6M19 15q3 1 3 5'/%3E%3C/svg%3E"); }
 
 .lumen-tip__line:nth-child(3),
-.AppPortraitHover .ScreenshotCrossfade + div + div > div:has(> div:nth-child(3)) > div:last-child,
+.AppPortraitHover .PlaytimeDetails > div:last-child,
 .AppDetailsHover .AchievementGlobalPercentage {
     color: var(--lumen-pastel) !important;
     -webkit-text-fill-color: var(--lumen-pastel);

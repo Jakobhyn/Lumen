@@ -95,8 +95,28 @@ test("the field goes away when the Classic header is switched on live", async ()
     // The settings page removes header-compact.css, which sets this variable.
     w.document.documentElement.style.removeProperty("--lumen-header");
     w.document.head.append(w.document.createElement("link"));
-    await tick();
+    await tick(50);   // the next frame
     assert.strictEqual(w.document.querySelector(".lumen-search"), null);
+});
+
+test("many changes in a row read the styles once, not each time", async () => {
+    const w = page(client, opts);
+    load(w, "js/header-search.js");
+    await tick(50);
+    const real = w.getComputedStyle.bind(w);
+    let reads = 0;
+    w.getComputedStyle = (...args) => { reads++; return real(...args); };
+    let frames = 0;
+    let counting = true;
+    w.requestAnimationFrame(function count() { frames++; if (counting) w.requestAnimationFrame(count); });
+    for (let i = 0; i < 20; i++) {
+        w.document.getElementById("sidebar").append(w.document.createElement("div"));
+        await null;   // lets the observer run after each change
+    }
+    assert.strictEqual(reads, 0, "nothing is read before the frame");
+    await tick(50);
+    counting = false;
+    assert.ok(reads >= 1 && reads <= frames, `${reads} reads in ${frames} frames`);
 });
 
 // Steam's game list takes the focus when its filter changes.

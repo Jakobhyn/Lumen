@@ -86,9 +86,7 @@ div:has(> .BottomBar) {
 .BottomBar .AddGameButton .Icon,
 .BottomBar .AddGameButton .Icon svg,
 .BottomBar .FriendsButton .Icon,
-.BottomBar .FriendsButton .Icon svg,
-.BottomBar .DownloadStatus > div:has(.Queue) .Icon,
-.BottomBar .DownloadStatus > div:has(.Queue) .Icon svg {
+.BottomBar .FriendsButton .Icon svg {
     width: 18px !important;
     height: 18px !important;
     margin: 0 !important;
@@ -100,7 +98,12 @@ div:has(> .BottomBar) {
 .BottomBar .AddGameButton, .BottomBar .FriendsButton, .BottomBar .DownloadStatus > div { margin: 0 !important; }
 
 /* Idle ("Manage Downloads"): a round button with the download icon. */
-.BottomBar .DownloadStatus > div:has(.Queue) { width: 42px; }
+.BottomBar.BottomBar .DownloadStatus > div:has(.Queue) {
+    width: 42px;
+    --lumen-queue-fill: var(--lumen-text);
+    --lumen-queue-size: 18px;
+    --lumen-queue-corner: 0;
+}
 
 .BottomBar .DownloadStatus > div .Queue {
     position: absolute !important;
@@ -117,10 +120,18 @@ div:has(> .BottomBar) {
     justify-content: flex-start;
 }
 
-/* The game's picture: a 30px circle at the pill's left end. */
-.BottomBar .DownloadStatus > div:not(:has(.Queue)) .Icon,
-.BottomBar .DownloadStatus > div:not(:has(.Queue)) .Icon > div,
-.BottomBar .DownloadStatus > div:not(:has(.Queue)) img {
+/* The game's picture at the pill's left end; the download icon while idle. */
+.BottomBar .DownloadStatus > div .Icon {
+    width: var(--lumen-queue-size, 30px) !important;
+    height: var(--lumen-queue-size, 30px) !important;
+    flex: none;
+    margin: 0 !important;
+    border-radius: var(--lumen-queue-corner, var(--lumen-radius));
+    overflow: hidden;
+}
+
+.BottomBar .DownloadStatus > div .Icon > div,
+.BottomBar .DownloadStatus > div img {
     width: 30px !important;
     height: 30px !important;
     flex: none;
@@ -130,13 +141,13 @@ div:has(> .BottomBar) {
     object-fit: cover;
 }
 
-.BottomBar .DownloadStatus > div:not(:has(.Queue)) .tool-tip-source { display: flex; align-items: center; }
-.BottomBar .DownloadStatus > div:not(:has(.Queue)) > div { display: flex !important; align-items: center; gap: 12px; width: 100%; }
+.BottomBar .DownloadStatus > div .tool-tip-source { display: flex; align-items: center; }
+.BottomBar .DownloadStatus > div > div { display: flex !important; align-items: center; gap: 12px; width: 100%; }
 
 /* Steam's black progress track becomes a faint line. */
 .BottomBar .DownloadStatus .ProgressBar { background: var(--lumen-stroke-strong) !important; border-radius: 2px; }
 
-.BottomBar .DownloadStatus > div:not(:has(.Queue)) > * { font: var(--lumen-fs-small) var(--lumen-font) !important; }
+.BottomBar .DownloadStatus > div > * { font: var(--lumen-fs-small) var(--lumen-font) !important; }
 
 /* Steam's window resize grip stays reachable in the corner. */
 .window_resize_grip { z-index: 60; }
@@ -145,7 +156,7 @@ div:has(> .BottomBar) {
    and Top use this width; the page ends above them. */
 .AppDetailsMain { --lumen-float-cluster: calc(3 * 42px + 2 * 12px + 32px); }
 
-:root:has(.BottomBar .DownloadStatus > div):not(:has(.BottomBar .DownloadStatus .Queue)) .AppDetailsMain {
+:root:has(.BottomBar .DownloadStatus:not(:empty)):not(:has(.BottomBar .DownloadStatus .Queue)) .AppDetailsMain {
     --lumen-float-cluster: calc(2 * 42px + min(360px, 40vw) + 2 * 12px + 32px);
 }
 
