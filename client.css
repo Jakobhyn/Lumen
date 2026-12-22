@@ -1536,6 +1536,19 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
 .lumen-news > .Panel > :nth-child(2) > :last-child { width: 100% !important; height: 100% !important; }
 .lumen-news > .Panel > :nth-child(2) img { width: 100% !important; height: 100% !important; border-radius: 0 !important; object-fit: cover; }
 
+/* On hover Steam lays the summary over the picture, on dark blue with a blue
+   event type. Its own variables carry those colors; the picture keeps its size. */
+.lumen-news > .Panel > :nth-child(2):hover,
+.lumen-news > .Panel.gpfocus > :nth-child(2) {
+    --news-row-image-transform: none;
+    --news-row-summary-bg: var(--lumen-scrim);
+    --news-row-summary-text-color: var(--lumen-text);
+    --news-row-summary-type-color: var(--lumen-pastel);
+}
+
+/* the small options button in the picture's corner */
+.lumen-news > .Panel > :nth-child(2) > :last-child > :last-child > div::after { background-color: var(--lumen-accent) !important; }
+
 .lumen-news > .Panel > :nth-child(3) {
     margin-block: 8px !important;
     font: 600 var(--lumen-fs-body)/20px var(--lumen-font);
@@ -3483,6 +3496,160 @@ html .OverlayPopup .BrowserViewHost { background: var(--lumen-bg); }
 .ModalDialogPopup .SliderControl .SliderTrack { border-radius: 4px; }
 .ModalDialogPopup .SliderHandle { background: var(--lumen-accent) !important; }
 
+/* ---- Launch options (the window that asks how to start a game) ---- */
+
+.LaunchOptionDialog {
+    padding: 8px !important;
+    background: var(--lumen-bg) !important;
+    color: var(--lumen-text) !important;
+    font-family: var(--lumen-font) !important;
+}
+
+.LaunchOptionDialog .AppNameHeader {
+    margin: 0 !important;
+    padding: 8px 16px 0;
+    color: var(--lumen-text) !important;
+    font: 600 var(--lumen-fs-section) var(--lumen-font-display) !important;
+}
+
+.LaunchOptionDialog .OptionList { padding: 4px 16px 0 !important; }
+
+.LaunchOptionDialog .ListHeader {
+    margin: 0 0 12px !important;
+    color: var(--lumen-text-2) !important;
+    font: 400 var(--lumen-fs-body) var(--lumen-font) !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+.LaunchOptionDialog .ListContainer {
+    gap: 8px;
+    padding: 0 !important;
+    overflow-y: auto !important;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+.LaunchOptionDialog .ListItem {
+    position: relative;
+    flex-shrink: 0;
+    margin: 0 !important;
+    padding: 12px !important;
+    background: var(--lumen-card) !important;
+    border: 1px solid var(--lumen-stroke);
+    border-radius: var(--lumen-radius);
+    transition: background var(--lumen-dur-fast) ease;
+}
+
+.LaunchOptionDialog .ListItem:hover { background: var(--lumen-card-hover) !important; }
+
+.LaunchOptionDialog .ListItem label {
+    color: var(--lumen-text);
+    font: 400 var(--lumen-fs-body) var(--lumen-font) !important;
+}
+
+.LaunchOptionDialog .ListItem input {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    appearance: none;
+    border: 1px solid var(--lumen-text-3);
+    border-radius: 50%;
+    outline: none;
+}
+
+.LaunchOptionDialog .ListItem input:checked { border: 5px solid var(--lumen-accent); }
+
+/* The chosen row, drawn from its radio button, so no rule has to look for it */
+.LaunchOptionDialog .ListItem input:checked::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    background: var(--lumen-accent-soft);
+    border: 1px solid var(--lumen-accent-edge);
+    border-radius: var(--lumen-radius);
+    pointer-events: none;
+}
+
+.LaunchOptionDialog .ListItem input:focus-visible::after {
+    outline: var(--lumen-focus-ring);
+    outline-offset: -2px;
+}
+
+.LaunchOptionDialog .CheckboxRow { margin-top: 12px !important; }
+
+.LaunchOptionDialog .DialogCheckbox_Container {
+    display: flex;
+    align-items: center;
+    margin: 0 !important;
+    padding: 4px 0 !important;
+}
+
+.LaunchOptionDialog .DialogCheckbox {
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: 20px !important;
+    height: 20px !important;
+    background: var(--lumen-well) !important;
+    border: 1px solid var(--lumen-text-3);
+    border-radius: var(--lumen-radius-sm) !important;
+    box-shadow: none !important;
+}
+
+.LaunchOptionDialog .DialogCheckbox_Container:hover .DialogCheckbox { background: var(--lumen-card-hover) !important; }
+
+.LaunchOptionDialog .DialogCheckbox_Container .DialogCheckbox.Active {
+    background: var(--lumen-accent) !important;
+    border-color: transparent;
+}
+
+.LaunchOptionDialog .DialogCheckbox svg {
+    display: block;
+    width: 16px !important;
+    height: 16px !important;
+    margin: 1px !important;
+}
+
+.LaunchOptionDialog .DialogCheckbox svg path { stroke: var(--lumen-on-accent) !important; }
+.LaunchOptionDialog .DialogToggle_Label { color: var(--lumen-text) !important; font-size: var(--lumen-fs-body) !important; }
+
+.LaunchOptionDialog .SeeProperties {
+    margin: 4px 0 0 !important;
+    color: var(--lumen-text-3) !important;
+    font: 400 var(--lumen-fs-small) var(--lumen-font) !important;
+}
+
+.LaunchOptionDialog .ButtonContainer {
+    gap: 8px;
+    margin: 0 !important;
+    padding: 16px;
+}
+
+.LaunchOptionDialog .ButtonContainer :is(.PlayButton, .CancelButton) {
+    min-width: 96px !important;
+    margin: 0 !important;
+    padding: 8px 16px !important;
+    background: var(--lumen-card) !important;
+    border: 1px solid var(--lumen-stroke-strong) !important;
+    border-radius: var(--lumen-radius-control) !important;
+    color: var(--lumen-text) !important;
+    font: 400 var(--lumen-fs-body) var(--lumen-font) !important;
+    letter-spacing: 0 !important;
+    transition: var(--lumen-button-transition);
+}
+
+.LaunchOptionDialog .ButtonContainer .CancelButton:hover { background: var(--lumen-card-hover) !important; }
+
+.LaunchOptionDialog .ButtonContainer .PlayButton {
+    background: var(--lumen-accent) !important;
+    border-color: transparent !important;
+    color: var(--lumen-on-accent) !important;
+    font-weight: 600 !important;
+}
+
+.LaunchOptionDialog .ButtonContainer .PlayButton:hover { background: var(--lumen-accent-hover) !important; }
+
 /* ---- Collections page ---- */
 
 .ScrollContainer > .Header .Label {
@@ -3521,13 +3688,15 @@ html .OverlayPopup .BrowserViewHost { background: var(--lumen-bg); }
    Update button. */
 .Container.Updating .DownloadProgress { color: var(--lumen-accent) !important; }
 
-/* An active filter shows in its brighter icon, without a surface behind it;
-   its outlines stay intact. */
-.ViewFiltersBar .CheckboxWithImage.Active { background: transparent !important; }
-.ViewFiltersBar .CheckboxWithImage.Active svg { fill: var(--lumen-text) !important; }
-.ViewFiltersBar .CheckboxWithImage.Active svg [fill="none"] { fill: none !important; }
-.ViewFiltersBar .CheckboxWithImage.Active svg :is(path, line, polyline, circle):not([stroke="none"]) {
-    stroke: var(--lumen-text) !important;
+/* The filters above the game list: an active one shows in the accent. Its
+   class has no readable name, but Steam's color variable on the button tells
+   it apart: one value at rest, one on hover. */
+@container style(--library-filter-checkbox-icon-color: #09b9ff) or style(--library-filter-checkbox-icon-color: #a2e5ff) {
+    .ViewFiltersBar .CheckboxWithImage svg { --library-filter-checkbox-icon-color: var(--lumen-accent); }
+}
+
+@container style(--library-filter-checkbox-icon-color: #a2e5ff) {
+    .ViewFiltersBar .CheckboxWithImage svg { --library-filter-checkbox-icon-color: var(--lumen-pastel); }
 }
 
 /* ---- Lumen settings page (js/lumen-settings.js) ---- */
