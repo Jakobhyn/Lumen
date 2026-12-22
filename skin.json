@@ -142,6 +142,28 @@
                 "Classic": {}
             }
         },
+        "Overlay": {
+            "description": "Bar puts the in-game overlay (Shift+Tab) into one bar at the bottom, with session and play time. Classic keeps Steam's layout",
+            "tab": "Window",
+            "default": "Bar",
+            "values": {
+                "Bar": {
+                    "TargetCss": {
+                        "affects": [
+                            "^SP Overlay: .*$"
+                        ],
+                        "src": "options/overlay-bar.css"
+                    },
+                    "TargetJs": {
+                        "affects": [
+                            "^SP Overlay: .*$"
+                        ],
+                        "src": "js/overlay.js"
+                    }
+                },
+                "Classic": {}
+            }
+        },
         "Startup screen": {
             "description": "Constellation greets you under the stars, Quiet shows a mark and one line, Off keeps Steam's own",
             "tab": "Window",
@@ -369,6 +391,14 @@
         {
             "MatchRegexString": "^Menu$",
             "TargetJs": "js/friend-menu.js"
+        },
+        {
+            "MatchRegexString": "^SP Overlay: .*$",
+            "TargetJs": "shared/names.js"
+        },
+        {
+            "MatchRegexString": "^SP Overlay: .*$",
+            "TargetJs": "shared/game-color.js"
         },
         {
             "MatchRegexString": ".friendsui-container",

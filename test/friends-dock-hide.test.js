@@ -3,8 +3,9 @@ const { test } = require("node:test");
 const assert = require("node:assert");
 const { page, load, tick } = require("./helpers");
 
-function friendsWindow({ setting = true, mounted = false, timeout = 80 } = {}) {
+function friendsWindow({ setting = true, mounted = false, timeout = 80, name = "friendslist_uid0" } = {}) {
     const w = page("", { url: "https://steamloopback.host/index.html?LANGUAGE=english", vars: setting ? { "--lumen-dock-w": "320px" } : {} });
+    w.name = name;
     const opener = { __lumenFriendsDockMounted: mounted };
     Object.defineProperty(w, "opener", { value: opener });
     let closed = 0;
@@ -37,6 +38,13 @@ test("stays open if the column never arrives", async () => {
 
 test("stays open when the setting is Window", async () => {
     const f = friendsWindow({ setting: false, mounted: true });
+    await tick(30);
+    assert.strictEqual(f.closed(), 0);
+});
+
+test("leaves the friends list of the in-game overlay alone", async () => {
+    // Steam names its windows after the game's overlay process; 0 is the desktop.
+    const f = friendsWindow({ mounted: true, name: "friendslist_uid25464" });
     await tick(30);
     assert.strictEqual(f.closed(), 0);
 });

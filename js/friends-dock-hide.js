@@ -6,6 +6,10 @@
     if (window.__lumenFriendsDockHide) return;
     window.__lumenFriendsDockHide = true;
 
+    // In a game's overlay (Shift+Tab) there is no column, so its friends list stays. Steam puts the
+    // overlay's process id into the window's name: friendslist_uid25464; the desktop has uid0.
+    if (/_uid[1-9]\d*$/.test(window.name)) return;
+
     // The option's CSS sets --lumen-dock-w only when the setting is Right side.
     if (!getComputedStyle(document.documentElement).getPropertyValue("--lumen-dock-w").trim()) return;
 

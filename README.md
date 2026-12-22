@@ -88,6 +88,7 @@ The trailer keeps playing behind the purchase panel. Scroll on to the media stri
 | **Sign-in and startup** | A calm account chooser with round avatars and a Lumen startup screen while Steam starts: a star constellation with a greeting, or a quiet mark. |
 | **Header** | One row: the Lumen logo (it opens the Steam menu), back and forward, Store, Library, Community and profile, a game search in the middle, bell and avatar on the right. Optionally the tabs move into a slim **sidebar**, with Start on top and Add a Game, Downloads, Friends and settings at its foot. |
 | **Bottom bar** | Three round buttons in the bottom right corner: Add a Game, Downloads (a progress pill while downloading) and Friends & Chat. In the sidebar layout they move into the sidebar. |
+| **In-game overlay** | Shift+Tab opens one bar at the bottom: the game's logo, clock, session and play time, Steam's toolbar, *Back to game* and *Exit game*. The floating windows wear Lumen's colors. |
 | **Notifications** | Steam's toasts and the notifications menu in Lumen's card design. |
 | **Everything else** | Menus, dialogs, inputs and buttons in one style. |
 
@@ -133,6 +134,7 @@ The palette button in the header (or in the sidebar) opens **Lumen's own page**:
 | Window | Layout | Classic (default), Sidebar |
 | Window | Friends panel | Right side (default), Window: Steam's own friends window |
 | Window | Bottom bar | Floating (default), Classic |
+| Window | Overlay | Bar (default): the in-game overlay as one bar with session and play time, Classic: Steam's layout |
 | Window | Startup screen | Constellation (default): stars trace the mark over a greeting and your library numbers, Quiet: a mark and one line, Off |
 | Window | Trailer autoplay | On (default), Off: the picture stays still and a round button starts the trailer |
 | Window | Animations | On (default): covers and store capsules lift under the pointer and menus fade in (never while Windows reduces animations), Off |
@@ -169,6 +171,7 @@ Lumen's own texts follow Steam's language: English and German, other languages g
 | `js/friends-dock.js`, `js/friends-dock-hide.js` | Steam's friends list as a column in the main window |
 | `js/friends-chat.js` | Chats as a floating panel beside the friends column |
 | `js/friend-menu.js` | The flat right-click menu of a friend |
+| `js/overlay.js` | Labels, session and play time in the in-game overlay, and the game's color there |
 | `js/menu-motion.js` | Replays a menu's fade each time it opens |
 | `js/side-rail.js` | The sidebar layout's navigation |
 | `js/header-search.js` | The search field in the compact header |
