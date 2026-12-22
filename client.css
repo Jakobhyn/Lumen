@@ -1536,6 +1536,19 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) {
 .lumen-news > .Panel > :nth-child(2) > :last-child { width: 100% !important; height: 100% !important; }
 .lumen-news > .Panel > :nth-child(2) img { width: 100% !important; height: 100% !important; border-radius: 0 !important; object-fit: cover; }
 
+/* On hover Steam lays the summary over the picture, on dark blue with a blue
+   event type. Its own variables carry those colors; the picture keeps its size. */
+.lumen-news > .Panel > :nth-child(2):hover,
+.lumen-news > .Panel.gpfocus > :nth-child(2) {
+    --news-row-image-transform: none;
+    --news-row-summary-bg: var(--lumen-scrim);
+    --news-row-summary-text-color: var(--lumen-text);
+    --news-row-summary-type-color: var(--lumen-pastel);
+}
+
+/* the small options button in the picture's corner */
+.lumen-news > .Panel > :nth-child(2) > :last-child > :last-child > div::after { background-color: var(--lumen-accent) !important; }
+
 .lumen-news > .Panel > :nth-child(3) {
     margin-block: 8px !important;
     font: 600 var(--lumen-fs-body)/20px var(--lumen-font);
