@@ -5,11 +5,11 @@
    by their structure: Steam's class names there change with its builds. */
 html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; }
 
-#StoreTemplate div:has(> [role="navigation"] [role="search"]) {
+#StoreTemplate div[data-lumen-is~="shell"] {
     background: transparent !important;
 }
 
-#StoreTemplate div:has(> [role="navigation"] [role="search"]) > [role="navigation"] {
+#StoreTemplate div[data-lumen-is~="shell"] > [role="navigation"] {
     box-sizing: border-box;
     background: var(--lumen-glass) !important;
     backdrop-filter: blur(24px);
@@ -18,46 +18,46 @@ html:has(#StoreTemplate) { --store-body-background: var(--lumen-bg) !important; 
     box-shadow: var(--lumen-shadow);
 }
 
-#StoreTemplate div:has(> [role="navigation"] [role="search"]) [role="navigation"] button[role="button"] {
+#StoreTemplate div[data-lumen-is~="shell"] [role="navigation"] button[role="button"] {
     border-radius: var(--lumen-radius-control);
     color: var(--lumen-text-2);
 }
 
-#StoreTemplate div:has(> [role="navigation"] [role="search"]) [role="navigation"] button[role="button"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
+#StoreTemplate div[data-lumen-is~="shell"] [role="navigation"] button[role="button"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
     background: var(--lumen-card-hover) !important;
     color: var(--lumen-text);
 }
 
-#StoreTemplate div:has(> [role="navigation"] [role="search"]) [role="search"] {
+#StoreTemplate div[data-lumen-is~="shell"] [role="search"] {
     border-radius: var(--lumen-radius-control);
     box-shadow: inset 0 0 0 1px var(--lumen-stroke);
 }
 
 /* the open menu panel */
-#StoreTemplate div:has(> [role="navigation"] [role="search"]) > [role="navigation"] + div > div > div > div {
+#StoreTemplate div[data-lumen-is~="shell"] > [role="navigation"] + div > div > div > div {
     background: var(--lumen-layer) !important;
     border-radius: var(--lumen-radius);
     box-shadow: var(--lumen-shadow);
 }
 
 /* its column of quick links */
-#StoreTemplate div:has(> [role="navigation"] [role="search"]) div:has(> div > a[href*="/explore/new/"]) {
+#StoreTemplate div[data-lumen-is~="shell"] div[data-lumen-is~="links"] {
     background: var(--lumen-card) !important;
     border-radius: var(--lumen-radius-control);
 }
 
 /* The chart overview and ranked rows use distinct Steam gradients. */
-#StoreTemplate div:has(> div > div > a[href$="/charts/"]) { background: var(--lumen-bg) !important; }
+#StoreTemplate div[data-lumen-is~="chart"] { background: var(--lumen-bg) !important; }
 
-#StoreTemplate tbody > tr:has(a[href*="/app/"]) {
+#StoreTemplate tbody > tr[data-lumen-is~="rank"] {
     background: var(--lumen-layer) !important;
     border-radius: var(--lumen-radius-control);
 }
 
-#StoreTemplate tbody > tr:has(a[href*="/app/"]):hover { background: var(--lumen-layer-2) !important; }
+#StoreTemplate tbody > tr[data-lumen-is~="rank"]:hover { background: var(--lumen-layer-2) !important; }
 
 /* The React cart uses a separate blue glow for its license panel. */
-#StoreTemplate div:has(> img + div a[href*="/subscriber_agreement"]) {
+#StoreTemplate div[data-lumen-is~="license"] {
     background: var(--lumen-layer) !important;
     border-radius: var(--lumen-radius);
     box-shadow: inset 0 0 0 1px var(--lumen-stroke);
@@ -485,7 +485,7 @@ a.btnv6_white_transparent:hover { background: var(--lumen-fill) !important; }
 }
 
 /* "+1 More" under a day */
-.personal_calendar_ctn .carousel__inner-slide > div > a:not(:has(img)) {
+.personal_calendar_ctn .carousel__inner-slide > div > a[data-lumen-is~="rest"] {
     display: inline-flex;
     align-items: center;
     min-height: 24px;
@@ -495,13 +495,13 @@ a.btnv6_white_transparent:hover { background: var(--lumen-fill) !important; }
     color: var(--lumen-text-2) !important;
 }
 
-.personal_calendar_ctn .carousel__inner-slide > div > a:not(:has(img)):is(:hover, :focus-visible) {
+.personal_calendar_ctn .carousel__inner-slide > div > a[data-lumen-is~="rest"]:is(:hover, :focus-visible) {
     background: var(--lumen-card-hover) !important;
     color: var(--lumen-text) !important;
 }
 
 /* The "NEW" badge next to the calendar title */
-.personal_calendar_ctn span:only-child:not(:has(*)) { border-radius: var(--lumen-radius-sm); }
+.personal_calendar_ctn span[data-lumen-is~="new"] { border-radius: var(--lumen-radius-sm); }
 
 /* Browse by Category: Steam's white label becomes a dark glass chip. */
 .content_hub_capsule_ctn .label_ctn .label {

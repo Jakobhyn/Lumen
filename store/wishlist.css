@@ -7,23 +7,23 @@ html.MillenniumWindow_SteamBrowser #StoreTemplate > header#global_header {
 /* Filter bar and rank editor. Keep the virtual list's row sizes intact.
    The bar, rows and prices are found by their structure: Steam's class names
    on this page change with its builds. */
-#StoreTemplate div:has(> input + div > [popover="manual"]) :is(input, button),
-#StoreTemplate [role="button"]:has(> a[href*="/app/"]) {
+#StoreTemplate div[data-lumen-is~="filter"] :is(input, button),
+#StoreTemplate [role="button"][data-lumen-is~="wish"] {
     border-radius: var(--lumen-radius);
     box-shadow: inset 0 0 0 1px var(--lumen-stroke);
 }
 
-#StoreTemplate div:has(> input + div > [popover="manual"]) :is(input:focus, button:hover, button:focus-visible, button[aria-expanded="true"]) {
+#StoreTemplate div[data-lumen-is~="filter"] :is(input:focus, button:hover, button:focus-visible, button[aria-expanded="true"]) {
     box-shadow: inset 0 0 0 1px var(--lumen-accent-edge);
     background-image: var(--lumen-accent-fade) !important;
 }
 
-#StoreTemplate [role="button"]:has(> a[href*="/app/"]):is(:hover, :focus-within) {
+#StoreTemplate [role="button"][data-lumen-is~="wish"]:is(:hover, :focus-within) {
     box-shadow: inset 0 0 0 1px var(--lumen-accent-edge);
 }
 
-#StoreTemplate [role="button"]:has(> a[href*="/app/"]) input,
-#StoreTemplate [role="button"]:has(> a[href*="/app/"]) > div > a[href*="/app/"]:hover {
+#StoreTemplate [role="button"][data-lumen-is~="wish"] input,
+#StoreTemplate [role="button"][data-lumen-is~="wish"] > div > a[href*="/app/"]:hover {
     color: var(--lumen-pastel) !important;
 }
 
@@ -45,7 +45,7 @@ html.MillenniumWindow_SteamBrowser #StoreTemplate > header#global_header {
 #StoreTemplate [role="link"][aria-label] > div:first-child:not(:only-child) > div:first-child:not(:only-child)::before { box-shadow: none !important; }
 
 /* Keep the accent button distinct from filters, tags and Remove. */
-#StoreTemplate [role="button"]:has(> a[href*="/app/"]) button[type="button"]:enabled > span {
+#StoreTemplate [role="button"][data-lumen-is~="wish"] button[type="button"]:enabled > span {
     background: var(--lumen-accent) !important;
     color: var(--lumen-on-accent) !important;
     font-weight: 600;
@@ -53,6 +53,6 @@ html.MillenniumWindow_SteamBrowser #StoreTemplate > header#global_header {
     border-radius: var(--lumen-radius-control);
 }
 
-#StoreTemplate [role="button"]:has(> a[href*="/app/"]) button[type="button"]:enabled:is(:hover, :focus-visible) > span {
+#StoreTemplate [role="button"][data-lumen-is~="wish"] button[type="button"]:enabled:is(:hover, :focus-visible) > span {
     background: var(--lumen-accent-hover) !important;
 }

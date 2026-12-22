@@ -25,13 +25,6 @@ html.lumen-rail-on .OuterFrame > .ContentFrame.ContentFrame {
     background: var(--lumen-bg);
 }
 
-/* The visible library list continues the sidebar and header surface. */
-html.lumen-rail-on .OuterFrame > .ContentFrame:has(> .LocalContentContainer:not([style*="display: none"]) .LeftListSizableContainer) {
-    border-color: transparent;
-    border-radius: 0 var(--lumen-content-corner) var(--lumen-content-corner) 0;
-    background: var(--lumen-frame);
-}
-
 /* Steam presents its browser as a separate surface one pixel inside the frame. */
 html.lumen-rail-on .ContentFrame > .BrowserWrapper > .Browser {
     clip-path: inset(0 round calc(var(--lumen-content-corner) - 1px));

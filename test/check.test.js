@@ -121,6 +121,24 @@ test("a :has() rule that names a class, id or attribute at both ends passes", ()
     assert.strictEqual(r.status, 0, r.stderr);
 });
 
+test("store pages allow no :has() rule that looks for attributes, wherever the file comes from", () => {
+    const css = ".Card:has(> [role='list']) .Header { color: red; }";
+    const url = "^https://store\\.steampowered\\.com/.*";
+    const patch = { Patches: [{ MatchRegexString: url, TargetCss: "x.css" }] };
+    const option = { Conditions: { Layout: { default: "On", values: { On: { TargetCss: { affects: ["^Steam$", url], src: "x.css" } } } } } };
+    for (const manifest of [patch, option]) {
+        const r = run(fixture({ "skin.json": skin(manifest), "root.css": ":root { --a: #112233; }", "x.css": css }));
+        assert.strictEqual(r.status, 1);
+        assert.match(r.stderr, /x\.css: .*store\/marks\.js/);
+    }
+    const r = run(fixture({
+        "skin.json": skin(patch),
+        "root.css": ":root { --a: #112233; }",
+        "x.css": ".Card:has(> .List) .Header { color: red; } .Card[data-lumen-is~='row'] > div { color: red; }",
+    }));
+    assert.strictEqual(r.status, 0, r.stderr);
+});
+
 test("a :has() inside :has() fails (Chromium drops the whole rule)", () => {
     const r = run(fixture({
         "skin.json": skin(),

@@ -157,7 +157,7 @@ Lumen's own texts follow Steam's language: English and German, other languages g
 | `shared/dash.js` | Tiny DASH player for Steam's trailers, used by store and library |
 | `shared/game-color.js` | Takes the accent color from a game's art |
 | `shared/names.js` | Finds Steam's parts by stable names |
-| `store/` | Cinematic store page (hero, facts row, media strip, viewer), store browsing (front page carousel, game hover box), wishlist and recoloring of Steam's blue |
+| `store/` | Cinematic store page (hero, facts row, media strip, viewer), store browsing (front page carousel, game hover box), wishlist, names for Steam's unnamed parts and recoloring of Steam's blue |
 | `js/library-game.js` | Gives a game page, and the frame around it, the game's color |
 | `js/library-trailer.js` | Store trailer behind the library game page |
 | `js/library-more.js` | "More" (down to the content) and "Top" (back up) on the game page |

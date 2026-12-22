@@ -384,6 +384,10 @@
         },
         {
             "MatchRegexString": "^https://((store|help)\\.steampowered|steamcommunity)\\.com/.*",
+            "TargetJs": "store/marks.js"
+        },
+        {
+            "MatchRegexString": "^https://((store|help)\\.steampowered|steamcommunity)\\.com/.*",
             "TargetCss": "webkit.css",
             "TargetJs": "store/recolor.js"
         },

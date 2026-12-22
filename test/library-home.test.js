@@ -388,6 +388,25 @@ test("tags Steam's news list and the container of its shelves, whatever the lang
     assert.strictEqual(shelves.querySelector(":scope > .Focusable[data-id='3']").textContent, "My games");
 });
 
+test("the large news card gets the bigger picture once that is loaded, and keeps the small one without it", async () => {
+    const w = client(games, { html: steamHome(), extra: extras() });
+    const imgs = [...w.document.querySelectorAll('[role="list"] img[src*="clan"]')];
+    const small = "https://clan.steamstatic.com/images/1/abc_400x225.jpg";
+    imgs.forEach(img => { img.src = small; });
+    const loads = [];
+    w.Image = class { set src(v) { this.url = v; loads.push(this); } get src() { return this.url; } };
+    load(w, "js/library-home.js");
+    await tick(30);
+    assert.deepStrictEqual(loads.map(l => l.url), ["https://clan.steamstatic.com/images/1/abc.jpg"]);
+    assert.strictEqual(imgs[0].src, small);
+    w.document.body.append(w.document.createElement("div"));
+    await tick(30);
+    assert.strictEqual(loads.length, 1);
+    loads[0].onload();
+    assert.strictEqual(imgs[0].src, "https://clan.steamstatic.com/images/1/abc.jpg");
+    assert.strictEqual(imgs[1].src, small);
+});
+
 test("lists that are not the news are not tagged", async () => {
     const html = `<div role="list"><div role="listitem" class="Panel">a</div></div>${steamHome(2)}`;
     const w = client(games, { html, extra: extras() });

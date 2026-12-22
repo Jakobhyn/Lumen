@@ -44,7 +44,7 @@ Two load-order rules that cause real bugs:
 - **`webkit.css`**: store and community pages.
 - **`signin.css`**: the sign-in / account-chooser window.
 - **`options/`**: CSS switched on by settings: accent presets, compact header, cinematic library page, floating bottom bar, store hero modes, animations.
-- **`store/`**: the cinematic store app page (`hero.js`/`hero.css`: hero, facts row, media strip, viewer) and store browsing (`browse.css`, `hover.js`).
+- **`store/`**: the cinematic store app page (`hero.js`/`hero.css`: hero, facts row, media strip, viewer) and store browsing (`browse.css`, `hover.js`). `marks.js` finds the pieces of Steam's React pages by what they hold (a link with a picture in it) and names them in `data-lumen-is`; the CSS uses `[data-lumen-is~="row"]`. It must load before `recolor.js`.
 - **`js/`**: main-window scripts. Each is an IIFE guarded by a `window.__lumen*` flag and re-mounts through a rAF-throttled `MutationObserver`, because Steam's React UI re-renders and replaces nodes.
 - **`shared/dash.js`**: `window.LumenDash`, a small MSE DASH player for Steam trailers (video-only for background trailers, with audio for the store viewer). Used by store and library.
 
@@ -76,7 +76,7 @@ Fixtures are trimmed copies of real Steam markup.
 - RootColors values are `#rrggbb`.
 - Theme CSS stays on the type, spacing and motion scales.
 - Option rules collide with no base rules.
-- No `:has()` rule for the main window ends in, or looks for, only tags and positions (`> div`, `> *`, `svg`): each one makes Chromium go through most of the window on every DOM change. Prefer a rare class; one that Steam uses everywhere (`.Icon`, `.Panel`) is slow too, and the check cannot see that.
+- No `:has()` rule for the main window ends in, or looks for, only tags and positions (`> div`, `> *`, `svg`): each one makes Chromium go through most of the window on every DOM change. Prefer a rare class; one that Steam uses everywhere (`.Icon`, `.Panel`) is slow too, and the check cannot see that. CSS that store pages load, option files included, may not look for attributes in `:has()` either; add a mark to `store/marks.js`.
 - With `--tag vX.Y.Z`, the tag matches `skin.json`'s `version`.
 
 `LUMEN_ROOT=<dir>` points it at a fixture.
