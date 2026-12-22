@@ -102,7 +102,44 @@ test("Start opens the start page and the other buttons leave it", async () => {
     assert.strictEqual(btn(w, "start").title, "Start");
     btn(w, "start").click();
     btn(w, "downloads").click();
-    assert.deepStrictEqual(log, ["settings-close", "toggle", "close"]);
+    assert.deepStrictEqual(log, ["settings-close", "toggle", "close", "settings-close"]);
+});
+
+test("Downloads leaves the Lumen settings page, which would cover it", async () => {
+    const { w, calls } = client();
+    load(w, "js/lumen-settings.js");
+    load(w, "js/side-rail.js");
+    await tick(30);
+    btn(w, "lumen").click();
+    assert.ok(w.document.querySelector(".lumen-settings"));
+    btn(w, "downloads").click();
+    assert.strictEqual(w.document.querySelector(".lumen-settings"), null);
+    assert.deepStrictEqual(calls, [["nav", "/library/downloads"]]);
+});
+
+// Steam keeps the downloads page in the DOM behind a store page and only hides
+// its container.
+test("Downloads is marked active only while its page is in front", async () => {
+    const { w } = client();
+    w.document.querySelector(".ContentFrame").innerHTML = '<div class="LocalContentContainer"><div class="DownloadsPage"></div></div>';
+    load(w, "js/side-rail.js");
+    await tick(30);
+    const active = () => [...w.document.querySelectorAll(".lumen-rail__btn.is-active")].map(b => b.dataset.key);
+    assert.deepStrictEqual(active(), ["downloads"]);
+
+    const [store, library] = w.document.querySelectorAll(".SuperNavMenu");
+    const local = w.document.querySelector(".LocalContentContainer");
+    library.classList.remove("Selected");
+    store.classList.add("Selected");
+    await tick(30);
+    // The container may be hidden after the tab changed, with no other change.
+    local.style.display = "none";
+    await tick(30);
+    assert.deepStrictEqual(active(), ["store"]);
+
+    local.style.display = "";
+    await tick(30);
+    assert.deepStrictEqual(active(), ["downloads"]);
 });
 
 test("while the start page is open, only Start is marked active", async () => {
