@@ -1,0 +1,351 @@
+/* Overlay: Bar. The in-game overlay (Shift+Tab) as one bar at the bottom:
+   the game's logo, the clock, session and play time, Steam's toolbar, and
+   Back to game and Exit game at the end. The parts are Steam's own; their
+   containers step aside (display: contents), so all of them share one row.
+   js/overlay.js adds the labels and times. Big Picture's overlay has the same
+   window title and stays as it is (.DesktopUI).
+   The game is behind this page, not in it: it can be dimmed, not blurred. */
+
+.SteamUIPopupWindowBody.DesktopUI {
+    --lumen-bar-width: min(1480px, calc(100vw - 48px));
+    --lumen-bar-height: 80px;
+    --lumen-bar-bottom: 32px;
+    --lumen-bar-item: 48px;
+}
+
+/* ---- The game behind, and the row ---- */
+.SteamUIPopupWindowBody.DesktopUI .Wrapper:has(> .TopSection) {
+    position: relative;
+    box-sizing: border-box;
+    flex-direction: row;
+    align-items: flex-end;
+    padding: 0 calc((100% - var(--lumen-bar-width)) / 2 + 16px) var(--lumen-bar-bottom);
+    background: linear-gradient(to top,
+        color-mix(in srgb, var(--lumen-shade) 88%, transparent),
+        color-mix(in srgb, var(--lumen-shade) 56%, transparent) 40%,
+        color-mix(in srgb, var(--lumen-shade) 44%, transparent));
+    box-shadow: none;
+    font-family: var(--lumen-font);
+}
+
+.SteamUIPopupWindowBody.DesktopUI .Wrapper:has(> .TopSection)::before {
+    content: "";
+    position: absolute;
+    bottom: var(--lumen-bar-bottom);
+    left: calc((100% - var(--lumen-bar-width)) / 2);
+    box-sizing: border-box;
+    width: var(--lumen-bar-width);
+    height: var(--lumen-bar-height);
+    background: color-mix(in srgb, var(--lumen-layer) 96%, transparent);
+    border: 1px solid var(--lumen-float-edge);
+    border-radius: var(--lumen-radius-window);
+    box-shadow: var(--lumen-shadow-lg);
+}
+
+.SteamUIPopupWindowBody.DesktopUI .Wrapper > .TopSection,
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats,
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TopSectionRightSide,
+.SteamUIPopupWindowBody.DesktopUI .Wrapper > div:has(> .ToolbarContainer) {
+    display: contents;
+}
+
+/* Every piece of the row: as high as the bar, centered in it */
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TopSectionMiddle.ShowGameLogo,
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats > [data-lumen-label],
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats > :nth-child(3),
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats .TimeTrialRemaining,
+.SteamUIPopupWindowBody.DesktopUI .TopSection .lumen-overlay-stat {
+    position: relative;
+    flex: none;
+    align-self: flex-end;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    height: var(--lumen-bar-height);
+    margin: 0 24px 0 0;
+}
+
+/* ---- Logo ---- */
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TopSectionMiddle.ShowGameLogo {
+    order: 1;
+    width: 128px;
+    margin-inline-start: 8px;
+    padding: 0;
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .ShowGameLogo .Container,
+.SteamUIPopupWindowBody.DesktopUI .TopSection .ShowGameLogo .Container img {
+    width: 128px;
+    height: 48px;
+    min-height: 0;
+    padding: 0;
+    object-fit: contain;
+}
+
+/* With background recording on, Steam puts its timeline in the logo's place.
+   It needs the width, so it stays at the top. */
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TopSectionMiddle:not(.ShowGameLogo) {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    width: min(1200px, calc(100vw - 48px));
+    translate: -50% 0;
+}
+
+/* ---- Clock, session, play time ---- */
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats > :first-child { order: 2; }
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats > [data-lumen-label] {
+    display: grid;
+    grid-template-columns: auto auto;
+    place-content: center start;
+    align-items: center;
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats > [data-lumen-label]::before {
+    content: attr(data-lumen-label);
+    grid-column: 1 / -1;
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats > [data-lumen-label]::before,
+.SteamUIPopupWindowBody.DesktopUI .lumen-overlay-stat__label {
+    color: var(--lumen-text-3);
+    font: 400 var(--lumen-fs-small)/16px var(--lumen-font);
+    white-space: nowrap;
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats .CurrentTime,
+.SteamUIPopupWindowBody.DesktopUI .lumen-overlay-stat__value {
+    color: var(--lumen-text);
+    font: 600 var(--lumen-fs-section)/24px var(--lumen-font);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .lumen-overlay-stat { order: 3; }
+
+/* The date; and Steam's session line, once ours stands there */
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats > :nth-child(2),
+.SteamUIPopupWindowBody.DesktopUI .TopSection[data-lumen-overlay] .TimeStats > :nth-child(3) { display: none; }
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats > :nth-child(3) {
+    order: 3;
+    color: var(--lumen-text-2);
+    font: 400 var(--lumen-fs-body)/20px var(--lumen-font);
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats .TimeTrialRemaining {
+    order: 4;
+    color: var(--lumen-warning);
+    font: 400 var(--lumen-fs-body)/20px var(--lumen-font);
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats .DesktopBatteryRow { order: 4; align-self: center; }
+
+/* Connection details, in games that use Steam's network: above the bar */
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats .NetworkStatus {
+    position: fixed;
+    bottom: calc(var(--lumen-bar-bottom) + var(--lumen-bar-height) + 12px);
+    left: calc((100vw - var(--lumen-bar-width)) / 2 + 24px);
+    margin: 0;
+    color: var(--lumen-text-2);
+    font: 400 var(--lumen-fs-small)/16px var(--lumen-font);
+}
+
+/* ---- Toolbar ---- */
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer.LocationBottom {
+    position: relative;
+    inset: auto;
+    order: 5;
+    flex: 1 1 0;
+    align-items: center;
+    min-width: 0;
+    height: var(--lumen-bar-height);
+    transform: none;
+}
+
+/* Steam's list view keeps its labels in a column at the left edge */
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer.LocationLeft {
+    position: fixed;
+    top: 50%;
+    inset-inline-start: 24px;
+    transform: translateY(-50%);
+}
+
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer.LocationBottom .Toolbar {
+    gap: 4px;
+    justify-content: center;
+    align-items: center;
+    flex: 1 1 0;
+    min-width: 0;
+    height: auto;
+}
+
+/* Many buttons in a small window: they move closer before anything is cut */
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer.LocationBottom .Toolbar > * {
+    flex: 0 1 40px;
+    min-width: 24px;
+}
+
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer .Toolbar .ToolbarButton {
+    background: transparent;
+    border-radius: var(--lumen-radius);
+    box-shadow: none;
+    color: var(--lumen-text-2);
+    transition: var(--lumen-button-transition);
+}
+
+/* Steam's square shadow under a hovered button */
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer .Toolbar .ToolbarButton::before,
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats .ExitGameBtn::before { content: none; }
+
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer.LocationBottom .Toolbar .ToolbarButton {
+    width: 100%;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+}
+
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer.LocationBottom .Toolbar .ToolbarButton > svg {
+    max-width: 24px;
+    height: 20px;
+    margin: 0;
+}
+
+/* Steam draws the achievements ribbon with more air around it */
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer.LocationBottom .Toolbar .ToolbarButton.Achievements > svg {
+    max-width: 32px;
+    height: 24px;
+}
+
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer .Toolbar .ToolbarButton:hover {
+    background: var(--lumen-fill);
+    color: var(--lumen-text);
+}
+
+/* Its window is open (js/overlay.js marks it) */
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer .Toolbar .ToolbarButton[aria-pressed="true"] {
+    background: var(--lumen-accent-soft);
+    box-shadow: inset 0 -2px var(--lumen-accent);
+    color: var(--lumen-pastel);
+}
+
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer .Toolbar .ToolbarButton[aria-pressed="true"]:hover {
+    background: color-mix(in srgb, var(--lumen-accent) 28%, transparent);
+}
+
+/* A button's name. Steam hangs it right under the button, onto the bar's edge;
+   it goes up by the button and the bar above it, and floats 8px clear. */
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer.LocationBottom .Toolbar .ToolbarToolTip {
+    padding: 4px 12px;
+    background: var(--lumen-layer-2);
+    border: 1px solid var(--lumen-float-edge);
+    border-radius: var(--lumen-radius);
+    box-shadow: var(--lumen-shadow-lg);
+    color: var(--lumen-text);
+    font: 400 var(--lumen-fs-body)/20px var(--lumen-font);
+    white-space: nowrap;
+    translate: 0 calc(-100% - (var(--lumen-bar-height) + 40px) / 2 - 8px);
+}
+
+/* ---- Back to game, Exit game ---- */
+.SteamUIPopupWindowBody.DesktopUI .TopSection .BackToGame,
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats .ExitGameBtn {
+    box-sizing: border-box;
+    flex: none;
+    align-self: flex-end;
+    align-items: center;
+    height: var(--lumen-bar-item);
+    margin: 0 0 calc((var(--lumen-bar-height) - var(--lumen-bar-item)) / 2) 8px;
+    padding: 0 16px;
+    border-radius: var(--lumen-radius);
+    transition: var(--lumen-button-transition);
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .BackToGame {
+    position: relative;
+    order: 6;
+    gap: 12px;
+    margin-inline-start: auto;
+    background: var(--lumen-accent);
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .BackToGame:hover { background: var(--lumen-accent-hover); }
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .BackToGame:has(.BackToGameBtn:focus-visible) {
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
+}
+
+/* A play mark in place of Steam's cross */
+.SteamUIPopupWindowBody.DesktopUI .TopSection .BackToGame::before {
+    content: "";
+    width: 12px;
+    height: 14px;
+    background: var(--lumen-on-accent);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .BackToGame .TextContainer {
+    order: 1;
+    max-width: none;
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TopSectionRightSide .BackToGame .GameName,
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TopSectionRightSide .BackToGame .KBShortcut {
+    margin: 0;
+    color: var(--lumen-on-accent);
+    font: 600 var(--lumen-fs-body)/20px var(--lumen-font);
+    text-align: start;
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TopSectionRightSide .BackToGame .KBShortcut {
+    font: 400 var(--lumen-fs-small)/16px var(--lumen-font);
+}
+
+/* Steam's small button covers all of ours, so a click anywhere counts */
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TopSectionRightSide .BackToGame .BackToGameBtn {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats .ExitGameBtn {
+    order: 7;
+    background: var(--lumen-fill);
+    color: var(--lumen-text);
+    filter: none;
+    font: 400 var(--lumen-fs-body)/20px var(--lumen-font);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats .ExitGameBtn:hover {
+    background: color-mix(in srgb, var(--lumen-negative) 24%, var(--lumen-layer-2));
+    color: var(--lumen-negative);
+}
+
+.SteamUIPopupWindowBody.DesktopUI .ToolbarContainer .ToolbarButton:focus-visible,
+.SteamUIPopupWindowBody.DesktopUI .TopSection .ExitGameBtn:focus-visible {
+    outline: var(--lumen-focus-ring);
+    outline-offset: var(--lumen-focus-offset);
+}
+
+/* ---- Smaller games: the buttons stay, the rest steps back ---- */
+@media (width < 1440px) {
+    .SteamUIPopupWindowBody.DesktopUI .TopSection .TopSectionMiddle.ShowGameLogo { display: none; }
+}
+
+@media (width < 1240px) {
+    .SteamUIPopupWindowBody.DesktopUI .TopSection .lumen-overlay-stat--total { display: none; }
+}
+
+@media (width < 1120px) {
+    .SteamUIPopupWindowBody.DesktopUI .TopSection .lumen-overlay-stat--session,
+    .SteamUIPopupWindowBody.DesktopUI .TopSection .TimeStats > :nth-child(3),
+    .SteamUIPopupWindowBody.DesktopUI .TopSection .TopSectionRightSide .BackToGame .KBShortcut { display: none; }
+}
