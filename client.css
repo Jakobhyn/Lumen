@@ -3281,6 +3281,77 @@ div:has(.lumen-news):not(:has(.lumen-shelves)) { border-bottom-width: 0 !importa
     background: var(--lumen-card-hover) !important;
     box-shadow: inset 3px 0 0 var(--lumen-accent);
 }
+
+/* ---- Floating windows of the in-game overlay ---- */
+
+/* `html` lifts this just above Steam's own color. Not higher, and without
+   !important: a pinned window stays clear over the game. */
+html .OverlayPopup,
+html .OverlayPopup .GameOverview,
+html .OverlayPopup .BrowserViewHost { background: var(--lumen-bg); }
+
+/* Round like the bar. Steam's page around the frame is transparent; only the
+   recording timeline draws its own shape. */
+.OverlayPopup:not(.OverlayTimeline) {
+    border-radius: var(--lumen-radius-window);
+    overflow: clip;
+}
+
+/* Friends list and chats, when they belong to a game (js/overlay.js marks them) */
+.friendsui-container[data-lumen-overlay-window],
+.friendsui-container[data-lumen-overlay-window] > body { background: transparent !important; }
+
+.friendsui-container[data-lumen-overlay-window] .popup_chat_frame {
+    border-radius: var(--lumen-radius-window);
+    overflow: clip;
+}
+
+.OverlayPopup .GameOverview .GameOverviewSection,
+.OverlayPopup .GameOverview .GameOverviewSection.HasBackground {
+    background: var(--lumen-card);
+    border-radius: var(--lumen-radius);
+    overflow: hidden;
+}
+
+.OverlayPopup .GameOverview .GameOverviewSection .GameOverviewSectionHeader {
+    background: transparent;
+    color: var(--lumen-text);
+    font: 600 var(--lumen-fs-body)/24px var(--lumen-font);
+    text-transform: none;
+}
+
+.OverlayPopup .GameOverview .GameOverviewSection :is(.RecentAchievement, .GuideListItem, .RecentNewsItem) {
+    background: transparent;
+    border-radius: var(--lumen-radius);
+    color: var(--lumen-text-2);
+    transition: background-color var(--lumen-dur-fast) ease, color var(--lumen-dur-fast) ease;
+}
+
+.OverlayPopup .GameOverview .GameOverviewSection :is(.RecentAchievement, .GuideListItem, .RecentNewsItem):hover {
+    background: var(--lumen-card-hover);
+    color: var(--lumen-text);
+}
+
+/* Clock and timer */
+.OverlayPopup.OverlayTimer .RadioButton {
+    background: var(--lumen-card);
+    border-radius: var(--lumen-radius);
+    color: var(--lumen-text-2);
+}
+
+.OverlayPopup.OverlayTimer .RadioButton[aria-selected="true"] {
+    background: var(--lumen-accent-soft);
+    color: var(--lumen-pastel);
+}
+
+.OverlayPopup.OverlayTimer .DialogSlider_Value { background: var(--lumen-accent); }
+
+/* Browser tabs */
+.OverlayPopup .BrowserTabs .BrowserTab.Active { background: var(--lumen-layer-2); }
+
+/* Turned around: Steam's blue becomes the accent */
+.OverlayPopup .FlipWindowButton.Flipped { color: var(--lumen-accent); }
+
 /* ---- Settings and other paged dialogs (Steam Settings, game properties) ---- */
 
 .ModalDialogPopup .DialogContent,

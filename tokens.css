@@ -83,6 +83,7 @@
     --lumen-radius-panel: var(--lumen-radius);
     --lumen-radius-control: var(--lumen-radius);
     --lumen-radius-sm: 4px;                       /* small nested details only */
+    --lumen-radius-window: 16px;                  /* the in-game overlay's bar and floating windows */
     /* Only for progress tracks, toggles and dots; surfaces use --lumen-radius */
     --lumen-radius-pill: 999px;
     /* Spacing: padding, margin and gap stay on the 4px grid
