@@ -8,6 +8,8 @@
     if (window.__lumenRail) return;
     window.__lumenRail = true;
 
+    const S = selector => window.LumenSel?.(selector) ?? selector;   // shared/names.js
+
     // side-rail.css (Layout: Sidebar) sets --lumen-rail and, through header-compact.css, --lumen-header.
     const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     const enabled = () => cssVar("--lumen-rail") === "on" && cssVar("--lumen-header") === "compact";
@@ -64,7 +66,10 @@
         const i = TABS.indexOf(key);
         if (i >= 0) return tabs()[i]?.querySelector(".MenuButton")?.click();
         if (key === "add") return addGame(event);
-        if (key === "downloads") return steam().SteamUIStore?.Navigate("/library/downloads");
+        if (key === "downloads") {
+            window.LumenSettings?.close();
+            return steam().SteamUIStore?.Navigate("/library/downloads");
+        }
         if (key === "friends") return document.getElementById("lumen-friends-dock") && window.__lumenFriendsDock?.toggle ? window.__lumenFriendsDock.toggle() : document.querySelector(".FriendsButton")?.click();
         if (key === "lumen") return window.LumenSettings?.toggle();
         window.LumenSettings?.close();
@@ -94,17 +99,27 @@
         return rail;
     }
 
+    // Behind a store or community page Steam keeps its own page in the DOM and
+    // only hides the container, so the downloads page can be there unseen.
+    const local = () => document.querySelector(S(".LocalContentContainer"));
+    function downloadsInFront() {
+        if (!document.querySelector(".DownloadsPage")) return false;
+        const box = local();
+        return !box || getComputedStyle(box).display !== "none";
+    }
+
     // Labels, the profile avatar and the active button follow Steam's state.
     function sync(rail) {
         const t = tabs();
+        const downloads = downloadsInFront();
         rail.querySelectorAll(".lumen-rail__btn").forEach(b => {
             const key = b.dataset.key;
             const i = TABS.indexOf(key);
             const label = i >= 0 ? t[i]?.textContent.trim() : L[key];
             if (label && b.title !== label) { b.title = label; b.setAttribute("aria-label", label); }
             let on = i >= 0 ? !!t[i]?.matches(".Selected") : false;
-            if (key === "downloads") on = !!document.querySelector(".DownloadsPage");
-            if (on && key !== "downloads" && document.querySelector(".DownloadsPage")) on = false;
+            if (key === "downloads") on = downloads;
+            else if (downloads) on = false;
             if (key === "start") on = !!document.querySelector(".lumen-start");
             else if (document.querySelector(".lumen-start")) on = false;
             // The Lumen settings page covers whatever is below it.
@@ -123,6 +138,22 @@
     }
 
     let queued = false;
+    function queue() {
+        if (!queued) { queued = true; requestAnimationFrame(update); }
+    }
+
+    // Steam hides the container through its style, which the observer below
+    // leaves out because styles change all the time elsewhere.
+    let watched = null;
+    const shown = new MutationObserver(queue);
+    function watchLocal() {
+        const box = local();
+        if (box === watched) return;
+        shown.disconnect();
+        watched = box;
+        if (box) shown.observe(box, { attributes: true, attributeFilter: ["style"] });
+    }
+
     function update() {
         queued = false;
         const frame = host();
@@ -135,11 +166,10 @@
             rail = build();
             frame.prepend(rail);
         }
+        watchLocal();
         sync(rail);
     }
 
-    new MutationObserver(() => {
-        if (!queued) { queued = true; requestAnimationFrame(update); }
-    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     update();
 })();
