@@ -136,7 +136,7 @@ for (const rel of files.filter(f => f.endsWith(".css"))) {
 // a selector without a class, id or attribute ("> div", "> *", "svg"), or looks
 // for one, Chromium cannot tell which changes matter to it and goes through
 // most of the window on each of them: a few such rules once cost 150 ms per
-// change. Only what the main window loads counts; the others are small.
+// change. What the main window and the store pages load counts; the others are small.
 const HAS = /:has\(/;
 function splitTop(sel, separator) {
     const parts = [""];
@@ -165,6 +165,24 @@ function slowHas(sel) {
     const target = compounds[compounds.length - 1];
     if (!HAS.test(target) && !named(target)) return true;
     return hasArguments(sel).some(arg => splitTop(arg, /,/).some(one => !named(splitTop(one, /[\s>+~]/).pop())));
+}
+// Store pages hold thousands of links and pictures, so there even an attribute
+// inside :has() ("[href*=…]", ":not([style])") costs some milliseconds per
+// change; store/marks.js names such pieces instead.
+const STORE = "https://store.steampowered.com/";
+const matches = (pattern, name) => new RegExp(pattern).test(name);
+const storeCss = new Set([
+    ...(skin.Patches || []).filter(p => matches(p.MatchRegexString, STORE)).map(p => p.TargetCss),
+    ...Object.values(skin.Conditions || {}).flatMap(c => Object.values(c.values || {}).map(v => v.TargetCss))
+        .filter(t => t?.affects?.some(a => matches(a, STORE))).map(t => t.src),
+].filter(Boolean));
+for (const rel of storeCss) {
+    if (!exists(rel)) continue;
+    for (const sel of cssSelectors(fs.readFileSync(path.join(root, rel), "utf8"))) {
+        if (slowHas(sel) || hasArguments(sel).some(arg => arg.includes("["))) {
+            fail(`${rel}: "${sel}" slows down every change on store pages; mark the element in store/marks.js and use [data-lumen-is~="…"]`);
+        }
+    }
 }
 const mainCss = new Set([
     ...(skin.Patches || []).filter(p => new RegExp(p.MatchRegexString).test("Steam")).map(p => p.TargetCss),

@@ -177,15 +177,15 @@ body:has(#BG_top_workshop) :is(.searchApps, .primary_panel, .announcement.detail
 
 /* React Workshop results and Market controls live in CommunityTemplate. */
 /* the Market's two header bands and their glow, and the hub's title bar */
-#CommunityTemplate div:has(> div[aria-hidden="true"] + div[aria-hidden="true"]),
-#CommunityTemplate div:has(> div[aria-hidden="true"] + div[aria-hidden="true"]) > div:first-child > div:first-child:empty,
-#CommunityTemplate div:has(> div > a[href*="/app/"] > h1) {
+#CommunityTemplate div[data-lumen-is~="bands"],
+#CommunityTemplate div[data-lumen-is~="bands"] > div:first-child > div:first-child:empty,
+#CommunityTemplate div[data-lumen-is~="hub"] {
     background-image: none !important;
 }
 
 /* result cards: the Workshop's are found by their picture and star rating */
 #CommunityTemplate .gFSdAS--WPM-,
-#CommunityTemplate div:has(> .aspectratio_square + div > div + .tool-tip-source) {
+#CommunityTemplate div[data-lumen-is~="item"] {
     background: var(--lumen-layer) !important;
     border-radius: var(--lumen-radius);
     box-shadow: inset 0 0 0 1px var(--lumen-stroke);
@@ -276,7 +276,7 @@ html:has(#CommunityTemplate) [role="listbox"] {
 }
 
 /* React changes the wrapper class but leaves the empty placeholder beside the menu. */
-[data-featuretarget="store-menu-v7"] > .PlaceholderInner:empty:has(+ div) {
+[data-featuretarget="store-menu-v7"] > .PlaceholderInner:empty:not(:last-child) {
     display: none !important;
 }
 
@@ -344,7 +344,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 }
 
 /* Steam's blue line under the open menu's button: a short accent bar. */
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button div:has(> div:empty) > div:empty {
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > .Panel > div:first-child button div > div:empty {
     background: var(--lumen-accent) !important;
     border-radius: 2px;
 }
@@ -408,22 +408,22 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 
 /* Inside the open menus: Steam's blue text links become Lumen grey,
    accent on hover. */
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:not(:has(img, svg)),
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[data-lumen-is~="text"],
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) button { color: var(--lumen-text-2) !important; }
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:not(:has(img, svg)):hover { color: var(--lumen-text) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[data-lumen-is~="text"]:hover { color: var(--lumen-text) !important; }
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) [role="heading"] { color: var(--lumen-text-3) !important; font-family: var(--lumen-font) !important; }
 
 /* Tag links ("Physics", ...) as quiet chips */
 /* The row of tag chips (it holds /tags/ links; the genre list below does not). */
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) div:has(> a[href*="/tags/"]) > a:not(:has(img, svg)) {
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) [data-lumen-is~="tags"] > a[data-lumen-is~="text"] {
     background: var(--lumen-card) !important;
     border-radius: var(--lumen-radius-control) !important;
 }
 
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) div:has(> a[href*="/tags/"]) > a:not(:has(img, svg)):hover { background: var(--lumen-card-hover) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) [data-lumen-is~="tags"] > a[data-lumen-is~="text"]:hover { background: var(--lumen-card-hover) !important; }
 
 /* Top Sellers / Discounts & Events: the white label becomes a dark glass chip. */
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> div) > span:last-child {
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a > div ~ span:last-child {
     background: var(--lumen-scrim) !important;
     backdrop-filter: blur(12px);
     border-radius: var(--lumen-radius-control) !important;
@@ -432,23 +432,23 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 }
 
 /* "View all tags", "Expand": links with an arrow, in the accent */
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(svg):not(:has(img, > span > svg)) { color: var(--lumen-link) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[data-lumen-is~="more"] { color: var(--lumen-link) !important; }
 
 /* Game rows (Recommended for you) as Lumen cards */
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> div > img) {
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[data-lumen-is~="row"] {
     background: var(--lumen-card) !important;
     background-image: none !important;
     border-radius: var(--lumen-radius) !important;
     overflow: hidden;
 }
 
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> div > img):hover { background: var(--lumen-card-hover) !important; }
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> div > img) > div:first-child { background: transparent !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[data-lumen-is~="row"]:hover { background: var(--lumen-card-hover) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[data-lumen-is~="row"] > div:first-child { background: transparent !important; }
 
 /* Genre and hardware tiles: Steam's white label becomes a dark glass chip. */
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> img) { border-radius: var(--lumen-radius) !important; overflow: hidden; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[data-lumen-is~="tile"] { border-radius: var(--lumen-radius) !important; overflow: hidden; }
 
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> img) > div:last-child > div {
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[data-lumen-is~="tile"] > div:last-child > div {
     background: var(--lumen-scrim) !important;
     backdrop-filter: blur(12px);
     border-radius: var(--lumen-radius-control) !important;
@@ -458,7 +458,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 
 /* Ways to Play / Special Sections: icon tiles as quiet cards with the icon
    in the accent, instead of blue gradients. */
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> span > svg) {
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[data-lumen-is~="icon"] {
     background: var(--lumen-card) !important;
     background-image: none !important;
     border: 1px solid var(--lumen-stroke);
@@ -466,8 +466,8 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
     color: var(--lumen-text) !important;
 }
 
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> span > svg):hover { background: var(--lumen-card-hover) !important; }
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:has(> span > svg) svg { color: var(--lumen-link) !important; fill: currentColor; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[data-lumen-is~="icon"]:hover { background: var(--lumen-card-hover) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[data-lumen-is~="icon"] svg { color: var(--lumen-link) !important; fill: currentColor; }
 
 /* Personal calendar card: Lumen surface, accent button and NEW chip. */
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] {
@@ -486,14 +486,14 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
     border-radius: var(--lumen-radius-control) !important;
 }
 
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] div:has(> span) {
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] div[data-lumen-is~="badge"] {
     background: var(--lumen-accent) !important;
     background-image: none !important;
     border-radius: var(--lumen-radius) !important;
     color: var(--lumen-on-accent) !important;
 }
 
-[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] div:has(> span) svg { color: var(--lumen-on-accent) !important; }
+[data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a[href*="personalcalendar"] div[data-lumen-is~="badge"] svg { color: var(--lumen-on-accent) !important; }
 
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) hr { background: var(--lumen-stroke) !important; background-image: none !important; }
 [data-featuretarget="store-menu-v7"] > div > div > div > .Panel > div:not(.Panel) a:hover { background: var(--lumen-card-hover) !important; }
@@ -518,7 +518,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 }
 
 /* Game rows and genre tiles */
-[data-featuretarget="store-menu-v7"] form ~ div > div > div a:has(img) {
+[data-featuretarget="store-menu-v7"] form ~ div > div > div a[data-lumen-is~="pic"] {
     background: var(--lumen-card) !important;
     background-image: none !important;
     border-radius: var(--lumen-radius-sm) !important;
@@ -526,11 +526,11 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
     transition: background var(--lumen-dur-fast) ease;
 }
 
-[data-featuretarget="store-menu-v7"] form ~ div > div > div a:has(img):hover { background: var(--lumen-card-hover) !important; }
-[data-featuretarget="store-menu-v7"] form ~ div > div > div a:has(img) img { border-radius: var(--lumen-radius-sm); }
+[data-featuretarget="store-menu-v7"] form ~ div > div > div a[data-lumen-is~="pic"]:hover { background: var(--lumen-card-hover) !important; }
+[data-featuretarget="store-menu-v7"] form ~ div > div > div a[data-lumen-is~="pic"] img { border-radius: var(--lumen-radius-sm); }
 
 /* Genre tile label: Steam's white bar becomes a glass chip. */
-[data-featuretarget="store-menu-v7"] form ~ div > div > div a > div:last-child:has(> div:only-child) {
+[data-featuretarget="store-menu-v7"] form ~ div > div > div a > div[data-lumen-is~="label"] {
     background: var(--lumen-glass) !important;
     backdrop-filter: blur(12px);
     border-radius: var(--lumen-radius-control) !important;
@@ -539,7 +539,7 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 }
 
 /* Plain links ("Recently viewed") */
-[data-featuretarget="store-menu-v7"] form ~ div > div > div > div a:not(:has(img)) { color: var(--lumen-link) !important; }
+[data-featuretarget="store-menu-v7"] form ~ div > div > div > div a:not([data-lumen-is~="pic"]) { color: var(--lumen-link) !important; }
 
 /* "Advanced Search" at the bottom */
 [data-featuretarget="store-menu-v7"] form ~ div > div > div > a:last-child {
@@ -654,17 +654,17 @@ body.widestore #responsive_page_template_content:has(.home_page_body_ctn) {
 
 /* The Community Market header has a gradient wrapper, a solid band and
    a noise layer. Anchor them to the Market heading rather than React hashes. */
-#CommunityTemplate div:has(> div > div > div > a[href$="/market/"] > h1) {
+#CommunityTemplate div[data-lumen-is~="market"] {
     background: var(--lumen-layer) !important;
 }
 
-#CommunityTemplate div:has(> div > div > a[href$="/market/"] > h1)::before {
+#CommunityTemplate div[data-lumen-is~="market-band"]::before {
     background: var(--lumen-layer) !important;
     opacity: 1;
 }
 
-#CommunityTemplate div:has(> div > div > a[href$="/market/"] > h1)::after { content: none; }
-#CommunityTemplate a[href$="/market/"]:has(> h1) + div > span {
+#CommunityTemplate div[data-lumen-is~="market-band"]::after { content: none; }
+#CommunityTemplate a[data-lumen-is~="market-title"] + div > span {
     color: var(--lumen-text-2) !important;
 }
 
@@ -1258,7 +1258,7 @@ body.v6 .block h2:not([class]) {
     background: linear-gradient(transparent, var(--lumen-layer)) !important;
 }
 
-#app_reviews_hash div:has(> h2 + span) {
+#app_reviews_hash div[data-lumen-is~="summary"] {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
@@ -1266,19 +1266,18 @@ body.v6 .block h2:not([class]) {
     padding-block: 0 12px;
 }
 
-#app_reviews_hash div:has(> h2 + span) > h2 { margin: 0; }
+#app_reviews_hash div[data-lumen-is~="summary"] > h2 { margin: 0; }
 
-#app_reviews_hash div:has(> h2 + span) + div { gap: 8px; }
+#app_reviews_hash div[data-lumen-is~="summary"] + div { gap: 8px; }
 
 /* the score boxes */
-#app_reviews_hash div:has(> h2 + span) + div div:has(> div > .Focusable + span),
-#app_reviews_hash div:has(> h2 + span) + div div:has(> span + .Focusable > span) {
+#app_reviews_hash div[data-lumen-is~="summary"] + div div[data-lumen-is~="score"] {
     background: var(--lumen-frame) !important;
     border-radius: var(--lumen-radius-control);
     box-shadow: inset 0 0 0 1px var(--lumen-stroke);
 }
 
-#app_reviews_hash [role="list"]:has(> [role="listitem"]) {
+#app_reviews_hash [role="list"][data-lumen-is~="filters"] {
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 8px;
@@ -1287,22 +1286,22 @@ body.v6 .block h2:not([class]) {
     border-radius: var(--lumen-radius);
 }
 
-#app_reviews_hash [role="list"]:has(> [role="listitem"]) > [role="listitem"] > button,
-#app_reviews_hash [role="list"]:has(> [role="listitem"]) + div:has(> div:first-child + button) button {
+#app_reviews_hash [role="list"][data-lumen-is~="filters"] > [role="listitem"] > button,
+#app_reviews_hash [role="list"][data-lumen-is~="filters"] + div[data-lumen-is~="options"] button {
     border-radius: var(--lumen-radius-control);
 }
 
-#app_reviews_hash [role="list"]:has(> [role="listitem"]) + div:has(> div:first-child + button) button {
+#app_reviews_hash [role="list"][data-lumen-is~="filters"] + div[data-lumen-is~="options"] button {
     background: var(--lumen-frame) !important;
     box-shadow: inset 0 0 0 1px var(--lumen-stroke-strong);
 }
 
-#app_reviews_hash [role="list"]:has(> [role="listitem"]) > [role="listitem"] > button:is(:hover, :focus-visible),
-#app_reviews_hash [role="list"]:has(> [role="listitem"]) + div:has(> div:first-child + button) button:is(:hover, :focus-visible) {
+#app_reviews_hash [role="list"][data-lumen-is~="filters"] > [role="listitem"] > button:is(:hover, :focus-visible),
+#app_reviews_hash [role="list"][data-lumen-is~="filters"] + div[data-lumen-is~="options"] button:is(:hover, :focus-visible) {
     background: var(--lumen-layer) !important;
 }
 
-#app_reviews_hash [role="list"]:has(> [role="listitem"]) > div:not([role="listitem"]) > button {
+#app_reviews_hash [role="list"][data-lumen-is~="filters"] > div:not([role="listitem"]) > button {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -1313,7 +1312,7 @@ body.v6 .block h2:not([class]) {
     border-radius: var(--lumen-radius-control);
 }
 
-#app_reviews_hash [role="list"]:has(> [role="listitem"]) > div:not([role="listitem"]) > button:is(:hover, :focus-visible) {
+#app_reviews_hash [role="list"][data-lumen-is~="filters"] > div:not([role="listitem"]) > button:is(:hover, :focus-visible) {
     background: var(--lumen-layer) !important;
 }
 

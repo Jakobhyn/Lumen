@@ -500,8 +500,22 @@
         return { news, shelves };
     }
 
+    // Steam loads every news picture at 400x225, too small for the large card.
+    // The same picture without the size in its name is 800x450; the small one
+    // stays until that is loaded, and for good when there is none.
+    const tried = new Set();
+    function sharpen(news) {
+        const img = news?.firstElementChild?.querySelector('img[src*="_400x225."]');
+        if (!img || tried.has(img.src)) return;
+        const small = img.src, big = new Image();
+        tried.add(small);
+        big.onload = () => { tried.delete(small); if (img.src === small) img.src = big.src; };
+        big.src = small.replace("_400x225.", ".");
+    }
+
     function mount() {
-        const { shelves } = tagLibrary();
+        const { news, shelves } = tagLibrary();
+        sharpen(news);
         const games = recentGames();
         mountShelf(games, shelves);
         if (railOn()) {
