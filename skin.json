@@ -8,7 +8,7 @@
     "header_image": "https://raw.githubusercontent.com/Jakobhyn/Lumen/main/docs/market/header.jpg",
     "splash_image": "https://raw.githubusercontent.com/Jakobhyn/Lumen/main/docs/market/splash.jpg",
     "description": "A calm, dark theme with its own design and a cinematic store page: the trailer plays across the whole window behind the logo, price and buttons.",
-    "version": "0.2.1",
+    "version": "0.3.0",
     "tags": [
         "Dark",
         "Minimal",

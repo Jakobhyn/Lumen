@@ -97,7 +97,7 @@ Custom profile backgrounds stay visible and discount badges keep their meaning.
 ## Install
 
 1. Install [Millennium](https://steambrew.app).
-2. Download **Lumen.zip** from the [v0.2.1 Public Beta](https://github.com/Jakobhyn/Lumen/releases/tag/v0.2.1) or choose a version from [all releases](https://github.com/Jakobhyn/Lumen/releases). Extract it directly into `Steam/millennium/themes/`. The archive already contains the Lumen folder. Check that the result is `Steam/millennium/themes/Lumen/skin.json`.
+2. Download **Lumen.zip** from the [v0.3.0 Public Beta](https://github.com/Jakobhyn/Lumen/releases/tag/v0.3.0) or choose a version from [all releases](https://github.com/Jakobhyn/Lumen/releases). Extract it directly into `Steam/millennium/themes/`. The archive already contains the Lumen folder. Check that the result is `Steam/millennium/themes/Lumen/skin.json`.
 
    Alternatively, clone the repository instead of extracting the ZIP.
 
@@ -218,8 +218,8 @@ before it can be merged into `main`; secret scanning and Dependabot run alongsid
 To release, update the version in `skin.json`, `package.json` and `package-lock.json`, merge, then push a matching tag:
 
 ```sh
-git tag v0.2.1
-git push origin v0.2.1
+git tag v0.3.0
+git push origin v0.3.0
 ```
 
 The Release workflow attaches `Lumen.zip` (the theme without `tools/`, `test/`, `docs/` and the dev config) to a new GitHub release.
