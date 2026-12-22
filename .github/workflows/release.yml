@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag matching the version in skin.json (e.g. v0.2.1) to publish
+# Push a tag matching the version in skin.json (e.g. v0.3.0) to publish
 # a release with Lumen.zip, ready to unpack into Steam/millennium/themes.
 on:
   push:

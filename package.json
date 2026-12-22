@@ -1,6 +1,6 @@
 {
   "name": "lumen-steam-theme",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "Dev tooling for the Lumen Millennium theme (lint, tests, checks). Not part of the theme itself.",
   "license": "MIT",
